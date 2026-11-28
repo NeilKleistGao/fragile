@@ -38,6 +38,8 @@ private:
 	 */
 	FController* controller{ nullptr };
 
+	Vector2 movement{};
+
 protected:
 	static void _bind_methods();
 
@@ -60,6 +62,9 @@ public:
 	friend class FController;
 
 	void on_input_component_setup(FInputComponent* ic);
+
+	void add_movement_input(const Vector2& direction, float scale);
+	[[nodiscard]] Vector2 consume_movement();
 };
 
 }	 // namespace fragile::framework

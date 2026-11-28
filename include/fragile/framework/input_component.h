@@ -33,7 +33,7 @@ private:
 	 * entries are removed by unbind_action() and by the NOTIFICATION_PREDELETE
 	 * handler.
 	 */
-	HashMap<StringName, Callable> bindings{};
+	HashMap<StringName, Callable> bindings{};	 // TODO: refactor: it should be a list of Callable
 
 	bool enabled{ true };
 

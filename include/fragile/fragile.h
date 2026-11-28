@@ -13,6 +13,7 @@
 #define FRAGILE_EXPECTED_GODOT_MINOR_VERSION 7
 #endif
 
+// --- framework ---
 #include "fragile/framework/actor.h"
 #include "fragile/framework/character.h"
 #include "fragile/framework/controller.h"
@@ -25,5 +26,9 @@
 #include "fragile/framework/player_controller.h"
 #include "fragile/framework/spawn_point.h"
 #include "fragile/framework/world.h"
+
+// --- top_down ---
+#include "fragile/top_down/top_down_controller.h"
+#include "fragile/top_down/top_down_movement_component.h"
 
 #endif	// __FRAGILE_H__

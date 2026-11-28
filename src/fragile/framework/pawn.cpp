@@ -19,6 +19,16 @@ void FPawn::on_input_component_setup(FInputComponent* ic) {
 	GDVIRTUAL_CALL(_setup_input_component, ic);
 }
 
+void FPawn::add_movement_input(const Vector2& direction, const float scale) {
+	movement += direction.normalized() * scale;
+}
+
+Vector2 FPawn::consume_movement() {
+	const auto res = movement;
+	movement.zero();
+	return res;
+}
+
 void FPawn::_notification(int p_what) {
 	if (p_what != NOTIFICATION_PREDELETE) {
 		return;

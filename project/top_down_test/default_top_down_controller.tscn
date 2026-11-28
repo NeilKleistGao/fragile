@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bi0w2navr7mpf"]
+
+[node name="FTopDownController" type="FTopDownController" unique_id=1771607198]
+move_up_action = &"up"
+move_down_action = &"down"
+move_left_action = &"left"
+move_right_action = &"right"

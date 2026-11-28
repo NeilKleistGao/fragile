@@ -25,15 +25,17 @@ void FPlayerController::remove_control() {
 		return;
 	}
 
-	if (input_component->get_parent() == controlled_pawn) {
-		controlled_pawn->remove_child(input_component);
-	}
-	else {
-		print_error("inconsistent input component.");
-	}
+	if (input_component != nullptr) {
+		if (input_component->get_parent() == controlled_pawn) {
+			controlled_pawn->remove_child(input_component);
+		}
+		else {
+			print_error("inconsistent input component.");
+		}
 
-	input_component->queue_free();
-	input_component = nullptr;
+		input_component->queue_free();
+		input_component = nullptr;
+	}
 
 	FController::remove_control();
 }

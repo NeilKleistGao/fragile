@@ -33,6 +33,9 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::FEnhancedInput>();
 	ClassDB::register_class<fragile::framework::FSpawnPoint>();
 
+	ClassDB::register_class<fragile::top_down::FTopDownController>();
+	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();
+
 	auto* enhanced_input = memnew(fragile::framework::FEnhancedInput);
 	Engine::get_singleton()->register_singleton("EnhancedInput", enhanced_input);
 	// Engine singletons have no scene placement, but a Node needs to be inside

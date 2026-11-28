@@ -177,4 +177,16 @@ FEnhancedInput* FEnhancedInput::get_singleton() {
 	return cast_to<FEnhancedInput>(engine->get_singleton("EnhancedInput"));
 }
 
+bool FEnhancedInput::is_valid_action(const StringName& action) const {
+	InputMap* map = get_input_map();
+	if (map == nullptr) {
+		return false;
+	}
+
+	const auto& all_actions = map->get_actions();
+	return std::any_of(all_actions.begin(), all_actions.end(), [&action](const StringName& another) {
+		return action == another;
+	});
+}
+
 }	 // namespace fragile::framework

@@ -41,10 +41,14 @@ void FInputComponent::receive_action_data(const StringName& action, bool started
 }
 
 void FInputComponent::bind_action(const StringName& action, const Callable& handler) {
-	bindings[action] = handler;
-
 	if (FEnhancedInput* enhanced_input = FEnhancedInput::get_singleton(); enhanced_input != nullptr) {
-		enhanced_input->register_listener(action, this);
+		if (enhanced_input->is_valid_action(action)) {
+			bindings[action] = handler;
+			enhanced_input->register_listener(action, this);
+		}
+		else {
+			print_error(action + StringName{ " is not a valid action." });
+		}
 	}
 }
 

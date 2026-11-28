@@ -144,6 +144,8 @@ public:
 	 *         or the singleton has already been torn down.
 	 */
 	static FEnhancedInput* get_singleton();
+
+	bool is_valid_action(const StringName& action) const;
 };
 
 }	 // namespace fragile::framework

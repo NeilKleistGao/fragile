@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://bjmejgjnqu6w7"]
+
+[ext_resource type="Texture2D" uid="uid://4qee0bl7ctul" path="res://top_down_test/mystic_woods/characters/player.png" id="2_jjof7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gkvu"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mek5e"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qakpq"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ev5d"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85yj7"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31dau"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vgl5d"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5gkvu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mek5e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qakpq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ev5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85yj7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_31dau")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}]
+
+[node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
+sprite_frames = SubResource("SpriteFrames_vgl5d")
+animation = &"idle_down"
+frame = 2
+frame_progress = 0.24876203
+offset = Vector2(0, -19)
+
+[node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]

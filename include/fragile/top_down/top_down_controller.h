@@ -18,10 +18,10 @@ private:
 	StringName move_left_action;
 	StringName move_right_action;
 
-	void move_up(bool started, bool ongoing, bool completed) const;
-	void move_down(bool started, bool ongoing, bool completed) const;
-	void move_left(bool started, bool ongoing, bool completed) const;
-	void move_right(bool started, bool ongoing, bool completed) const;
+	void move_up(bool started, bool ongoing, bool completed, float strength) const;
+	void move_down(bool started, bool ongoing, bool completed, float strength) const;
+	void move_left(bool started, bool ongoing, bool completed, float strength) const;
+	void move_right(bool started, bool ongoing, bool completed, float strength) const;
 
 protected:
 	static void _bind_methods();

@@ -59,8 +59,11 @@ private:
 	 * @param started Whether the action was just pressed.
 	 * @param ongoing Whether the action is being held this frame.
 	 * @param completed Whether the action was just released.
+	 * @param strength Action value in [0, 1]: 1.0 for digital (keyboard)
+	 *        input, the deadzone-remapped axis value for analog (joystick)
+	 *        input. Released actions broadcast 0.
 	 */
-	void broadcast_action(const StringName& action, bool started, bool ongoing, bool completed);
+	void broadcast_action(const StringName& action, bool started, bool ongoing, bool completed, float strength);
 
 	/**
 	 * @brief Returns the InputMap to use, resolving it lazily when needed.

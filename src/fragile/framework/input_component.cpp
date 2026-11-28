@@ -31,13 +31,13 @@ void FInputComponent::_notification(int p_what) {
 	bindings.clear();
 }
 
-void FInputComponent::receive_action_data(const StringName& action, bool started, bool ongoing, bool completed) {
+void FInputComponent::receive_action_data(const StringName& action, bool started, bool ongoing, bool completed, float strength) {
 	if (!enabled || bindings.find(action) == bindings.end()) {
 		return;
 	}
 
 	// Fire and forget: the handler has no return value in the contract.
-	auto _ = bindings[action].call(started, ongoing, completed);
+	auto _ = bindings[action].call(started, ongoing, completed, strength);
 }
 
 void FInputComponent::bind_action(const StringName& action, const Callable& handler) {

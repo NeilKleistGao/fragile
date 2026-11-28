@@ -3,6 +3,7 @@
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "godot_cpp/classes/engine.hpp"
+#include "godot_cpp/classes/input.hpp"
 #include "godot_cpp/classes/scene_tree.hpp"
 #include "godot_cpp/classes/window.hpp"
 
@@ -56,13 +57,13 @@ void FEnhancedInput::_notification(int p_what) {
 	}
 }
 
-void FEnhancedInput::broadcast_action(const StringName& action, bool started, bool ongoing, bool completed) {
+void FEnhancedInput::broadcast_action(const StringName& action, bool started, bool ongoing, bool completed, float strength) {
 	if (listeners.find(action) == listeners.end()) {
 		return;
 	}
 
 	for (auto* listener : listeners[action]) {
-		listener->receive_action_data(action, started, ongoing, completed);
+		listener->receive_action_data(action, started, ongoing, completed, strength);
 	}
 }
 
@@ -85,8 +86,9 @@ void FEnhancedInput::_ready() {
 void FEnhancedInput::_physics_process(double p_delta) {
 	FInfo::_physics_process(p_delta);
 
-	std::for_each(activated_actions.begin(), activated_actions.end(), [this](const StringName& action) {
-		broadcast_action(action, false, true, false);
+	const Input* input = Input::get_singleton();
+	std::for_each(activated_actions.begin(), activated_actions.end(), [this, input](const StringName& action) {
+		broadcast_action(action, false, true, false, input->get_action_strength(action));
 	});
 }
 
@@ -95,11 +97,11 @@ void FEnhancedInput::_unhandled_input(const Ref<InputEvent>& p_event) {
 
 	for (const auto& p : listeners) {
 		if (const auto& action = p.key; p_event->is_action_pressed(action)) {
-			broadcast_action(action, true, false, false);
+			broadcast_action(action, true, false, false, p_event->get_action_strength(action));
 			activated_actions.insert(action);
 		}
 		else if (p_event->is_action_released(action)) {
-			broadcast_action(action, false, false, true);
+			broadcast_action(action, false, false, true, 0.0f);
 			activated_actions.erase(action);
 		}
 	}

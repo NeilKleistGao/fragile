@@ -11,33 +11,33 @@ void FTopDownController::_bind_methods() {
 	ADD_NAME_PROPERTY(FTopDownController, move_left_action, "action");
 	ADD_NAME_PROPERTY(FTopDownController, move_right_action, "action");
 
-	ADD_METHOD(FTopDownController, move_up, "started", "ongoing", "completed");
-	ADD_METHOD(FTopDownController, move_down, "started", "ongoing", "completed");
-	ADD_METHOD(FTopDownController, move_left, "started", "ongoing", "completed");
-	ADD_METHOD(FTopDownController, move_right, "started", "ongoing", "completed");
+	ADD_METHOD(FTopDownController, move_up, "started", "ongoing", "completed", "strength");
+	ADD_METHOD(FTopDownController, move_down, "started", "ongoing", "completed", "strength");
+	ADD_METHOD(FTopDownController, move_left, "started", "ongoing", "completed", "strength");
+	ADD_METHOD(FTopDownController, move_right, "started", "ongoing", "completed", "strength");
 }
 
-void FTopDownController::move_up([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed) const {
+void FTopDownController::move_up([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (ongoing) {
-		controlled_pawn->add_movement_input(Vector2{ 0, -1 }, 1.0f);
+		controlled_pawn->add_movement_input(Vector2{ 0, -1 }, strength);
 	}
 }
 
-void FTopDownController::move_down([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed) const {
+void FTopDownController::move_down([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (ongoing) {
-		controlled_pawn->add_movement_input(Vector2{ 0, 1 }, 1.0f);
+		controlled_pawn->add_movement_input(Vector2{ 0, 1 }, strength);
 	}
 }
 
-void FTopDownController::move_left([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed) const {
+void FTopDownController::move_left([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (ongoing) {
-		controlled_pawn->add_movement_input(Vector2{ -1, 0 }, 1.0f);
+		controlled_pawn->add_movement_input(Vector2{ -1, 0 }, strength);
 	}
 }
 
-void FTopDownController::move_right([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed) const {
+void FTopDownController::move_right([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (ongoing) {
-		controlled_pawn->add_movement_input(Vector2{ 1, 0 }, 1.0f);
+		controlled_pawn->add_movement_input(Vector2{ 1, 0 }, strength);
 	}
 }
 

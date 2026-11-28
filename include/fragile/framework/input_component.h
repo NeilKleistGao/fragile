@@ -54,8 +54,11 @@ public:
 	 * @param started Whether the action was just pressed.
 	 * @param ongoing Whether the action is being held this frame.
 	 * @param completed Whether the action was just released.
+	 * @param strength Action value in [0, 1]: 1.0 for digital (keyboard)
+	 *        input, the deadzone-remapped axis value for analog (joystick)
+	 *        input. Released actions report 0.
 	 */
-	void receive_action_data(const StringName& action, bool started, bool ongoing, bool completed);
+	void receive_action_data(const StringName& action, bool started, bool ongoing, bool completed, float strength);
 
 	/**
 	 * @brief Binds @p handler to @p action and registers this component.
@@ -66,7 +69,7 @@ public:
 	 * but the handler is always stored.
 	 *
 	 * @param action Action whose state updates should reach @p handler.
-	 * @param handler Callable receiving (started, ongoing, completed).
+	 * @param handler Callable receiving (started, ongoing, completed, strength).
 	 */
 	void bind_action(const StringName& action, const Callable& handler);
 

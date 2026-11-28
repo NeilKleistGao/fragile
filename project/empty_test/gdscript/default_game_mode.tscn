@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://empty_test/gdscript/default_character.tscn" id="1_character"]
+[ext_resource type="PackedScene" path="res://empty_test/default_player_controller.tscn" id="2_controller"]
+
+[node name="FGameMode" type="FGameMode"]
+character_prefab = ExtResource("1_character")
+controller_prefab = ExtResource("2_controller")

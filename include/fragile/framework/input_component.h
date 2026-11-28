@@ -4,6 +4,7 @@
 #include "info.h"
 
 #include <godot_cpp/templates/hash_map.hpp>
+#include <godot_cpp/templates/list.hpp>
 #include <godot_cpp/variant/callable.hpp>
 #include <godot_cpp/variant/string_name.hpp>
 
@@ -29,11 +30,12 @@ private:
 	/**
 	 * @brief Handlers bound to actions, keyed by action name.
 	 *
-	 * The keys are mirrored in FEnhancedInput's listener table; the table
-	 * entries are removed by unbind_action() and by the NOTIFICATION_PREDELETE
-	 * handler.
+	 * One action can drive several handlers; they are called in the order they
+	 * were bound. The keys are mirrored in FEnhancedInput's listener table; an
+	 * entry is removed by unbind_action() once its last handler is gone, and
+	 * by the NOTIFICATION_PREDELETE handler.
 	 */
-	HashMap<StringName, Callable> bindings{};	 // TODO: refactor: it should be a list of Callable
+	HashMap<StringName, List<Callable>> bindings{};
 
 	bool enabled{ true };
 
@@ -44,7 +46,7 @@ public:
 	void _notification(int p_what);
 
 	/**
-	 * @brief Delivers one action state update to the handler of @p action.
+	 * @brief Delivers one action state update to every handler of @p action.
 	 *
 	 * Called by FEnhancedInput for every registered component; not meant to
 	 * be called by user code. Updates for actions without a bound handler are
@@ -61,12 +63,18 @@ public:
 	void receive_action_data(const StringName& action, bool started, bool ongoing, bool completed, float strength);
 
 	/**
-	 * @brief Binds @p handler to @p action and registers this component.
+	 * @brief Appends @p handler to the handlers of @p action and registers
+	 * this component.
 	 *
-	 * FEnhancedInput registers the component once per action, so rebinding an
-	 * action only replaces its handler. Binding is a no-op registration when
-	 * FEnhancedInput does not exist (for example outside a running project),
-	 * but the handler is always stored.
+	 * An action can carry any number of handlers; they are called in the order
+	 * they were bound. Binding the same @p handler to @p action twice is
+	 * ignored, so the (action, handler) pair is the unit that unbind_action()
+	 * removes. FEnhancedInput registers the component once per action, so an
+	 * action that already has handlers is not registered again.
+	 *
+	 * The handler is only stored when @p action exists in the project's
+	 * InputMap; an unknown action logs an error. When FEnhancedInput does not
+	 * exist (for example outside a running project) the call is a no-op.
 	 *
 	 * @param action Action whose state updates should reach @p handler.
 	 * @param handler Callable receiving (started, ongoing, completed, strength).
@@ -74,14 +82,17 @@ public:
 	void bind_action(const StringName& action, const Callable& handler);
 
 	/**
-	 * @brief Removes the handler bound to @p action, if any.
+	 * @brief Removes @p handler from the handlers of @p action.
 	 *
-	 * Also removes this component from FEnhancedInput's listener table for
-	 * that action. Unbinding an action that has no handler is a no-op.
+	 * The action keeps every other handler and is only unregistered from
+	 * FEnhancedInput's listener table once its last handler is gone. Removing
+	 * a handler that is not bound is a no-op.
 	 *
-	 * @param action Action to unbind.
+	 * @param action Action to unbind @p handler from.
+	 * @param handler Handler to remove; must be the Callable passed to
+	 *        bind_action().
 	 */
-	void unbind_action(const StringName& action);
+	void unbind_action(const StringName& action, const Callable& handler);
 
 	void enable_input() { enabled = true; }
 	void disable_input() { enabled = false; }

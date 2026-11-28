@@ -39,8 +39,9 @@ private:
 	/**
 	 * @brief Listeners to notify per action, keyed by action name.
 	 *
-	 * Populated by FInputComponent::bind_action(); entries are removed by
-	 * unbind_action() and when a component is torn down.
+	 * Populated by FInputComponent::bind_action(); an action's entry is
+	 * removed by unbind_action() once the component has no handler left for
+	 * it, and when a component is torn down.
 	 */
 	HashMap<StringName, List<FInputComponent*>> listeners{};
 

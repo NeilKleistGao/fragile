@@ -52,10 +52,10 @@ void FTopDownController::control(framework::FPawn* pawn) {
 
 void FTopDownController::remove_control() {
 	if (input_component != nullptr) {
-		input_component->unbind_action(move_up_action);
-		input_component->unbind_action(move_down_action);
-		input_component->unbind_action(move_left_action);
-		input_component->unbind_action(move_right_action);
+		input_component->unbind_action(move_up_action, Callable{ this, "move_up" });
+		input_component->unbind_action(move_down_action, Callable{ this, "move_down" });
+		input_component->unbind_action(move_left_action, Callable{ this, "move_left" });
+		input_component->unbind_action(move_right_action, Callable{ this, "move_right" });
 	}
 
 	FPlayerController::remove_control();

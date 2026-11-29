@@ -52,11 +52,8 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_vgl5d"]
-
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_jjof7"]
-states/StateMachine/node = SubResource("AnimationNodeStateMachine_vgl5d")
-states/StateMachine/position = Vector2(430, 68)
+states/Start/position = Vector2(196, 99.520004)
 
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
 

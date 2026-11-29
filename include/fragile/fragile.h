@@ -15,6 +15,7 @@
 
 // --- framework ---
 #include "fragile/framework/actor.h"
+#include "fragile/framework/animator.h"
 #include "fragile/framework/character.h"
 #include "fragile/framework/controller.h"
 #include "fragile/framework/enhanced_input.h"

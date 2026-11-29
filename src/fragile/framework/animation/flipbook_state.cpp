@@ -1,7 +1,5 @@
 #include "fragile/framework/animation/flipbook_state.h"
 
-#include "fragile/utils/register_helper.h"
-
 namespace fragile::framework::animation {
 
 void FFlipbookState::_bind_methods() {

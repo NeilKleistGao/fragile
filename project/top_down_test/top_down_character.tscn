@@ -52,16 +52,26 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="FFlipbookNode" id="FFlipbookNode_vgl5d"]
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_jjof7"]
+"nodes/flipbook node/node" = SubResource("FFlipbookNode_vgl5d")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5gkvu"]
+advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_jjof7"]
 states/Start/position = Vector2(196, 99.520004)
+states/idle_down/node = SubResource("FFlipbookState_jjof7")
+states/idle_down/position = Vector2(406, 69.6)
+transitions = ["Start", "idle_down", SubResource("AnimationNodeStateMachineTransition_5gkvu")]
 
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame = 2
-frame_progress = 0.24876203
+frame_progress = 0.054415736
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]

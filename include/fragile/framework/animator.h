@@ -12,7 +12,7 @@ class FAnimator : public FInfo {
 	GDCLASS(FAnimator, FInfo)
 
 private:
-	AnimatedSprite2D* linked_sprite{nullptr};
+	AnimatedSprite2D* linked_sprite{ nullptr };
 
 protected:
 	static void _bind_methods();

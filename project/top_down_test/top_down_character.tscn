@@ -52,6 +52,12 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_vgl5d"]
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_jjof7"]
+states/StateMachine/node = SubResource("AnimationNodeStateMachine_vgl5d")
+states/StateMachine/position = Vector2(430, 68)
+
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
@@ -65,7 +71,5 @@ offset = Vector2(0, -19)
 
 [node name="Animator" type="FAnimator" parent="." unique_id=831846302]
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Animator" unique_id=1088363217]
-
 [node name="AnimationTree" type="AnimationTree" parent="Animator" unique_id=537784799]
-anim_player = NodePath("/root/@EditorNode@19544/@Panel@14/@VBoxContainer@15/DockVSplitMain/DockHSplitMain/@VBoxContainer@37/DockVSplitCenter/@VSplitContainer@101/@VBoxContainer@102/@EditorMainScreen@160/MainScreen/@CanvasItemEditor@10138/@VSplitContainer@9897/@HSplitContainer@9899/@HSplitContainer@9901/@Control@9902/@SubViewportContainer@9903/@SubViewport@9904/TopDownCharacter/Animator/AnimationPlayer")
+tree_root = SubResource("AnimationNodeStateMachine_jjof7")

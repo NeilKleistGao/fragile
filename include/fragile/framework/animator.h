@@ -1,6 +1,7 @@
 #ifndef __FRAGILE_ANIMATOR_H__
 #define __FRAGILE_ANIMATOR_H__
 
+#include "animation/flipbook_state.h"
 #include "info.h"
 
 namespace fragile::framework {

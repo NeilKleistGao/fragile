@@ -33,6 +33,8 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::FEnhancedInput>();
 	ClassDB::register_class<fragile::framework::FSpawnPoint>();
 	ClassDB::register_class<fragile::framework::FAnimator>();
+	ClassDB::register_class<fragile::framework::animation::FFlipbookNode>();
+	ClassDB::register_class<fragile::framework::animation::FFlipbookState>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();

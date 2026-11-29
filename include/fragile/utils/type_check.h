@@ -53,6 +53,13 @@ T* instantiate(const godot::Ref<godot::PackedScene>& scene) {
 	return nullptr;
 }
 
+/**
+ * @brief Returns the first child of @p node that can be cast to @p T.
+ *
+ * @tparam T Node type to look for.
+ * @param node Node whose children are searched, in tree order.
+ * @return The first matching child, or @c nullptr when there is none.
+ */
 template <typename T>
 T* get_first_child_of(const godot::Node* node) {
 	for (const auto& child : node->get_children()) {

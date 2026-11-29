@@ -8,10 +8,28 @@
 
 namespace fragile::framework {
 
+/**
+ * @brief Links an AnimatedSprite2D to the animation tree that drives it.
+ *
+ * FCharacter creates one next to its sprite and connects the two with
+ * set_linked_sprite(); an AnimationTree child (created by FAnimator at
+ * ready) then holds the flipbook state machine whose states animate that
+ * sprite. The flipbook nodes resolve their sprite by finding this animator
+ * as the animation tree's parent, so the animator is the bridge between the
+ * tree and the sprite it animates.
+ *
+ * The linked sprite is never owned or freed here.
+ */
 class FAnimator : public FInfo {
 	GDCLASS(FAnimator, FInfo)
 
 private:
+	/**
+	 * @brief Sprite whose flipbook the linked animation tree drives.
+	 *
+	 * Assigned through set_linked_sprite(); may be @c nullptr before that.
+	 * Never owned here.
+	 */
 	AnimatedSprite2D* linked_sprite{ nullptr };
 
 protected:
@@ -20,7 +38,18 @@ protected:
 public:
 	void _ready() override;
 
+	/**
+	 * @brief Sets the sprite the flipbook states animate.
+	 *
+	 * @param sprite Sprite to drive; only stored, never owned or freed here.
+	 */
 	void set_linked_sprite(AnimatedSprite2D* sprite) { linked_sprite = sprite; }
+
+	/**
+	 * @brief Returns the sprite the flipbook states animate.
+	 *
+	 * @return The linked sprite, or @c nullptr when none is linked.
+	 */
 	[[nodiscard]] AnimatedSprite2D* get_linked_sprite() const { return linked_sprite; }
 };
 

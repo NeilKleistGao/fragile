@@ -94,6 +94,14 @@ private:
 	 */
 	void spawn_player_with_controller();
 
+	/**
+	 * @brief Returns the first FSpawnPoint child of this level.
+	 *
+	 * Used by spawn_player_with_controller(): the player character starts at
+	 * the spawn point's position and the point itself is freed afterwards.
+	 *
+	 * @return The spawn point, or @c nullptr when the level has none.
+	 */
 	FSpawnPoint* load_spawn_point() const;
 
 protected:

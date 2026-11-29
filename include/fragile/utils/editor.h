@@ -24,6 +24,19 @@ namespace fragile::utils {
  */
 bool is_in_editor();
 
+/**
+ * @brief Adds a @p T child named @p name under @p parent unless one exists.
+ *
+ * Creates the node with memnew and adds it to @p parent; while the scene is
+ * only being edited the new node's owner is set to the edited scene root so
+ * it is saved with the scene.
+ *
+ * @tparam T Node type to look for and create.
+ * @param parent Node that should receive the child.
+ * @param name Name given to the created node.
+ * @return The newly created child, or @c nullptr when @p parent already has
+ *         a child of type @p T (nothing is created then).
+ */
 template <typename T>
 T* init_with(godot::Node* parent, const godot::StringName& name) {
 	if (const auto children = parent->get_children(); std::all_of(children.begin(), children.end(), [](const godot::Variant& node) {

@@ -37,6 +37,12 @@ private:
 	 */
 	HashMap<StringName, List<Callable>> bindings{};
 
+	/**
+	 * @brief Whether action updates currently reach the bound handlers.
+	 *
+	 * Toggled by enable_input()/disable_input(); updates arriving while
+	 * disabled are dropped by receive_action_data().
+	 */
 	bool enabled{ true };
 
 protected:
@@ -94,8 +100,21 @@ public:
 	 */
 	void unbind_action(const StringName& action, const Callable& handler);
 
+	/** @brief Enables delivery of action updates to the bound handlers. */
 	void enable_input() { enabled = true; }
+
+	/**
+	 * @brief Stops action updates from reaching the bound handlers.
+	 *
+	 * The bindings stay registered; only delivery is paused.
+	 */
 	void disable_input() { enabled = false; }
+
+	/**
+	 * @brief Checks whether action updates currently reach the handlers.
+	 *
+	 * @return @c true while input is enabled (the default).
+	 */
 	[[nodiscard]] bool is_input_enabled() const { return enabled; }
 };
 

@@ -38,11 +38,24 @@ private:
 	 */
 	FController* controller{ nullptr };
 
+	/**
+	 * @brief Movement input accumulated since the last consume_movement().
+	 *
+	 * Filled by add_movement_input(); movement components drain it once per
+	 * physics frame through consume_movement().
+	 */
 	Vector2 movement{};
 
 protected:
 	static void _bind_methods();
 
+	/**
+	 * @brief Hook for binding actions on a freshly attached input component.
+	 *
+	 * Declared as the overridable _setup_input_component() virtual: derived
+	 * pawns (or scripts) override it to bind their actions on the component
+	 * that on_input_component_setup() passes in.
+	 */
 	GDVIRTUAL1(_setup_input_component, FInputComponent*);
 
 public:
@@ -61,9 +74,34 @@ public:
 	// the accessor read-only for every other caller.
 	friend class FController;
 
+	/**
+	 * @brief Hands @p ic to this pawn's _setup_input_component() virtual.
+	 *
+	 * Called by FPlayerController right after it parents a fresh input
+	 * component under this pawn, so the pawn can bind its actions on it.
+	 *
+	 * @param ic The newly attached input component.
+	 */
 	void on_input_component_setup(FInputComponent* ic);
 
+	/**
+	 * @brief Accumulates one movement input contribution.
+	 *
+	 * The contribution is @p direction normalized and scaled by @p scale;
+	 * several calls stack up until a movement component drains them with
+	 * consume_movement().
+	 *
+	 * @param direction Direction of the contribution; a zero vector adds nothing.
+	 * @param scale Strength of the contribution, typically the action strength.
+	 */
 	void add_movement_input(const Vector2& direction, float scale);
+
+	/**
+	 * @brief Returns the accumulated movement input and resets it.
+	 *
+	 * @return The movement summed since the last call; the next call starts
+	 *         from zero again.
+	 */
 	[[nodiscard]] Vector2 consume_movement();
 };
 

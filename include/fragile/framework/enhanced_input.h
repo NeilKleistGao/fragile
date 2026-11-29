@@ -149,6 +149,15 @@ public:
 	 */
 	static FEnhancedInput* get_singleton();
 
+	/**
+	 * @brief Checks whether @p action exists in the project's InputMap.
+	 *
+	 * Unlike is_bound() this also accepts the built-in "ui_*" actions. Used
+	 * by FInputComponent::bind_action() to refuse unknown actions.
+	 *
+	 * @param action Action name to look up.
+	 * @return @c true when the InputMap defines @p action.
+	 */
 	bool is_valid_action(const StringName& action) const;
 };
 

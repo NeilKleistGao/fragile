@@ -6,8 +6,6 @@
 #include <godot_cpp/classes/object.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
 #include <godot_cpp/classes/ref.hpp>
-#include <godot_cpp/variant/string_name.hpp>
-#include <type_traits>
 
 namespace fragile::utils {
 
@@ -47,11 +45,22 @@ T* instantiate(const godot::Ref<godot::PackedScene>& scene) {
 		return nullptr;
 	}
 
-	if (auto* ins = godot::Object::cast_to<std::remove_const_t<T>>(obj); ins != nullptr) {
+	if (auto* ins = godot::Object::cast_to<T>(obj); ins != nullptr) {
 		return ins;
 	}
 
 	obj->queue_free();
+	return nullptr;
+}
+
+template <typename T>
+T* get_first_child_of(const godot::Node* node) {
+	for (const auto& child : node->get_children()) {
+		if (auto* res = godot::Object::cast_to<T>(child); res != nullptr) {
+			return res;
+		}
+	}
+
 	return nullptr;
 }
 

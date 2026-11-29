@@ -2,6 +2,10 @@
 #ifndef __FRAGILE_EDITOR_H__
 #define __FRAGILE_EDITOR_H__
 
+#include <algorithm>
+#include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/scene_tree.hpp>
+
 // Ends a void function early while the scene is merely being edited, so
 // gameplay setup (spawning levels, actors, players) never runs in the editor.
 #define FRAGILE_RUNTIME_API                  \
@@ -19,6 +23,25 @@ namespace fragile::utils {
  * @return @c true when running in the editor, @c false in a running game.
  */
 bool is_in_editor();
+
+template <typename T>
+T* init_with(godot::Node* parent, const godot::StringName& name) {
+	if (const auto children = parent->get_children(); std::all_of(children.begin(), children.end(), [](const godot::Variant& node) {
+				return godot::Object::cast_to<T>(node) == nullptr;
+			})) {
+		const auto comp = memnew(T);
+		comp->set_name(name);
+		parent->add_child(comp);
+
+		if (is_in_editor()) {
+			comp->set_owner(parent->get_tree()->get_edited_scene_root());
+		}
+
+		return comp;
+	}
+
+	return nullptr;
+}
 
 }	 // namespace fragile::utils
 

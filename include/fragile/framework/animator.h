@@ -9,6 +9,9 @@ class FAnimator : public FInfo {
 	GDCLASS(FAnimator, FInfo)
 protected:
 	static void _bind_methods();
+
+public:
+	void _ready() override;
 };
 
 }	 // namespace fragile::framework

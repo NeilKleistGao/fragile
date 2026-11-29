@@ -16,8 +16,17 @@ void FCharacter::_bind_methods() {
 void FCharacter::_ready() {
 	FPawn::_ready();
 
-	utils::init_with<AnimatedSprite2D>(this, "Sprite");
-	utils::init_with<FAnimator>(this, "Animator");
+	auto* sprite = utils::init_with<AnimatedSprite2D>(this, "Sprite");
+	auto* animator = utils::init_with<FAnimator>(this, "Animator");
+
+	if (sprite == nullptr) {
+		sprite = utils::get_first_child_of<AnimatedSprite2D>(this);
+	}
+	if (animator == nullptr) {
+		animator = utils::get_first_child_of<FAnimator>(this);
+	}
+
+	animator->set_linked_sprite(sprite);
 }
 
 FInputComponent* FCharacter::get_input_component() const {

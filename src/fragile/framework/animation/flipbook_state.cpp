@@ -5,7 +5,6 @@
 namespace fragile::framework::animation {
 
 void FFlipbookState::_bind_methods() {
-	ADD_NAME_PROPERTY(FFlipbookState, animation_name, "name");
 }
 
 FFlipbookState::FFlipbookState() {
@@ -67,11 +66,6 @@ void FFlipbookState::restore_graph() {
 
 	add_node(node_name, flipbook_node);
 	connect_node(StringName{ "output" }, 0, node_name);
-}
-
-void FFlipbookState::set_animation_name(const StringName& name) {
-	animation_name = name;
-	// TODO: let the node know?
 }
 
 }	 // namespace fragile::framework::animation

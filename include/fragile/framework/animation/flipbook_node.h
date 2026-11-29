@@ -13,6 +13,6 @@ protected:
 	static void _bind_methods();
 };
 
-}	 //namespace fragile::framework::animation
+}	 // namespace fragile::framework::animation
 
 #endif	// __FRAGILE_FLIPBOOK_NODE_H__

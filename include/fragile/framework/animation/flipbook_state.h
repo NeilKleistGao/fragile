@@ -13,9 +13,6 @@ class FFlipbookState : public AnimationNodeBlendTree {
 private:
 	const StringName node_name{ "flipbook node" };
 
-	StringName animation_name{};
-	AnimatedSprite2D* sprite{ nullptr };
-
 	Ref<FFlipbookNode> flipbook_node{};
 
 	void restore_graph();
@@ -27,9 +24,6 @@ public:
 	FFlipbookState();
 
 	bool _set(const StringName& p_name, const Variant& p_value);
-
-	void set_animation_name(const StringName& name);
-	[[nodiscard]] StringName get_animation_name() const { return animation_name; }
 };
 
 }	 // namespace fragile::framework::animation

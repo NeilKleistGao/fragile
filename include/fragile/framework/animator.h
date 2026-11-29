@@ -10,16 +10,18 @@ namespace fragile::framework {
 
 class FAnimator : public FInfo {
 	GDCLASS(FAnimator, FInfo)
+
 private:
-	AnimationTree* animation_tree;
+	AnimatedSprite2D* linked_sprite{nullptr};
 
 protected:
 	static void _bind_methods();
 
-	void _notification(int p_what);
-
 public:
 	void _ready() override;
+
+	void set_linked_sprite(AnimatedSprite2D* sprite) { linked_sprite = sprite; }
+	[[nodiscard]] AnimatedSprite2D* get_linked_sprite() const { return linked_sprite; }
 };
 
 }	 // namespace fragile::framework

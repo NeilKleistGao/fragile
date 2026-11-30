@@ -6,9 +6,7 @@ void FFlipbookState::_bind_methods() {
 }
 
 FFlipbookState::FFlipbookState() {
-	flipbook_node.instantiate();
-	add_node(node_name, flipbook_node);
-	connect_node(StringName{ "output" }, 0, node_name);
+	restore_graph();
 }
 
 bool FFlipbookState::_set(const StringName& p_name, const Variant& p_value) {

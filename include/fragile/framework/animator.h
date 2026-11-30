@@ -36,7 +36,7 @@ protected:
 	static void _bind_methods();
 
 public:
-	void _ready() override;
+	void _notification(int p_what);
 
 	/**
 	 * @brief Sets the sprite the flipbook states animate.

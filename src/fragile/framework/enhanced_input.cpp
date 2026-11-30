@@ -22,7 +22,7 @@ void FEnhancedInput::attach_to_tree() {
 		return;
 	}
 
-	// Runtime only: in the editor the dispatcher skips _ready() (see
+	// Runtime only: in the editor the dispatcher skips its ready setup (see
 	// FRAGILE_RUNTIME_API) and would only consume editor input.
 	if (utils::is_in_editor()) {
 		return;
@@ -40,20 +40,26 @@ void FEnhancedInput::attach_to_tree() {
 }
 
 void FEnhancedInput::_notification(int p_what) {
-	if (p_what != NOTIFICATION_PREDELETE) {
-		return;
-	}
+	switch (p_what) {
+		case NOTIFICATION_READY: {
+			FRAGILE_RUNTIME_API;
 
-	// The scene tree owns this node at runtime and frees it before the module
-	// terminator runs. Remove the engine singleton entry now: leaving a raw
-	// pointer there would make get_singleton() hand out a dangling object for
-	// the rest of the teardown.
-	Engine* engine = Engine::get_singleton();
-	if (engine == nullptr || !engine->has_singleton("EnhancedInput")) {
-		return;
-	}
-	if (engine->get_singleton("EnhancedInput") == this) {
-		engine->unregister_singleton("EnhancedInput");
+			input_map = InputMap::get_singleton();
+		} break;
+
+		case NOTIFICATION_PREDELETE: {
+			// The scene tree owns this node at runtime and frees it before the module
+			// terminator runs. Remove the engine singleton entry now: leaving a raw
+			// pointer there would make get_singleton() hand out a dangling object for
+			// the rest of the teardown.
+			Engine* engine = Engine::get_singleton();
+			if (engine == nullptr || !engine->has_singleton("EnhancedInput")) {
+				return;
+			}
+			if (engine->get_singleton("EnhancedInput") == this) {
+				engine->unregister_singleton("EnhancedInput");
+			}
+		} break;
 	}
 }
 
@@ -73,14 +79,6 @@ InputMap* FEnhancedInput::get_input_map() const {
 	}
 
 	return InputMap::get_singleton();
-}
-
-void FEnhancedInput::_ready() {
-	FInfo::_ready();
-
-	FRAGILE_RUNTIME_API;
-
-	input_map = InputMap::get_singleton();
 }
 
 void FEnhancedInput::_physics_process(double p_delta) {

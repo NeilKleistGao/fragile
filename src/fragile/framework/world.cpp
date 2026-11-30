@@ -84,55 +84,49 @@ Ref<PackedScene> FWorld::get_default_level_prefab() const {
 	return default_level_prefab;
 }
 
-void FWorld::_ready() {
-	Node2D::_ready();
-
-	FRAGILE_RUNTIME_API;
-
-	// A child's _ready() runs before this one, so the default level must not
-	// replace a level that was already opened from there.
-	if (current_level != nullptr) {
-		return;
-	}
-
-	if (auto* level = utils::instantiate<FLevel>(default_level_prefab); level != nullptr) {
-		current_level = level;
-		add_child(current_level);
-	}
-	else {
-		print_error("No default level specified.");
-	}
-}
-
-void FWorld::_enter_tree() {
-	Node2D::_enter_tree();
-
-	FRAGILE_RUNTIME_API;
-
-	ERR_FAIL_COND_MSG(instance != nullptr, "Multiple world definitions.");
-	instance = this;
-}
-
-void FWorld::_exit_tree() {
-	Node2D::_exit_tree();
-
-	FRAGILE_RUNTIME_API;
-
-	if (instance == this) {
-		instance = nullptr;
-	}
-}
-
 void FWorld::_notification(int p_what) {
-	if (p_what != NOTIFICATION_PREDELETE) {
-		return;
-	}
+	switch (p_what) {
+		case NOTIFICATION_ENTER_TREE: {
+			FRAGILE_RUNTIME_API;
 
-	// The scene tree frees the level; only drop the pointer so nothing can
-	// reach a node that is already gone.
-	current_level = nullptr;
-	if (instance == this) {
-		instance = nullptr;
+			ERR_FAIL_COND_MSG(instance != nullptr, "Multiple world definitions.");
+			instance = this;
+		} break;
+
+		case NOTIFICATION_READY: {
+			FRAGILE_RUNTIME_API;
+
+			// A child's ready notification runs before this one, so the default
+			// level must not replace a level that was already opened from there.
+			if (current_level != nullptr) {
+				return;
+			}
+
+			if (auto* level = utils::instantiate<FLevel>(default_level_prefab); level != nullptr) {
+				current_level = level;
+				add_child(current_level);
+			}
+			else {
+				print_error("No default level specified.");
+			}
+		} break;
+
+		case NOTIFICATION_EXIT_TREE: {
+			FRAGILE_RUNTIME_API;
+
+			if (instance == this) {
+				instance = nullptr;
+			}
+		} break;
+
+		case NOTIFICATION_PREDELETE: {
+			// The scene tree frees the level; only drop the pointer so nothing can
+			// reach a node that is already gone.
+			current_level = nullptr;
+			if (instance == this) {
+				instance = nullptr;
+			}
+		} break;
 	}
 }
 

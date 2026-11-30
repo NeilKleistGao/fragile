@@ -30,7 +30,7 @@ private:
 	/**
 	 * @brief Level currently open in this world; @c nullptr when none is.
 	 *
-	 * A child node of this world, created in _ready() from
+	 * A child node of this world, created at ready from
 	 * default_level_prefab or replaced by open_level().
 	 */
 	FLevel* current_level{ nullptr };
@@ -49,7 +49,7 @@ private:
 	Ref<PackedScene> game_mode_prefab;
 
 	/**
-	 * @brief Scene whose root derives from FLevel, opened as current_level in _ready().
+	 * @brief Scene whose root derives from FLevel, opened as current_level at ready.
 	 *
 	 * Assigned through the @c default_level_prefab property and validated by
 	 * set_default_level_prefab(). Held as @c Ref for the same lifetime reason
@@ -60,8 +60,8 @@ private:
 	/**
 	 * @brief The world that has entered the scene tree; @c nullptr when none has.
 	 *
-	 * At most one world may be current at a time: assigned in _enter_tree()
-	 * and cleared again in _exit_tree().
+	 * At most one world may be current at a time: assigned on enter-tree
+	 * and cleared again on exit-tree.
 	 */
 	static FWorld* instance;
 
@@ -106,7 +106,7 @@ public:
 	 * The scene's root node must derive from FLevel (checked with
 	 * fragile::utils::is_scene_root_derived_from); anything else is refused
 	 * with an error and the previous prefab is kept. Passing @c nullptr
-	 * clears the prefab, so _ready() opens no level.
+	 * clears the prefab, so ready opens no level.
 	 *
 	 * @param prefab Scene whose root is an FLevel subclass, or @c nullptr.
 	 */
@@ -119,13 +119,8 @@ public:
 	 */
 	[[nodiscard]] Ref<PackedScene> get_default_level_prefab() const;
 
-	void _ready() override;
-
-	void _enter_tree() override;
-
-	void _exit_tree() override;
-
-	// Clears the level pointer and the current-world slot when this world is torn down.
+	// Handles enter-tree/ready/exit-tree setup and clears the level pointer
+	// and the current-world slot when this world is torn down.
 	void _notification(int p_what);
 
 	/**

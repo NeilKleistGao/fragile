@@ -19,8 +19,8 @@ class FInputComponent;
  * character is the class meant to carry the mesh, movement and input
  * machinery shared by all such entities.
  *
- * FCharacter itself adds no state beyond FPawn: it builds a default sprite in
- * _ready() when none exists and locates the input component attached by its
+ * FCharacter itself adds no state beyond FPawn: it builds a default sprite at
+ * ready when none exists and locates the input component attached by its
  * controller. Derived classes add the actual representation.
  */
 class FCharacter : public FPawn {

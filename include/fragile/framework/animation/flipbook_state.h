@@ -31,8 +31,8 @@ private:
 	/**
 	 * @brief The flipbook node wired to the output; owned by this blend tree.
 	 *
-	 * Instantiated in the constructor and re-instantiated by restore_graph()
-	 * when loading produced none.
+	 * Instantiated by restore_graph(), which rebuilds the fixed graph
+	 * whenever it is missing.
 	 */
 	Ref<FFlipbookNode> flipbook_node{};
 
@@ -50,10 +50,11 @@ protected:
 
 public:
 	/**
-	 * @brief Builds the fixed one-node graph.
+	 * @brief Builds the fixed one-node graph through restore_graph().
 	 *
-	 * Instantiates the FFlipbookNode, adds it as "flipbook node" and links
-	 * it to the blend tree's output.
+	 * The logic cannot move into a NOTIFICATION_READY case: FFlipbookState is
+	 * a Resource, and the ready notification is only delivered to nodes in
+	 * the scene tree.
 	 */
 	FFlipbookState();
 

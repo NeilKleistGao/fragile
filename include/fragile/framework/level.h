@@ -44,7 +44,7 @@ private:
 	 * @brief Scene whose root derives from FGameMode, overriding the world default.
 	 *
 	 * Assigned through the @c override_game_mode property and validated by
-	 * set_override_game_mode(). When unset, _ready() falls back to the
+	 * set_override_game_mode(). When unset, ready falls back to the
 	 * current world's FWorld::get_game_mode_prefab().
 	 */
 	Ref<PackedScene> override_game_mode;
@@ -52,7 +52,7 @@ private:
 	/**
 	 * @brief Game mode spawned for this level; @c nullptr when none is set.
 	 *
-	 * Created in _ready() by spawn_game_mode() and added as a child node of
+	 * Created at ready by spawn_game_mode() and added as a child node of
 	 * this level. Freed together with the level.
 	 */
 	FGameMode* game_mode{ nullptr };
@@ -60,14 +60,14 @@ private:
 	/**
 	 * @brief Character spawned for the local player; @c nullptr when none.
 	 *
-	 * Created in _ready() from the game mode's character prefab.
+	 * Created at ready from the game mode's character prefab.
 	 */
 	FCharacter* player{ nullptr };
 
 	/**
 	 * @brief Controller spawned for the local player; @c nullptr when none.
 	 *
-	 * Created in _ready() from the game mode's controller prefab; takes
+	 * Created at ready from the game mode's controller prefab; takes
 	 * control of @c player.
 	 */
 	FController* controller{ nullptr };
@@ -138,9 +138,8 @@ public:
 	 */
 	[[nodiscard]] Ref<PackedScene> get_override_game_mode() const;
 
-	void _ready() override;
-
-	// Clears the pointers to the spawned nodes when the level is torn down.
+	// Handles the ready-time spawning and clears the pointers to the spawned
+	// nodes when the level is torn down.
 	void _notification(int p_what);
 
 	/**

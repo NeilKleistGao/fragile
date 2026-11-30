@@ -108,27 +108,25 @@ Ref<PackedScene> FLevel::get_override_game_mode() const {
 	return override_game_mode;
 }
 
-void FLevel::_ready() {
-	Node2D::_ready();
-
-	FRAGILE_RUNTIME_API;
-
-	spawn_game_mode();
-	if (game_mode != nullptr) {
-		spawn_player_with_controller();
-	}
-}
-
 void FLevel::_notification(int p_what) {
-	if (p_what != NOTIFICATION_PREDELETE) {
-		return;
-	}
+	switch (p_what) {
+		case NOTIFICATION_READY: {
+			FRAGILE_RUNTIME_API;
 
-	// The scene tree frees the children; only drop the pointers so nothing can
-	// reach a node that is already gone.
-	game_mode = nullptr;
-	player = nullptr;
-	controller = nullptr;
+			spawn_game_mode();
+			if (game_mode != nullptr) {
+				spawn_player_with_controller();
+			}
+		} break;
+
+		case NOTIFICATION_PREDELETE: {
+			// The scene tree frees the children; only drop the pointers so nothing can
+			// reach a node that is already gone.
+			game_mode = nullptr;
+			player = nullptr;
+			controller = nullptr;
+		} break;
+	}
 }
 
 FCharacter* FLevel::get_player_character() const {

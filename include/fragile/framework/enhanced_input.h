@@ -33,7 +33,7 @@ class FEnhancedInput : public FInfo {
 	GDCLASS(FEnhancedInput, FInfo)
 
 private:
-	// Engine InputMap resolved in _ready().
+	// Engine InputMap resolved at ready.
 	InputMap* input_map{ nullptr };
 
 	/**
@@ -69,7 +69,7 @@ private:
 	/**
 	 * @brief Returns the InputMap to use, resolving it lazily when needed.
 	 *
-	 * The cached pointer is only set by _ready(); editor tooling can call
+	 * The cached pointer is only set once ready; editor tooling can call
 	 * rebind()/is_bound() before that, so fall back to the engine singleton.
 	 *
 	 * @return The InputMap, or @c nullptr when the engine is not ready.
@@ -92,8 +92,6 @@ public:
 	void attach_to_tree();
 
 	void _notification(int p_what);
-
-	void _ready() override;
 
 	void _physics_process(double p_delta) override;
 

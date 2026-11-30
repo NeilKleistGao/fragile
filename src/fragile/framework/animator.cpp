@@ -9,8 +9,10 @@ namespace fragile::framework {
 void FAnimator::_bind_methods() {
 }
 
-void FAnimator::_ready() {
-	FInfo::_ready();
+void FAnimator::_notification(int p_what) {
+	if (p_what != NOTIFICATION_READY) {
+		return;
+	}
 
 	auto* animation_tree = utils::init_with<AnimationTree>(this, "AnimationTree");
 

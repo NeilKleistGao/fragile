@@ -31,7 +31,7 @@ class FFlipbookNode : public AnimationNodeExtension {
 	GDCLASS(FFlipbookNode, AnimationNodeExtension)
 
 private:
-	uint64_t tree_id {0};
+	uint64_t tree_id{ 0 };
 
 	/** @brief Tree cached for opt_tree_id; a failed lookup is never cached. */
 	std::optional<AnimationTree*> opt_animation_tree{ std::nullopt };

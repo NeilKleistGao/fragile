@@ -19,7 +19,7 @@ void FTopDownController::_bind_methods() {
 
 void FTopDownController::move_up(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (started) {
-		controlled_pawn->set_direction(Vector2{0, -1});
+		controlled_pawn->set_direction(Vector2{ 0, -1 });
 	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ 0, -1 }, strength);
@@ -28,7 +28,7 @@ void FTopDownController::move_up(bool started, bool ongoing, [[maybe_unused]] bo
 
 void FTopDownController::move_down(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (started) {
-		controlled_pawn->set_direction(Vector2{0, 1});
+		controlled_pawn->set_direction(Vector2{ 0, 1 });
 	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ 0, 1 }, strength);
@@ -37,7 +37,7 @@ void FTopDownController::move_down(bool started, bool ongoing, [[maybe_unused]] 
 
 void FTopDownController::move_left(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (started) {
-		controlled_pawn->set_direction(Vector2{-1, 0});
+		controlled_pawn->set_direction(Vector2{ -1, 0 });
 	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ -1, 0 }, strength);
@@ -46,7 +46,7 @@ void FTopDownController::move_left(bool started, bool ongoing, [[maybe_unused]] 
 
 void FTopDownController::move_right(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
 	if (started) {
-		controlled_pawn->set_direction(Vector2{1, 0});
+		controlled_pawn->set_direction(Vector2{ 1, 0 });
 	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ 1, 0 }, strength);
@@ -62,7 +62,7 @@ void FTopDownController::control(framework::FPawn* pawn) {
 	input_component->bind_action(move_right_action, Callable{ this, "move_right" });
 
 	// face to the screen by default
-	controlled_pawn->set_direction(Vector2{0, 1});
+	controlled_pawn->set_direction(Vector2{ 0, 1 });
 }
 
 void FTopDownController::remove_control() {

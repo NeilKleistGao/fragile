@@ -122,7 +122,7 @@ PackedFloat32Array FFlipbookNode::_process_animation_node(const PackedFloat64Arr
 	}
 
 	if (animation_name.is_empty() || !frames->has_animation(animation_name)) {
-		print_error(StringName{"invalid animation name "} + animation_name);
+		print_error(StringName{ "invalid animation name " } + animation_name);
 		return make_idle_node_info();
 	}
 

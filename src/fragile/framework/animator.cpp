@@ -37,7 +37,7 @@ void FAnimator::set_blend_space2d_parameter(const StringName& name, const Vector
 		return;
 	}
 
-	animation_tree->set(StringName{"parameters/"} + name + StringName{"/blend_position"}, vec);
+	animation_tree->set(StringName{ "parameters/" } + name + StringName{ "/blend_position" }, vec);
 }
 
 }	 // namespace fragile::framework

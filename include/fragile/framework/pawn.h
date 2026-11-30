@@ -30,7 +30,7 @@ class FPawn : public FActor {
 	GDCLASS(FPawn, FActor)
 
 private:
-	Vector2 direction{1, 0};
+	Vector2 direction{ 1, 0 };
 	/**
 	 * @brief Controller that currently possesses this pawn; @c nullptr when unpossessed.
 	 *

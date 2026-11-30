@@ -3,8 +3,12 @@
 
 #include "fragile/global.h"
 
+#include <godot_cpp/classes/animation_node_state_machine_playback.hpp>
+#include <godot_cpp/classes/animation_tree.hpp>
 #include <godot_cpp/classes/animation_node_extension.hpp>
 #include <godot_cpp/classes/sprite_frames.hpp>
+
+#include <optional>
 
 namespace fragile::framework::animation {
 
@@ -23,6 +27,18 @@ class FFlipbookNode : public AnimationNodeExtension {
 	GDCLASS(FFlipbookNode, AnimationNodeExtension)
 
 private:
+	std::optional<uint64_t> opt_tree_id {std::nullopt};
+	std::optional<AnimationTree*> opt_animation_tree {std::nullopt};
+	std::optional<Ref<AnimationNodeStateMachinePlayback>> opt_playback {std::nullopt};
+
+	uint64_t compute_tree_id() const;
+	AnimationTree* compute_animation_tree() const;
+	Ref<AnimationNodeStateMachinePlayback> compute_playback();
+
+	uint64_t get_tree_id();
+	AnimationTree* get_animation_tree();
+	Ref<AnimationNodeStateMachinePlayback> get_playback();
+
 	/**
 	 * @brief Returns how long one flipbook animation lasts on screen.
 	 *

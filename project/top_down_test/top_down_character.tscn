@@ -71,7 +71,7 @@ transitions = ["Start", "idle_down", SubResource("AnimationNodeStateMachineTrans
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.054415736
+frame_progress = 0.42596936
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]

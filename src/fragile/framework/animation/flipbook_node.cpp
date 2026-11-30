@@ -2,11 +2,51 @@
 
 #include "fragile/framework/animator.h"
 
-#include <godot_cpp/classes/animation_node_state_machine_playback.hpp>
-#include <godot_cpp/classes/animation_tree.hpp>
 #include <godot_cpp/classes/sprite_frames.hpp>
 
 namespace fragile::framework::animation {
+
+uint64_t FFlipbookNode::compute_tree_id() const {
+	return get_processing_animation_tree_instance_id();
+}
+
+AnimationTree* FFlipbookNode::compute_animation_tree() const {
+	const uint64_t tree_id = get_processing_animation_tree_instance_id();
+	return cast_to<AnimationTree>(ObjectDB::get_instance(tree_id));
+}
+
+Ref<AnimationNodeStateMachinePlayback> FFlipbookNode::compute_playback() {
+	const auto* animation_tree = get_animation_tree();
+	if (animation_tree == nullptr) {
+		return Ref<AnimationNodeStateMachinePlayback>{nullptr};
+	}
+
+	return animation_tree->get("parameters/playback");
+}
+
+uint64_t FFlipbookNode::get_tree_id() {
+	if (!opt_tree_id.has_value()) {
+		opt_tree_id = compute_tree_id();
+	}
+
+	return opt_tree_id.value();
+}
+
+AnimationTree* FFlipbookNode::get_animation_tree() {
+	if (!opt_animation_tree.has_value()) {
+		opt_animation_tree = compute_animation_tree();
+	}
+
+	return opt_animation_tree.value();
+}
+
+Ref<AnimationNodeStateMachinePlayback> FFlipbookNode::get_playback() {
+	if (!opt_playback.has_value()) {
+		opt_playback = compute_playback();
+	}
+
+	return opt_playback.value();
+}
 
 double FFlipbookNode::get_animation_duration(const Ref<SpriteFrames>& frames, const StringName& name, double speed_scale) {
 	if (frames.is_null() || !frames->has_animation(name)) {
@@ -27,12 +67,11 @@ void FFlipbookNode::_bind_methods() {
 }
 
 PackedFloat32Array FFlipbookNode::_process_animation_node(const PackedFloat64Array& playback_info, bool test_only) {
-	const uint64_t tree_id = get_processing_animation_tree_instance_id();
-	const auto* animation_tree = cast_to<AnimationTree>(ObjectDB::get_instance(tree_id));
+	const auto* animation_tree = get_animation_tree();
 	if (animation_tree == nullptr) {
 		return AnimationNodeExtension::_process_animation_node(playback_info, test_only);
 	}
-	const Ref<AnimationNodeStateMachinePlayback> playback = animation_tree->get("parameters/playback");
+	const Ref<AnimationNodeStateMachinePlayback> playback = get_playback();
 	const StringName name = playback.is_null() ? "" : playback->get_current_node();
 	const auto* animator = cast_to<FAnimator>(animation_tree->get_parent());
 	if (animator == nullptr) {

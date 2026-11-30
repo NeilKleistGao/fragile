@@ -17,25 +17,37 @@ void FTopDownController::_bind_methods() {
 	ADD_METHOD(FTopDownController, move_right, "started", "ongoing", "completed", "strength");
 }
 
-void FTopDownController::move_up([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+void FTopDownController::move_up(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+	if (started) {
+		controlled_pawn->set_direction(Vector2{0, -1});
+	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ 0, -1 }, strength);
 	}
 }
 
-void FTopDownController::move_down([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+void FTopDownController::move_down(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+	if (started) {
+		controlled_pawn->set_direction(Vector2{0, 1});
+	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ 0, 1 }, strength);
 	}
 }
 
-void FTopDownController::move_left([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+void FTopDownController::move_left(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+	if (started) {
+		controlled_pawn->set_direction(Vector2{-1, 0});
+	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ -1, 0 }, strength);
 	}
 }
 
-void FTopDownController::move_right([[maybe_unused]] bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+void FTopDownController::move_right(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
+	if (started) {
+		controlled_pawn->set_direction(Vector2{1, 0});
+	}
 	if (ongoing) {
 		controlled_pawn->add_movement_input(Vector2{ 1, 0 }, strength);
 	}
@@ -48,6 +60,9 @@ void FTopDownController::control(framework::FPawn* pawn) {
 	input_component->bind_action(move_down_action, Callable{ this, "move_down" });
 	input_component->bind_action(move_left_action, Callable{ this, "move_left" });
 	input_component->bind_action(move_right_action, Callable{ this, "move_right" });
+
+	// face to the screen by default
+	controlled_pawn->set_direction(Vector2{0, 1});
 }
 
 void FTopDownController::remove_control() {

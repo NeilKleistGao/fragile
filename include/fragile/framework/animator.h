@@ -51,6 +51,8 @@ public:
 	 * @return The linked sprite, or @c nullptr when none is linked.
 	 */
 	[[nodiscard]] AnimatedSprite2D* get_linked_sprite() const { return linked_sprite; }
+
+	void set_blend_space2d_parameter(const StringName& name, const Vector2& vec) const;
 };
 
 }	 // namespace fragile::framework

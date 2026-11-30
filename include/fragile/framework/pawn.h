@@ -30,6 +30,7 @@ class FPawn : public FActor {
 	GDCLASS(FPawn, FActor)
 
 private:
+	Vector2 direction{1, 0};
 	/**
 	 * @brief Controller that currently possesses this pawn; @c nullptr when unpossessed.
 	 *
@@ -103,6 +104,9 @@ public:
 	 *         from zero again.
 	 */
 	[[nodiscard]] Vector2 consume_movement();
+
+	void set_direction(Vector2 d) { direction = d; }
+	[[nodiscard]] Vector2 get_direction() const { return direction; }
 };
 
 }	 // namespace fragile::framework

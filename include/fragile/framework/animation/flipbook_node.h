@@ -31,6 +31,8 @@ class FFlipbookNode : public AnimationNodeExtension {
 	GDCLASS(FFlipbookNode, AnimationNodeExtension)
 
 private:
+	StringName animation_name{};
+
 	uint64_t tree_id{ 0 };
 
 	/** @brief Tree cached for opt_tree_id; a failed lookup is never cached. */
@@ -66,6 +68,8 @@ protected:
 
 public:
 	PackedFloat32Array _process_animation_node(const PackedFloat64Array& playback_info, bool test_only) override;
+
+	void set_animation_name(const StringName& name) { animation_name = name; }
 };
 
 }	 // namespace fragile::framework::animation

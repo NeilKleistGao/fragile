@@ -1,8 +1,11 @@
 #include "fragile/framework/animation/flipbook_state.h"
 
+#include "fragile/utils/register_helper.h"
+
 namespace fragile::framework::animation {
 
 void FFlipbookState::_bind_methods() {
+	ADD_NAME_PROPERTY(FFlipbookState, animation_name, "name");
 }
 
 FFlipbookState::FFlipbookState() {
@@ -15,6 +18,7 @@ bool FFlipbookState::_set(const StringName& p_name, const Variant& p_value) {
 			const Ref<FFlipbookNode> stored = p_value;
 			if (stored.is_valid()) {
 				flipbook_node = stored;
+				flipbook_node->set_animation_name(animation_name);
 			}
 
 			restore_graph();
@@ -51,6 +55,13 @@ bool FFlipbookState::_set(const StringName& p_name, const Variant& p_value) {
 	return false;
 }
 
+void FFlipbookState::set_animation_name(const StringName& name) {
+	animation_name = name;
+	if (flipbook_node.is_valid()) {
+		flipbook_node->set_animation_name(animation_name);
+	}
+}
+
 void FFlipbookState::restore_graph() {
 	if (has_node(node_name)) {
 		return;
@@ -58,6 +69,7 @@ void FFlipbookState::restore_graph() {
 
 	if (flipbook_node.is_null()) {
 		flipbook_node.instantiate();
+		flipbook_node->set_animation_name(animation_name);
 	}
 
 	add_node(node_name, flipbook_node);

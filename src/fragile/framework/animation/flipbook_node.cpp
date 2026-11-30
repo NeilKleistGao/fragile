@@ -121,15 +121,13 @@ PackedFloat32Array FFlipbookNode::_process_animation_node(const PackedFloat64Arr
 		return make_idle_node_info();
 	}
 
-	const Ref<AnimationNodeStateMachinePlayback> playback = get_playback();
-	const StringName name = playback.is_null() ? "" : playback->get_current_node();
-	if (name.is_empty() || !frames->has_animation(name)) {
-		print_error("invalid animation name");
+	if (animation_name.is_empty() || !frames->has_animation(animation_name)) {
+		print_error(StringName{"invalid animation name "} + animation_name);
 		return make_idle_node_info();
 	}
 
-	const bool loop = frames->get_animation_loop_mode(name);
-	const double duration = get_animation_duration(frames, name, sprite->get_speed_scale());
+	const bool loop = frames->get_animation_loop_mode(animation_name);
+	const double duration = get_animation_duration(frames, animation_name, sprite->get_speed_scale());
 
 	const double time = playback_info[0];
 	const double delta = playback_info[1];
@@ -156,10 +154,10 @@ PackedFloat32Array FFlipbookNode::_process_animation_node(const PackedFloat64Arr
 		const bool restarting = seeked && !external_seeking && Math::is_zero_approx(time);
 
 		// change animation || restart
-		if (const bool animation_changed = sprite->get_animation() != name; animation_changed || restarting) {
-			sprite->set_animation(name);
+		if (const bool animation_changed = sprite->get_animation() != animation_name; animation_changed || restarting) {
+			sprite->set_animation(animation_name);
 			sprite->set_frame_and_progress(0, 0.0f);
-			sprite->play(name);
+			sprite->play(animation_name);
 		}
 		else if (!sprite->is_playing() && (loop || position < duration)) {	// resume || loop
 			sprite->play();
@@ -167,7 +165,7 @@ PackedFloat32Array FFlipbookNode::_process_animation_node(const PackedFloat64Arr
 
 		// finished
 		if (!loop && position >= duration) {
-			if (const int frame_count = frames->get_frame_count(name); frame_count > 0) {
+			if (const int frame_count = frames->get_frame_count(animation_name); frame_count > 0) {
 				sprite->set_frame_and_progress(frame_count - 1, 1.0f);
 			}
 

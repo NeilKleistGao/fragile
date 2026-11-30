@@ -25,6 +25,8 @@ namespace fragile::framework::animation {
 class FFlipbookState : public AnimationNodeBlendTree {
 	GDCLASS(FFlipbookState, AnimationNodeBlendTree)
 private:
+	StringName animation_name{};
+
 	/** @brief Fixed name of the flipbook node inside this blend tree. */
 	const StringName node_name{ "flipbook node" };
 
@@ -59,6 +61,9 @@ public:
 	FFlipbookState();
 
 	bool _set(const StringName& p_name, const Variant& p_value);
+
+	void set_animation_name(const StringName& name);
+	[[nodiscard]] StringName get_animation_name() const { return animation_name; }
 };
 
 }	 // namespace fragile::framework::animation

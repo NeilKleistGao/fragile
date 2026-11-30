@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://bjmejgjnqu6w7"]
 
+[ext_resource type="Script" uid="uid://gopf5qefitbp" path="res://top_down_test/MyTopDownCharacter.cs" id="1_jjof7"]
 [ext_resource type="Texture2D" uid="uid://4qee0bl7ctul" path="res://top_down_test/mystic_woods/characters/player.png" id="2_jjof7"]
+[ext_resource type="Script" uid="uid://pco3ruv7n511" path="res://top_down_test/PlayerAnimator.cs" id="3_5gkvu"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5gkvu"]
 atlas = ExtResource("2_jjof7")
@@ -26,6 +28,30 @@ region = Rect2(192, 0, 48, 48)
 atlas = ExtResource("2_jjof7")
 region = Rect2(240, 0, 48, 48)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_vgl5d"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(0, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jjof7"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(48, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gaft4"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(96, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d5c6b"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(144, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_01y8x"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(192, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_um4m6"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(240, 144, 48, 48)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_vgl5d"]
 animations = [{
 "frames": [{
@@ -50,6 +76,29 @@ animations = [{
 "loop": 1,
 "name": &"idle_down",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vgl5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jjof7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gaft4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d5c6b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_01y8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_um4m6")
+}],
+"loop": 1,
+"name": &"move_down",
+"speed": 5.0
 }]
 
 [sub_resource type="FFlipbookNode" id="FFlipbookNode_vgl5d"]
@@ -57,26 +106,44 @@ animations = [{
 [sub_resource type="FFlipbookState" id="FFlipbookState_jjof7"]
 "nodes/flipbook node/node" = SubResource("FFlipbookNode_vgl5d")
 
+[sub_resource type="FFlipbookNode" id="FFlipbookNode_jjof7"]
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_5gkvu"]
+"nodes/flipbook node/node" = SubResource("FFlipbookNode_jjof7")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_vgl5d"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jjof7"]
+advance_mode = 2
+advance_expression = "CurrentSpeed > 0.0"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5gkvu"]
 advance_mode = 2
+advance_expression = "CurrentSpeed <= 0.01"
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_jjof7"]
 states/Start/position = Vector2(196, 99.520004)
 states/idle_down/node = SubResource("FFlipbookState_jjof7")
-states/idle_down/position = Vector2(406, 69.6)
-transitions = ["Start", "idle_down", SubResource("AnimationNodeStateMachineTransition_5gkvu")]
+states/idle_down/position = Vector2(403.6, 33.6)
+states/move_down/node = SubResource("FFlipbookState_5gkvu")
+states/move_down/position = Vector2(598.8, 76.8)
+transitions = ["Start", "idle_down", SubResource("AnimationNodeStateMachineTransition_vgl5d"), "idle_down", "move_down", SubResource("AnimationNodeStateMachineTransition_jjof7"), "move_down", "idle_down", SubResource("AnimationNodeStateMachineTransition_5gkvu")]
+graph_offset = Vector2(81, -43)
 
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
+script = ExtResource("1_jjof7")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.42596936
+frame_progress = 0.86053723
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
 
 [node name="Animator" type="FAnimator" parent="." unique_id=831846302]
+script = ExtResource("3_5gkvu")
 
 [node name="AnimationTree" type="AnimationTree" parent="Animator" unique_id=537784799]
 tree_root = SubResource("AnimationNodeStateMachine_jjof7")

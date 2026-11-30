@@ -23,6 +23,8 @@ private:
 	/** @brief Movement speed in pixels per second at full input strength. */
 	float max_speed{ 100.0f };
 
+	float current_speed{ 0.0f };
+
 protected:
 	static void _bind_methods();
 
@@ -33,6 +35,8 @@ public:
 	[[nodiscard]] float get_max_speed() const { return max_speed; }
 
 	void _physics_process(double p_delta) override;
+
+	[[nodiscard]] float get_current_speed() const { return current_speed; }
 };
 
 }	 // namespace fragile::top_down

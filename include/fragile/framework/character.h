@@ -30,7 +30,7 @@ protected:
 	static void _bind_methods();
 
 public:
-	void _ready() override;
+	void _notification(int p_what);
 
 	/**
 	 * @brief Returns the input component attached to this character.

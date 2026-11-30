@@ -12,21 +12,22 @@ namespace fragile::framework {
 void FCharacter::_bind_methods() {
 	ADD_METHOD(FCharacter, get_input_component);
 }
+void FCharacter::_notification(int p_what) {
+	FPawn::_notification(p_what);
 
-void FCharacter::_ready() {
-	FPawn::_ready();
+	if (p_what == NOTIFICATION_READY) {
+		auto* sprite = utils::init_with<AnimatedSprite2D>(this, "Sprite");
+		auto* animator = utils::init_with<FAnimator>(this, "Animator");
 
-	auto* sprite = utils::init_with<AnimatedSprite2D>(this, "Sprite");
-	auto* animator = utils::init_with<FAnimator>(this, "Animator");
+		if (sprite == nullptr) {
+			sprite = utils::get_first_child_of<AnimatedSprite2D>(this);
+		}
+		if (animator == nullptr) {
+			animator = utils::get_first_child_of<FAnimator>(this);
+		}
 
-	if (sprite == nullptr) {
-		sprite = utils::get_first_child_of<AnimatedSprite2D>(this);
+		animator->set_linked_sprite(sprite);
 	}
-	if (animator == nullptr) {
-		animator = utils::get_first_child_of<FAnimator>(this);
-	}
-
-	animator->set_linked_sprite(sprite);
 }
 
 FInputComponent* FCharacter::get_input_component() const {

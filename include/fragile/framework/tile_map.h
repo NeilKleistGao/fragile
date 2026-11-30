@@ -8,7 +8,7 @@ namespace fragile::framework {
 class FTileMap : public FActor {
 	GDCLASS(FTileMap, FActor)
 private:
-	void validate_children();
+	void validate_children() const;
 
 protected:
 	static void _bind_methods();

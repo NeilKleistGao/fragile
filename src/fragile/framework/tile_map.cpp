@@ -9,7 +9,7 @@ namespace fragile::framework {
 void FTileMap::_bind_methods() {
 }
 
-void FTileMap::validate_children() {
+void FTileMap::validate_children() const {
 	for (const auto& node : get_children()) {
 		if (cast_to<TileMapLayer>(node) == nullptr) {
 			print_error("FTileMap should only maintain TileMapLayer layers.");

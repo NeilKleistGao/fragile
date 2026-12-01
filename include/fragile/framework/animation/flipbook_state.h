@@ -62,6 +62,8 @@ public:
 
 	bool _set(const StringName& p_name, const Variant& p_value);
 
+	bool _get(const StringName& p_name, Variant& r_ret) const;
+
 	void set_animation_name(const StringName& name);
 	[[nodiscard]] StringName get_animation_name() const { return animation_name; }
 };

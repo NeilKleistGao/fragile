@@ -55,6 +55,15 @@ bool FFlipbookState::_set(const StringName& p_name, const Variant& p_value) {
 	return false;
 }
 
+bool FFlipbookState::_get(const StringName& p_name, Variant& r_ret) const {
+	if (p_name == StringName{ "nodes/" } + node_name + StringName{ "/node" }) {
+		r_ret = Variant();
+		return true;
+	}
+
+	return false;
+}
+
 void FFlipbookState::set_animation_name(const StringName& name) {
 	animation_name = name;
 	if (flipbook_node.is_valid()) {

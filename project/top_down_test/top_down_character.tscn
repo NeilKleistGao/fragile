@@ -335,29 +335,17 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_5gkvu"]
-
 [sub_resource type="FFlipbookState" id="FFlipbookState_mek5e"]
 animation_name = &"idle_down"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_5gkvu")
-
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_mek5e"]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_qakpq"]
 animation_name = &"idle_left"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_mek5e")
-
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_qakpq"]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_0ev5d"]
 animation_name = &"idle_up"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_qakpq")
-
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_0ev5d"]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_85yj7"]
 animation_name = &"idle_right"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_0ev5d")
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_5gkvu"]
 blend_mode = 1
@@ -374,29 +362,17 @@ blend_point_3/node = SubResource("FFlipbookState_85yj7")
 blend_point_3/pos = Vector2(1, 0)
 blend_point_3/name = &"idle_right"
 
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_85yj7"]
-
 [sub_resource type="FFlipbookState" id="FFlipbookState_31dau"]
 animation_name = &"move_down"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_85yj7")
-
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_31dau"]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_gaft4"]
 animation_name = &"move_up"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_31dau")
-
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_gaft4"]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_d5c6b"]
 animation_name = &"move_left"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_gaft4")
-
-[sub_resource type="FFlipbookNode" id="FFlipbookNode_d5c6b"]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_01y8x"]
 animation_name = &"move_right"
-"nodes/flipbook node/node" = SubResource("FFlipbookNode_d5c6b")
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_mek5e"]
 blend_mode = 1
@@ -442,7 +418,7 @@ script = ExtResource("1_jjof7")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.147129
+frame_progress = 0.25716975
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]

@@ -1,6 +1,7 @@
 #include "register_types.h"
 
 #include "fragile/fragile.h"
+#include "fragile/framework/aabb.h"
 #include "godot_cpp/classes/engine.hpp"
 
 #include <gdextension_interface.h>
@@ -33,6 +34,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::FEnhancedInput>();
 	ClassDB::register_class<fragile::framework::FSpawnPoint>();
 	ClassDB::register_class<fragile::framework::FTileMap>();
+	ClassDB::register_class<fragile::framework::FAABB>();
 	ClassDB::register_class<fragile::framework::FAnimator>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookNode>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookState>();

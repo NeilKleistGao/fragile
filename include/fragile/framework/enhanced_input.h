@@ -2,7 +2,6 @@
 #define __FRAGILE_ENHANCED_INPUT_H__
 
 #include "info.h"
-#include "input_component.h"
 
 #include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/classes/input_map.hpp>
@@ -11,6 +10,8 @@
 #include <godot_cpp/templates/list.hpp>
 
 namespace fragile::framework {
+
+class FInputComponent;
 
 /**
  * @brief Process-wide dispatcher that turns InputMap actions into callbacks.
@@ -22,15 +23,30 @@ namespace fragile::framework {
  * what lets it receive _unhandled_input() and _physics_process() callbacks.
  *
  * It listens to unhandled input events, remembers which actions are held, and
- * broadcasts started/ongoing/completed updates to the FInputComponent
- * listeners registered per action. It also maps input events back to the
- * project's actions for rebinding and "is this event already used?" checks.
+ * broadcasts InputEventType updates (started/ongoing/completed) to the
+ * FInputComponent listeners registered per action. It also maps input events
+ * back to the project's actions for rebinding and "is this event already
+ * used?" checks.
  *
  * FEnhancedInput is registered as abstract: the only instance is the
  * singleton created by initialize_fragile_module().
  */
 class FEnhancedInput : public FInfo {
 	GDCLASS(FEnhancedInput, FInfo)
+
+public:
+	/**
+	 * @brief Kind of one action state update delivered to the handlers.
+	 *
+	 * Exactly one kind is delivered per update: INPUT_STARTED when the
+	 * action was just pressed, INPUT_ONGOING every physics frame while it
+	 * is held, INPUT_COMPLETED when the action was just released.
+	 */
+	enum InputEventType {
+		INPUT_STARTED,
+		INPUT_ONGOING,
+		INPUT_COMPLETED
+	};
 
 private:
 	// Engine InputMap resolved at ready.
@@ -49,7 +65,7 @@ private:
 	 * @brief Actions currently held, refreshed every physics frame.
 	 *
 	 * A held action produces no new input event, so it is re-broadcast as
-	 * ongoing from here once per physics frame.
+	 * INPUT_ONGOING from here once per physics frame.
 	 */
 	HashSet<StringName> activated_actions{};
 
@@ -57,14 +73,14 @@ private:
 	 * @brief Sends one state update for @p action to every listener.
 	 *
 	 * @param action Action name to broadcast.
-	 * @param started Whether the action was just pressed.
-	 * @param ongoing Whether the action is being held this frame.
-	 * @param completed Whether the action was just released.
+	 * @param type Kind of update: INPUT_STARTED when the action was just
+	 *        pressed, INPUT_ONGOING while it is being held this frame,
+	 *        INPUT_COMPLETED when the action was just released.
 	 * @param strength Action value in [0, 1]: 1.0 for digital (keyboard)
 	 *        input, the deadzone-remapped axis value for analog (joystick)
 	 *        input. Released actions broadcast 0.
 	 */
-	void broadcast_action(const StringName& action, bool started, bool ongoing, bool completed, float strength);
+	void broadcast_action(const StringName& action, InputEventType type, float strength);
 
 	/**
 	 * @brief Returns the InputMap to use, resolving it lazily when needed.
@@ -160,5 +176,7 @@ public:
 };
 
 }	 // namespace fragile::framework
+
+VARIANT_ENUM_CAST(fragile::framework::FEnhancedInput::InputEventType);
 
 #endif	// __FRAGILE_ENHANCED_INPUT_H__

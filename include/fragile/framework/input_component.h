@@ -1,6 +1,7 @@
 #ifndef __FRAGILE_INPUT_COMPONENT_H__
 #define __FRAGILE_INPUT_COMPONENT_H__
 
+#include "fragile/framework/enhanced_input.h"
 #include "info.h"
 
 #include <godot_cpp/templates/hash_map.hpp>
@@ -59,14 +60,14 @@ public:
 	 * ignored.
 	 *
 	 * @param action Action name.
-	 * @param started Whether the action was just pressed.
-	 * @param ongoing Whether the action is being held this frame.
-	 * @param completed Whether the action was just released.
+	 * @param type Kind of update: INPUT_STARTED when the action was just
+	 *        pressed, INPUT_ONGOING while it is being held this frame,
+	 *        INPUT_COMPLETED when the action was just released.
 	 * @param strength Action value in [0, 1]: 1.0 for digital (keyboard)
 	 *        input, the deadzone-remapped axis value for analog (joystick)
 	 *        input. Released actions report 0.
 	 */
-	void receive_action_data(const StringName& action, bool started, bool ongoing, bool completed, float strength);
+	void receive_action_data(const StringName& action, FEnhancedInput::InputEventType type, float strength);
 
 	/**
 	 * @brief Appends @p handler to the handlers of @p action and registers
@@ -83,7 +84,8 @@ public:
 	 * exist (for example outside a running project) the call is a no-op.
 	 *
 	 * @param action Action whose state updates should reach @p handler.
-	 * @param handler Callable receiving (started, ongoing, completed, strength).
+	 * @param handler Callable receiving (type, strength), where type is an
+	 *        FEnhancedInput::InputEventType.
 	 */
 	void bind_action(const StringName& action, const Callable& handler);
 

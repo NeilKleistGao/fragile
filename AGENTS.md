@@ -15,6 +15,8 @@ godot-cpp/              # C++ bindings (see "godot-cpp provenance" below)
 src/                    # ALL C++ sources (.cpp) of the extension live here
 include/                # ALL headers (.h), mirroring the src/ subtree paths
 project/                # Godot test project (project.godot, main.tscn)
+project/empty_test/     # minimal test game (C#); gdscript/ has the GDScript variant
+project/top_down_test/  # top-down sample game (C#)
 project/addons/fragile/bin/  # fragile.gdextension + built shared libraries
 ```
 
@@ -40,6 +42,11 @@ scons compiledb=yes compile_commands.json   # emit DB only
 # One-time import (see pitfall #1), then smoke test
 "C:\Program Files\Godot\Godot_v4.7-stable_mono_win64_console.exe" --headless --editor --quit-after 60 --path project
 "C:\Program Files\Godot\Godot_v4.7-stable_mono_win64_console.exe" --headless --path project --quit-after 60
+
+# Scene smoke tests (the C# variant must run on the custom-Api editor —
+# see "C# / .NET bindings pipeline" below)
+"C:\Program Files\Godot\Godot_v4.7-stable_mono_win64_console.exe" --headless --path project --quit-after 60 --scene res://empty_test/gdscript/empty_game.tscn
+<editor-with-custom-Api> --headless --path project --quit-after 60 --scene res://empty_test/empty_game.tscn
 ```
 
 A clean smoke test exits **0** with only benign noise (see "Environment
@@ -78,10 +85,15 @@ The pipeline mirrors the limboai packages (`Godot.NET.Sdk/4.7.2-limboai-*.gha`):
    package ids to that feed only. `project/fragile.csproj` intentionally uses
    `Sdk="Godot.NET.Sdk/4.7.0"` — the exact value the stock editor insists on
    (see below) — and the alias package resolves it to the custom bindings.
-3. Probe: `project/tests/FWorldProbe.cs` (a C# class deriving from the C++
-   `FWorld`) in `project/tests/dotnet_interop.tscn`; running that scene and
-   finding `DOTNET_INTEROP_PROBE: PASS` in
-   `res://tests/dotnet_interop_result.txt` proves the runtime half.
+3. Runtime typing is exercised by the C# test scenes under `project/`
+   (`project/empty_test/`, `project/top_down_test/`): run
+   `res://empty_test/empty_game.tscn` on an editor whose `GodotSharp/Api`
+   holds the custom bindings and judge the engine log — no
+   `TypeLoadException`, `MissingMethodException` or `Cannot instantiate C#
+   script` means the runtime half works. For a positive signal, wrap the
+   scene in a temporary probe scene that feeds synthetic input
+   (`Input.parse_input_event()` with `InputEventAction`): the bound handlers
+   then print for `InputEventType` started/ongoing/completed.
 
 Pipeline pitfalls:
 
@@ -207,6 +219,22 @@ Old URLs 404. Current locations:
 - The `.gdextension` file reference is authoritative for key names and
   semantics: `compatibility_minimum`, `compatibility_maximum`, `reloadable`,
   `android_aar_plugin`, per-platform `[libraries]` keys.
+
+### 8. Exported enums: `VARIANT_ENUM_CAST` belongs at global scope
+The recipe (working example: `include/fragile/framework/enhanced_input.h`'s
+`InputEventType`): define the enum inside the class, bind every value with
+`BIND_ENUM_CONSTANT` in `_bind_methods()`, and put
+`VARIANT_ENUM_CAST(<ns>::<Class>::<Enum>);` at **global scope** after the
+class — the macro opens `namespace godot` itself, so writing it inside your
+own namespace lands the template specializations in the wrong namespace.
+The exposed enum name comes from the stringified qualified name (last two
+`::` parts, i.e. `Class.Enum`); without the cast, `BIND_ENUM_CONSTANT` logs
+`Missing VARIANT_ENUM_CAST for constant's enum` at registration. Bitfields
+use `VARIANT_BITFIELD_CAST` + `BIND_BITFIELD_FLAG` (`BitField<Enum>` in
+signatures). In C# glue the constants are PascalCase with the common prefix
+stripped (`INPUT_STARTED` -> `Started`), and the nested enum gets an `Enum`
+suffix when its name collides with a property/method. Editing enums changes
+the glue — regenerate bindings like any `_bind_methods()` change.
 
 ## Environment pitfalls (this machine / sandboxed agent runs)
 
@@ -337,17 +365,18 @@ with a headless engine smoke test on the Windows debug leg.
    instance — this exercises class registration end to end.
 5. After C#-relevant changes: `scripts/build_dotnet_bindings.ps1` succeeds,
    `dotnet build project/fragile.csproj` exits 0 (compile-time typing), and
-   the .NET probe scene prints `DOTNET_INTEROP_PROBE: PASS` (runtime typing):
+   a C# test scene runs clean on the custom-Api editor (runtime typing):
 
    ```sh
-   <editor-with-custom-Api> --headless --path project --quit-after 60 --scene res://tests/dotnet_interop.tscn
+   <editor-with-custom-Api> --headless --path project --quit-after 60 --scene res://empty_test/empty_game.tscn
    ```
 
-   The C# probe must run on an editor whose `GodotSharp/Api` holds the custom
-   bindings (the `-InstallApiTo` target, e.g. `.deps/godot-4.7-fragile`);
+   The scene must run on an editor whose `GodotSharp/Api` holds the custom
+   bindings (the `-InstallApiTo` target, e.g. `.deps\godot-4.7-fragile`);
    the stock Program Files editor loads the stock bindings and wraps
-   extension classes at their base type. Then delete the generated
-   `project/tests/dotnet_interop_result.txt`.
+   extension classes at their base type. Judge the engine log and scene
+   output, not the exit code: full C# scenes may crash in the engine's
+   shutdown path (`0xC00000xx`) after a perfectly good run.
 
 Failure signatures:
 
@@ -360,11 +389,12 @@ Failure signatures:
 | `NU1101: Unable to find package Godot.NET.Sdk` | Local NuGet feed empty or the `4.7.0` alias is missing — run `scripts/build_dotnet_bindings.ps1` (or just `python scripts/alias_sdk_package.py --feed .deps/nupkgs`); `nuget.config` maps the `Godot.*` ids to the local feed only |
 | Glue generation produces no `FWorld.cs` | Extension not loaded during `--generate-mono-glue` — check `extension_list.cfg` (pitfall #1) and `.deps/generate-mono-glue.log` |
 | `error CS0246` on `FActor`/`FGameMode`/`FInfo`/... in `Constructors.cs` | `GeneratedIncludes.props` missing the extension-class sources (glue gap d) — run `scripts/patch_bindings_glue.py`, then rebuild |
-| `error CS0246: The type or namespace name 'FWorld'` in `project/tests/*.cs` | The build resolved a stock `Godot.NET.Sdk 4.7.0` cached before the alias existed — run `python scripts/alias_sdk_package.py --feed .deps/nupkgs` to evict it, then restore again |
+| `error CS0246: The type or namespace name 'FWorld'` in project C# code | The build resolved a stock `Godot.NET.Sdk 4.7.0` cached before the alias existed — run `python scripts/alias_sdk_package.py --feed .deps/nupkgs` to evict it, then restore again |
 | C# wrappers come back as base classes (`Node2D` instead of `FWorld`) | Editor is running stock `GodotSharp/Api` — install the custom Api via `-InstallApiTo` and use that editor |
 | `TypeLoadException: Could not load type 'Godot.FWorld'` / `.NET: Failed to load project assembly` | Editor runs stock `GodotSharp/Api` while the project assembly needs the custom bindings — use the `-InstallApiTo` editor or copy `.deps/godot-api-output/GodotSharp/Api/*` into `<editor>/GodotSharp/Api/` |
 | `MissingMethodException: Method not found: '...Godot.FWorld.Set...'` | The editor's installed `GodotSharp/Api` predates the last bindings build — re-run `build_dotnet_bindings.ps1` with `-InstallApiTo <editor>` (or copy `.deps/godot-api-output/GodotSharp/Api/*` into `<editor>/GodotSharp/Api/`) |
-| C# probe scene crashes at engine exit after writing `PASS` | Sandbox shutdown noise (0xC00000xx); the result file is authoritative |
+| `Cannot instantiate C# script because the associated class could not be found` | C# class name does not match its `.cs` filename exactly (case-sensitive): class `TmpInputProbe` needs `TmpInputProbe.cs` |
+| C# scene crashes at engine exit (`0xC00000xx`) after a successful run | Sandbox shutdown noise; judge the scene output and engine log, not the exit code |
 | `Process completed with exit code 1` on a headless import/smoke step that otherwise worked | Native stderr tripped the `pwsh` step's `$ErrorActionPreference = 'Stop'`, or Godot 4.7 crashed in its shutdown path (`0xC0000005`) after the import — check `extension_list.cfg` and the greps, not the exit code |
 
 ## Conventions

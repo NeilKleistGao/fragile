@@ -11,44 +11,44 @@ void FTopDownController::_bind_methods() {
 	ADD_NAME_PROPERTY(FTopDownController, move_left_action, "action");
 	ADD_NAME_PROPERTY(FTopDownController, move_right_action, "action");
 
-	ADD_METHOD(FTopDownController, move_up, "started", "ongoing", "completed", "strength");
-	ADD_METHOD(FTopDownController, move_down, "started", "ongoing", "completed", "strength");
-	ADD_METHOD(FTopDownController, move_left, "started", "ongoing", "completed", "strength");
-	ADD_METHOD(FTopDownController, move_right, "started", "ongoing", "completed", "strength");
+	ADD_METHOD(FTopDownController, move_up, "type", "strength");
+	ADD_METHOD(FTopDownController, move_down, "type", "strength");
+	ADD_METHOD(FTopDownController, move_left, "type", "strength");
+	ADD_METHOD(FTopDownController, move_right, "type", "strength");
 }
 
-void FTopDownController::move_up(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
-	if (started) {
+void FTopDownController::move_up(FEnhancedInput::InputEventType type, float strength) const {
+	if (type == FEnhancedInput::INPUT_STARTED) {
 		controlled_pawn->set_direction(Vector2{ 0, -1 });
 	}
-	if (ongoing) {
+	if (type == FEnhancedInput::INPUT_ONGOING) {
 		controlled_pawn->add_movement_input(Vector2{ 0, -1 }, strength);
 	}
 }
 
-void FTopDownController::move_down(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
-	if (started) {
+void FTopDownController::move_down(FEnhancedInput::InputEventType type, float strength) const {
+	if (type == FEnhancedInput::INPUT_STARTED) {
 		controlled_pawn->set_direction(Vector2{ 0, 1 });
 	}
-	if (ongoing) {
+	if (type == FEnhancedInput::INPUT_ONGOING) {
 		controlled_pawn->add_movement_input(Vector2{ 0, 1 }, strength);
 	}
 }
 
-void FTopDownController::move_left(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
-	if (started) {
+void FTopDownController::move_left(FEnhancedInput::InputEventType type, float strength) const {
+	if (type == FEnhancedInput::INPUT_STARTED) {
 		controlled_pawn->set_direction(Vector2{ -1, 0 });
 	}
-	if (ongoing) {
+	if (type == FEnhancedInput::INPUT_ONGOING) {
 		controlled_pawn->add_movement_input(Vector2{ -1, 0 }, strength);
 	}
 }
 
-void FTopDownController::move_right(bool started, bool ongoing, [[maybe_unused]] bool completed, float strength) const {
-	if (started) {
+void FTopDownController::move_right(FEnhancedInput::InputEventType type, float strength) const {
+	if (type == FEnhancedInput::INPUT_STARTED) {
 		controlled_pawn->set_direction(Vector2{ 1, 0 });
 	}
-	if (ongoing) {
+	if (type == FEnhancedInput::INPUT_ONGOING) {
 		controlled_pawn->add_movement_input(Vector2{ 1, 0 }, strength);
 	}
 }

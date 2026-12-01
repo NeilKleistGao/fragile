@@ -31,7 +31,7 @@ void FInputComponent::_notification(int p_what) {
 	bindings.clear();
 }
 
-void FInputComponent::receive_action_data(const StringName& action, bool started, bool ongoing, bool completed, float strength) {
+void FInputComponent::receive_action_data(const StringName& action, FEnhancedInput::InputEventType type, float strength) {
 	const auto binding = bindings.find(action);
 	if (!enabled || binding == bindings.end()) {
 		return;
@@ -40,7 +40,7 @@ void FInputComponent::receive_action_data(const StringName& action, bool started
 	const List handlers(binding->value);
 	for (const Callable& handler : handlers) {
 		// the handlers have no return value
-		auto _ = handler.call(started, ongoing, completed, strength);
+		auto _ = handler.call(type, strength);
 	}
 }
 

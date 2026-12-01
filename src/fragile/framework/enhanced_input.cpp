@@ -1,5 +1,6 @@
 #include "fragile/framework/enhanced_input.h"
 
+#include "fragile/framework/input_component.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "godot_cpp/classes/engine.hpp"
@@ -15,6 +16,10 @@ void FEnhancedInput::_bind_methods() {
 	ADD_METHOD(FEnhancedInput, rebind, "action", "event");
 	ADD_METHOD(FEnhancedInput, is_bound, "event");
 	ADD_METHOD(FEnhancedInput, attach_to_tree);
+
+	BIND_ENUM_CONSTANT(INPUT_STARTED);
+	BIND_ENUM_CONSTANT(INPUT_ONGOING);
+	BIND_ENUM_CONSTANT(INPUT_COMPLETED);
 }
 
 void FEnhancedInput::attach_to_tree() {
@@ -22,13 +27,9 @@ void FEnhancedInput::attach_to_tree() {
 		return;
 	}
 
-	// Runtime only: in the editor the dispatcher skips its ready setup (see
-	// FRAGILE_RUNTIME_API) and would only consume editor input.
-	if (utils::is_in_editor()) {
-		return;
-	}
+	FRAGILE_RUNTIME_API;
 
-	SceneTree* scene_tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
+	const auto* scene_tree = cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
 	if (scene_tree == nullptr) {
 		// The main loop is created after module initialization; the deferred
 		// call normally runs once it exists. Doctool-style runs have none.
@@ -63,13 +64,13 @@ void FEnhancedInput::_notification(int p_what) {
 	}
 }
 
-void FEnhancedInput::broadcast_action(const StringName& action, bool started, bool ongoing, bool completed, float strength) {
+void FEnhancedInput::broadcast_action(const StringName& action, InputEventType type, float strength) {
 	if (listeners.find(action) == listeners.end()) {
 		return;
 	}
 
 	for (auto* listener : listeners[action]) {
-		listener->receive_action_data(action, started, ongoing, completed, strength);
+		listener->receive_action_data(action, type, strength);
 	}
 }
 
@@ -86,7 +87,7 @@ void FEnhancedInput::_physics_process(double p_delta) {
 
 	const Input* input = Input::get_singleton();
 	std::for_each(activated_actions.begin(), activated_actions.end(), [this, input](const StringName& action) {
-		broadcast_action(action, false, true, false, input->get_action_strength(action));
+		broadcast_action(action, INPUT_ONGOING, input->get_action_strength(action));
 	});
 }
 
@@ -95,11 +96,11 @@ void FEnhancedInput::_unhandled_input(const Ref<InputEvent>& p_event) {
 
 	for (const auto& p : listeners) {
 		if (const auto& action = p.key; p_event->is_action_pressed(action)) {
-			broadcast_action(action, true, false, false, p_event->get_action_strength(action));
+			broadcast_action(action, INPUT_STARTED, p_event->get_action_strength(action));
 			activated_actions.insert(action);
 		}
 		else if (p_event->is_action_released(action)) {
-			broadcast_action(action, false, false, true, 0.0f);
+			broadcast_action(action, INPUT_COMPLETED, 0.0f);
 			activated_actions.erase(action);
 		}
 	}

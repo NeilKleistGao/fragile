@@ -2,11 +2,13 @@
 #define __FRAGILE_TOP_DOWN_CONTROLLER_H__
 
 #include "../framework/player_controller.h"
+#include "fragile/framework/enhanced_input.h"
 
 #include <godot_cpp/classes/wrapped.hpp>
 
 namespace fragile::top_down {
 
+using FEnhancedInput = framework::FEnhancedInput;
 using FPlayerController = framework::FPlayerController;
 
 /**
@@ -36,34 +38,35 @@ private:
 	 * @brief Input handler that pushes the pawn up while its action is held.
 	 *
 	 * Bound to move_up_action on the pawn's input component while this
-	 * controller possesses it. Adds movement input only while @p ongoing,
-	 * scaled by @p strength; @p started and @p completed are ignored.
+	 * controller possesses it. Sets the facing direction on INPUT_STARTED
+	 * and adds upward movement input on INPUT_ONGOING, scaled by @p
+	 * strength; INPUT_COMPLETED is ignored.
 	 */
-	void move_up(bool started, bool ongoing, bool completed, float strength) const;
+	void move_up(FEnhancedInput::InputEventType type, float strength) const;
 
 	/**
 	 * @brief Input handler that pushes the pawn down while its action is held.
 	 *
-	 * Same contract as move_up(): adds downward movement input while
-	 * @p ongoing, scaled by @p strength.
+	 * Same contract as move_up(): adds downward movement input on
+	 * INPUT_ONGOING, scaled by @p strength.
 	 */
-	void move_down(bool started, bool ongoing, bool completed, float strength) const;
+	void move_down(FEnhancedInput::InputEventType type, float strength) const;
 
 	/**
 	 * @brief Input handler that pushes the pawn left while its action is held.
 	 *
-	 * Same contract as move_up(): adds leftward movement input while
-	 * @p ongoing, scaled by @p strength.
+	 * Same contract as move_up(): adds leftward movement input on
+	 * INPUT_ONGOING, scaled by @p strength.
 	 */
-	void move_left(bool started, bool ongoing, bool completed, float strength) const;
+	void move_left(FEnhancedInput::InputEventType type, float strength) const;
 
 	/**
 	 * @brief Input handler that pushes the pawn right while its action is held.
 	 *
-	 * Same contract as move_up(): adds rightward movement input while
-	 * @p ongoing, scaled by @p strength.
+	 * Same contract as move_up(): adds rightward movement input on
+	 * INPUT_ONGOING, scaled by @p strength.
 	 */
-	void move_right(bool started, bool ongoing, bool completed, float strength) const;
+	void move_right(FEnhancedInput::InputEventType type, float strength) const;
 
 protected:
 	static void _bind_methods();

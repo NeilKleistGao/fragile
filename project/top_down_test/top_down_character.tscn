@@ -433,13 +433,16 @@ states/move/position = Vector2(578.99994, 47.120003)
 transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_5gkvu"), "idle", "move", SubResource("AnimationNodeStateMachineTransition_mek5e"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_qakpq")]
 graph_offset = Vector2(77, -42)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5gkvu"]
+size = Vector2(8, 4)
+
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
 script = ExtResource("1_jjof7")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.2075291
+frame_progress = 0.147129
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
@@ -451,3 +454,8 @@ script = ExtResource("3_5gkvu")
 tree_root = SubResource("AnimationNodeStateMachine_jjof7")
 parameters/idle/blend_position = Vector2(0, 0)
 parameters/move/blend_position = Vector2(0, 0)
+
+[node name="Box" type="FAABB" parent="." unique_id=1848711141]
+shape = SubResource("RectangleShape2D_5gkvu")
+debug_color = Color(0.20784314, 1, 1, 0.2509804)
+position = Vector2(0, -1)

@@ -7,20 +7,22 @@
 #define CONCAT(__X__, __Y__) __X__##__Y__
 #define STR(__X__) #__X__
 
-#define ADD_PREFAB_PROPERTY(__CLASS__, __NAME__)                                                                                                                        \
-	godot::ClassDB::bind_method(godot::D_METHOD(STR(set_##__NAME__), "prefab"), &__CLASS__::CONCAT(set_, __NAME__));                                                      \
-	godot::ClassDB::bind_method(godot::D_METHOD(STR(get_##__NAME__)), &__CLASS__::CONCAT(get_, __NAME__));                                                                \
-	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::OBJECT, STR(__NAME__), godot::PROPERTY_HINT_RESOURCE_TYPE, "PackedScene"), STR(set_##__NAME__), STR(get_##__NAME__))
-
-#define ADD_NAME_PROPERTY(__CLASS__, __NAME__, __PARAM__)                                                                                                                   \
+#define ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, __VARIANT__, __OBJ_TYPE__)                                                                                     \
 	godot::ClassDB::bind_method(godot::D_METHOD(STR(set_##__NAME__), __PARAM__), &__CLASS__::CONCAT(set_, __NAME__));                                                         \
 	godot::ClassDB::bind_method(godot::D_METHOD(STR(get_##__NAME__)), &__CLASS__::CONCAT(get_, __NAME__));                                                                    \
-	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::STRING_NAME, STR(__NAME__), godot::PROPERTY_HINT_RESOURCE_TYPE, "StringName"), STR(set_##__NAME__), STR(get_##__NAME__))
+	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::__VARIANT__, STR(__NAME__), godot::PROPERTY_HINT_RESOURCE_TYPE, __OBJ_TYPE__), STR(set_##__NAME__), STR(get_##__NAME__))
 
-#define ADD_FLOAT_PROPERTY(__CLASS__, __NAME__)                                                                                                                  \
-	godot::ClassDB::bind_method(godot::D_METHOD(STR(set_##__NAME__), "v"), &__CLASS__::CONCAT(set_, __NAME__));                                                    \
-	godot::ClassDB::bind_method(godot::D_METHOD(STR(get_##__NAME__)), &__CLASS__::CONCAT(get_, __NAME__));                                                         \
-	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::FLOAT, STR(__NAME__), godot::PROPERTY_HINT_RESOURCE_TYPE, "float"), STR(set_##__NAME__), STR(get_##__NAME__))
+#define ADD_OBJECT_PROPERTY(__CLASS__, __NAME__, __PARAM__, __OBJ_TYPE__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, OBJECT, __OBJ_TYPE__)
+
+#define ADD_PREFAB_PROPERTY(__CLASS__, __NAME__) ADD_OBJECT_PROPERTY(__CLASS__, __NAME__, "prefab", "PackedScene")
+
+#define ADD_NAME_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, STRING_NAME, "StringName")
+
+#define ADD_FLOAT_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "v", FLOAT, "float")
+
+#define ADD_SHAPE2D_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_OBJECT_PROPERTY(__CLASS__, __NAME__, __PARAM__, "Shape2D")
+
+#define ADD_COLOR_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, COLOR, "Color")
 
 // ##__VA_ARGS__ (a GNU extension honored by GCC, Clang and MSVC) drops the
 // comma when no argument names are passed, so a zero-argument method such as

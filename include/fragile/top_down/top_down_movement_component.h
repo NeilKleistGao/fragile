@@ -23,6 +23,14 @@ private:
 	/** @brief Movement speed in pixels per second at full input strength. */
 	float max_speed{ 100.0f };
 
+	/**
+	 * @brief Speed in pixels per second applied by the latest physics frame.
+	 *
+	 * Snaps between @c max_speed (while the pawn has movement input
+	 * accumulated) and 0 (while it stands still). A placeholder until
+	 * acceleration lands (see the TODO in the implementation), so the speed
+	 * steps instead of ramping.
+	 */
 	float current_speed{ 0.0f };
 
 protected:
@@ -36,6 +44,11 @@ public:
 
 	void _physics_process(double p_delta) override;
 
+	/**
+	 * @brief Returns the speed the component applied by the latest frame.
+	 *
+	 * @return @c max_speed while the pawn is moving, 0 while it stands still.
+	 */
 	[[nodiscard]] float get_current_speed() const { return current_speed; }
 };
 

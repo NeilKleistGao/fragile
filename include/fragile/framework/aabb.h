@@ -7,23 +7,65 @@
 
 namespace fragile::framework {
 
+/**
+ * @brief Debug actor that visualizes a shape as an axis-aligned box.
+ *
+ * Holds one RectangleShape2D and draws its bounding rect as a filled
+ * rectangle offset by the actor's position - only in the editor or while the
+ * scene tree reports collision debugging, so the box is a development aid
+ * rather than game rendering. Shape edits repaint the box automatically:
+ * the shape's "changed" signal is wired to queue_redraw().
+ *
+ * FCharacter creates one named "Box" at ready as the standard slot for a
+ * character's collision bounds; assign its shape in the scene to show them.
+ */
 class FAABB : public FActor {
 	GDCLASS(FAABB, FActor);
 
 private:
+	/**
+	 * @brief Shape whose bounding box is drawn; @c nullptr when none is set.
+	 *
+	 * Only RectangleShape2D is accepted - see set_shape(). Its "changed"
+	 * signal is connected to queue_redraw() so editing the shape repaints
+	 * the box.
+	 */
 	Ref<Shape2D> shape;
+
+	/** @brief Fill color of the drawn box; translucent white by default. */
 	Color debug_color{ 1.0f, 1.0f, 1.0f, 0.25f };
 
+	/**
+	 * @brief Connects the shape's "changed" signal to queue_redraw().
+	 *
+	 * A no-op when no shape is set, and never stacks duplicate connections
+	 * for a shape that is already subscribed.
+	 */
 	void listen_to_shape_change();
 
 protected:
 	static void _bind_methods();
 
 public:
+	/**
+	 * @brief Sets the shape whose bounding box is drawn.
+	 *
+	 * Accepts @c nullptr - which clears the box - and RectangleShape2D
+	 * (including subclasses); any other shape class is refused with an error
+	 * and the previous shape is kept. The "changed" subscription moves from
+	 * the previous shape to the new one.
+	 *
+	 * @param s Shape to track, or @c nullptr to clear it.
+	 */
 	void set_shape(const Ref<Shape2D>& s);
+
+	/** @brief Returns the shape whose bounding box is drawn; @c nullptr when none is set. */
 	[[nodiscard]] Ref<Shape2D> get_shape() const { return shape; }
 
+	/** @brief Sets the fill color of the drawn box and repaints it. */
 	void set_debug_color(const Color& color);
+
+	/** @brief Returns the fill color of the drawn box. */
 	[[nodiscard]] Color get_debug_color() const { return debug_color; }
 
 	void _draw() override;

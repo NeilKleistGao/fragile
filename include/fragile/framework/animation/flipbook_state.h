@@ -25,6 +25,7 @@ namespace fragile::framework::animation {
 class FFlipbookState : public AnimationNodeBlendTree {
 	GDCLASS(FFlipbookState, AnimationNodeBlendTree)
 private:
+	/** @brief SpriteFrames animation this state plays on the linked sprite. */
 	StringName animation_name{};
 
 	/** @brief Fixed name of the flipbook node inside this blend tree. */
@@ -64,7 +65,16 @@ public:
 
 	bool _get(const StringName& p_name, Variant& r_ret) const;
 
+	/**
+	 * @brief Sets the SpriteFrames animation this state plays.
+	 *
+	 * Forwards @p name to the flipbook node so the two never disagree.
+	 *
+	 * @param name Animation name on the linked sprite's SpriteFrames.
+	 */
 	void set_animation_name(const StringName& name);
+
+	/** @brief Returns the SpriteFrames animation this state plays. */
 	[[nodiscard]] StringName get_animation_name() const { return animation_name; }
 };
 

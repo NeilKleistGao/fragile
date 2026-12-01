@@ -30,6 +30,15 @@ class FPawn : public FActor {
 	GDCLASS(FPawn, FActor)
 
 private:
+	/**
+	 * @brief Direction the pawn faces; (1, 0) (right) until changed.
+	 *
+	 * A unit vector kept for presentation only: FTopDownController points it
+	 * at the pressed direction when a movement action starts (downward when
+	 * it first takes possession), and user code reads it through
+	 * get_direction() to flip sprites or steer blend spaces. It never drives
+	 * movement by itself.
+	 */
 	Vector2 direction{ 1, 0 };
 	/**
 	 * @brief Controller that currently possesses this pawn; @c nullptr when unpossessed.
@@ -105,7 +114,14 @@ public:
 	 */
 	[[nodiscard]] Vector2 consume_movement();
 
+	/**
+	 * @brief Sets the direction this pawn faces.
+	 *
+	 * @param d Facing direction; movement controllers pass unit vectors.
+	 */
 	void set_direction(Vector2 d) { direction = d; }
+
+	/** @brief Returns the direction this pawn faces. */
 	[[nodiscard]] Vector2 get_direction() const { return direction; }
 };
 

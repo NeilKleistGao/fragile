@@ -52,6 +52,18 @@ public:
 	 */
 	[[nodiscard]] AnimatedSprite2D* get_linked_sprite() const { return linked_sprite; }
 
+	/**
+	 * @brief Drives a blend-space parameter of the linked animation tree.
+	 *
+	 * Writes @p vec to the @c blend_position of the blend-space node named
+	 * @p name inside the animator's first AnimationTree child
+	 * ("parameters/@p name/blend_position"), which is how AnimationTree
+	 * blend spaces are steered from code. A no-op when the animator has no
+	 * animation tree child.
+	 *
+	 * @param name Name of the blend-space node inside the animation tree.
+	 * @param vec Blend position to apply.
+	 */
 	void set_blend_space2d_parameter(const StringName& name, const Vector2& vec) const;
 };
 

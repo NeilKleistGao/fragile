@@ -31,20 +31,67 @@ class FFlipbookNode : public AnimationNodeExtension {
 	GDCLASS(FFlipbookNode, AnimationNodeExtension)
 
 private:
+	/**
+	 * @brief SpriteFrames animation this node plays; empty until set.
+	 *
+	 * Assigned through set_animation_name() - FFlipbookState forwards its
+	 * own animation name here - and driven onto the linked sprite's
+	 * SpriteFrames.
+	 */
 	StringName animation_name{};
 
+	/**
+	 * @brief Instance ID of the animation tree the caches were resolved for.
+	 *
+	 * Refreshed by get_animation_tree() from the tree that currently
+	 * processes this node; when it changes, the cached tree and playback are
+	 * re-resolved so a node that moved to another tree never keeps stale
+	 * handles. 0 before the first lookup.
+	 */
 	uint64_t tree_id{ 0 };
 
-	/** @brief Tree cached for opt_tree_id; a failed lookup is never cached. */
+	/** @brief Tree cached for @c tree_id; a failed lookup is never cached. */
 	std::optional<AnimationTree*> opt_animation_tree{ std::nullopt };
 
-	/** @brief Playback cached for opt_tree_id; a failed lookup is never cached. */
+	/** @brief Playback cached for @c tree_id; a failed lookup is never cached. */
 	std::optional<Ref<AnimationNodeStateMachinePlayback>> opt_playback{ std::nullopt };
 
+	/**
+	 * @brief Resolves the tree registered under @c tree_id in the ObjectDB.
+	 *
+	 * A pure lookup that leaves the caches untouched; @c nullptr when the
+	 * tree has already been freed.
+	 */
 	[[nodiscard]] AnimationTree* compute_animation_tree() const;
+
+	/**
+	 * @brief Resolves the state machine playback of the current tree.
+	 *
+	 * Reads the @c parameters/playback property through
+	 * get_animation_tree(); @c nullptr when there is no tree or it holds no
+	 * state machine playback. Does not touch the cache - get_playback()
+	 * stores successful lookups.
+	 */
 	[[nodiscard]] Ref<AnimationNodeStateMachinePlayback> compute_playback();
 
+	/**
+	 * @brief Returns the tree that drives this node, re-resolving on change.
+	 *
+	 * Refreshes @c tree_id and the caches whenever the processing tree
+	 * differs from the cached one (or nothing was resolved yet).
+	 *
+	 * @return The driving animation tree, or @c nullptr when none exists.
+	 */
 	[[nodiscard]] AnimationTree* get_animation_tree();
+
+	/**
+	 * @brief Returns the state machine playback of the driving tree.
+	 *
+	 * Successful lookups are cached; failed ones are not, so a playback
+	 * that appears later is picked up by the next call.
+	 *
+	 * @return The playback, or @c nullptr when the tree has none.
+	 */
 	[[nodiscard]] Ref<AnimationNodeStateMachinePlayback> get_playback();
 
 	/**
@@ -69,6 +116,11 @@ protected:
 public:
 	PackedFloat32Array _process_animation_node(const PackedFloat64Array& playback_info, bool test_only) override;
 
+	/**
+	 * @brief Sets the SpriteFrames animation this node plays.
+	 *
+	 * @param name Animation name on the linked sprite's SpriteFrames.
+	 */
 	void set_animation_name(const StringName& name) { animation_name = name; }
 };
 

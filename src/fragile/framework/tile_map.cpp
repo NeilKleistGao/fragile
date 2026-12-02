@@ -1,12 +1,14 @@
 #include "fragile/framework/tile_map.h"
 
 #include "fragile/utils/editor.h"
+#include "fragile/utils/register_helper.h"
 
 #include <godot_cpp/classes/tile_map_layer.hpp>
 
 namespace fragile::framework {
 
 void FTileMap::_bind_methods() {
+	ADD_BOOL_PROPERTY(FTileMap, enable_y_sorting_recursively);
 }
 
 void FTileMap::validate_children() const {
@@ -43,6 +45,15 @@ PackedStringArray FTileMap::_get_configuration_warnings() const {
 	}
 
 	return warnings;
+}
+void FTileMap::set_enable_y_sorting_recursively(bool flag) {
+	enable_y_sorting_recursively = flag;
+	set_y_sort_enabled(flag);
+	for (const auto& node : get_children()) {
+		if (auto* layer = cast_to<TileMapLayer>(node); layer != nullptr) {
+			layer->set_y_sort_enabled(flag);
+		}
+	}
 }
 
 }	 // namespace fragile::framework

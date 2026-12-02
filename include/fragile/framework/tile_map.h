@@ -24,6 +24,8 @@ private:
 	 */
 	void validate_children() const;
 
+	bool enable_y_sorting_recursively{ false };
+
 protected:
 	static void _bind_methods();
 
@@ -31,6 +33,9 @@ public:
 	void _notification(int p_what);
 
 	PackedStringArray _get_configuration_warnings() const override;
+
+	void set_enable_y_sorting_recursively(bool flag);
+	[[nodiscard]] bool get_enable_y_sorting_recursively() const { return enable_y_sorting_recursively; }
 };
 
 }	 // namespace fragile::framework

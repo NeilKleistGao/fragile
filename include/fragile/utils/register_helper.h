@@ -20,6 +20,8 @@
 
 #define ADD_FLOAT_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "v", FLOAT, "float")
 
+#define ADD_BOOL_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "flag", BOOL, "bool")
+
 #define ADD_SHAPE2D_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_OBJECT_PROPERTY(__CLASS__, __NAME__, __PARAM__, "Shape2D")
 
 #define ADD_COLOR_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, COLOR, "Color")

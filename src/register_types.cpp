@@ -49,6 +49,8 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	// this initialization level, so join it from the first deferred message
 	// (attach_to_tree() is idempotent and skips the editor).
 	enhanced_input->call_deferred("attach_to_tree");
+
+	fragile::framework::FTileMap::register_editor_settings();
 }
 
 void uninitialize_fragile_module(ModuleInitializationLevel p_level) {

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 
 // Ends a void function early while the scene is merely being edited, so
@@ -23,6 +24,8 @@ namespace fragile::utils {
  * @return @c true when running in the editor, @c false in a running game.
  */
 bool is_in_editor();
+
+void init_project_setting(godot::ProjectSettings& ps, const godot::StringName& key, const godot::Variant& value);
 
 /**
  * @brief Adds a @p T child named @p name under @p parent unless one exists.

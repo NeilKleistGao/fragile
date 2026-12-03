@@ -12,6 +12,33 @@
 
 using namespace godot;
 
+namespace {
+template <typename T>
+void register_singleton(const StringName& name) {
+	auto* instance = memnew(T);
+	Engine::get_singleton()->register_singleton(name, instance);
+	// Engine singletons have no scene placement, but a Node needs to be inside
+	// the tree to receive input callbacks. The SceneTree does not exist yet at
+	// this initialization level, so join it from the first deferred message
+	// (attach_to_tree() is idempotent and skips the editor).
+	instance->call_deferred("attach_to_tree");
+}
+
+template <typename T>
+void unregister_singleton(const StringName& name) {
+	if (Engine::get_singleton()->has_singleton(name)) {
+		auto* instance = Object::cast_to<T>(Engine::get_singleton()->get_singleton(name));
+		Engine::get_singleton()->unregister_singleton(name);
+		// The engine does not own singletons: free it, otherwise ObjectDB
+		// reports a leaked instance at exit. At runtime the scene tree has
+		// already freed it and dropped the registration, so this is a no-op.
+		if (instance != nullptr) {
+			memdelete(instance);
+		}
+	}
+}
+}	 //namespace
+
 void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
 		return;
@@ -38,18 +65,14 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<fragile::framework::FAnimator>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookNode>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookState>();
+	ClassDB::register_abstract_class<fragile::framework::tile::FTerrainProfile>();
+	ClassDB::register_abstract_class<fragile::framework::tile::FTerrain>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();
 
-	auto* enhanced_input = memnew(fragile::framework::FEnhancedInput);
-	Engine::get_singleton()->register_singleton("EnhancedInput", enhanced_input);
-	// Engine singletons have no scene placement, but a Node needs to be inside
-	// the tree to receive input callbacks. The SceneTree does not exist yet at
-	// this initialization level, so join it from the first deferred message
-	// (attach_to_tree() is idempotent and skips the editor).
-	enhanced_input->call_deferred("attach_to_tree");
-
+	register_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
+	register_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
 	fragile::framework::FTileMap::register_editor_settings();
 }
 
@@ -58,16 +81,9 @@ void uninitialize_fragile_module(ModuleInitializationLevel p_level) {
 		return;
 	}
 
-	Engine* engine = Engine::get_singleton();
-	if (engine != nullptr && engine->has_singleton("EnhancedInput")) {
-		auto* enhanced_input = Object::cast_to<fragile::framework::FEnhancedInput>(engine->get_singleton("EnhancedInput"));
-		engine->unregister_singleton("EnhancedInput");
-		// The engine does not own singletons: free it, otherwise ObjectDB
-		// reports a leaked instance at exit. At runtime the scene tree has
-		// already freed it and dropped the registration, so this is a no-op.
-		if (enhanced_input != nullptr) {
-			memdelete(enhanced_input);
-		}
+	if (const Engine* engine = Engine::get_singleton(); engine != nullptr) {
+		unregister_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
+		unregister_singleton<fragile::framework::FEnhancedInput>("TerrainProfile");
 	}
 }
 

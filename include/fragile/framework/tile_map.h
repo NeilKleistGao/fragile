@@ -2,6 +2,7 @@
 #define __FRAGILE_TILE_MAP_H__
 
 #include "actor.h"
+#include "tile/terrain_profile.h"
 
 namespace fragile::framework {
 

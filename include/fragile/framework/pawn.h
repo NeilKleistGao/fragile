@@ -3,7 +3,8 @@
 
 #include "fragile/framework/actor.h"
 #include "fragile/framework/input_component.h"
-#include "godot_cpp/core/gdvirtual.gen.inc"
+
+#include <godot_cpp/core/gdvirtual.gen.inc>
 
 namespace fragile::framework {
 

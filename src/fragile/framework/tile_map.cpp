@@ -53,12 +53,14 @@ void FTileMap::register_editor_settings() {
 		return;
 	}
 
-	utils::init_project_setting(*ps, "fragile/tile terrain channels/channel solid", "");
+	utils::init_project_setting(*ps, "fragile/tile terrain channels/channel solid", "FSolidTerrain");
 	for (int i = 1; i < 32; ++i) {
 		utils::init_project_setting(*ps, StringName{ "fragile/tile terrain channels/custom channel " } + StringName{ std::to_string(i).data() }, "");
 	}
 
-	ps->save();
+	if (utils::is_in_editor()) {
+		ps->save();
+	}
 }
 
 void FTileMap::validate_children() const {

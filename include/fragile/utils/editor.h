@@ -12,6 +12,21 @@
 #define FRAGILE_RUNTIME_API                  \
 	if (fragile::utils::is_in_editor()) return
 
+#define ATTACH_TO_TREE(__NAME__)                                                         \
+	if (is_inside_tree()) {                                                                \
+		return;                                                                              \
+	}                                                                                      \
+                                                                                         \
+	FRAGILE_RUNTIME_API;                                                                   \
+                                                                                         \
+	const auto* scene_tree = cast_to<SceneTree>(Engine::get_singleton()->get_main_loop()); \
+	if (scene_tree == nullptr) {                                                           \
+		return;                                                                              \
+	}                                                                                      \
+                                                                                         \
+	set_name("TerrainProfile");                                                            \
+	scene_tree->get_root()->add_child(this)
+
 namespace fragile::utils {
 
 /**

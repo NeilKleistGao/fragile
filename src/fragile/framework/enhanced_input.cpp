@@ -23,21 +23,7 @@ void FEnhancedInput::_bind_methods() {
 }
 
 void FEnhancedInput::attach_to_tree() {
-	if (is_inside_tree()) {
-		return;
-	}
-
-	FRAGILE_RUNTIME_API;
-
-	const auto* scene_tree = cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
-	if (scene_tree == nullptr) {
-		// The main loop is created after module initialization; the deferred
-		// call normally runs once it exists. Doctool-style runs have none.
-		return;
-	}
-
-	set_name("EnhancedInput");
-	scene_tree->get_root()->add_child(this);
+	ATTACH_TO_TREE("EnhancedInput");
 }
 
 void FEnhancedInput::_notification(int p_what) {
@@ -49,17 +35,7 @@ void FEnhancedInput::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_PREDELETE: {
-			// The scene tree owns this node at runtime and frees it before the module
-			// terminator runs. Remove the engine singleton entry now: leaving a raw
-			// pointer there would make get_singleton() hand out a dangling object for
-			// the rest of the teardown.
-			Engine* engine = Engine::get_singleton();
-			if (engine == nullptr || !engine->has_singleton("EnhancedInput")) {
-				return;
-			}
-			if (engine->get_singleton("EnhancedInput") == this) {
-				engine->unregister_singleton("EnhancedInput");
-			}
+			predelete("EnhancedInput");
 		} break;
 	}
 }

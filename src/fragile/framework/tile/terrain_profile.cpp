@@ -17,18 +17,7 @@ void FTerrainProfile::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_PREDELETE: {
 			terrains.clear();
-
-			// The scene tree owns this node at runtime and frees it before the module
-			// terminator runs. Remove the engine singleton entry now: leaving a raw
-			// pointer there would make get_singleton() hand out a dangling object for
-			// the rest of the teardown.
-			Engine* engine = Engine::get_singleton();
-			if (engine == nullptr || !engine->has_singleton("TerrainProfile")) {
-				return;
-			}
-			if (engine->get_singleton("TerrainProfile") == this) {
-				engine->unregister_singleton("TerrainProfile");
-			}
+			predelete("TerrainProfile");
 		} break;
 	}
 }
@@ -46,21 +35,7 @@ FTerrainProfile* FTerrainProfile::get_singleton() {
 }
 
 void FTerrainProfile::attach_to_tree() {
-	if (is_inside_tree()) {
-		return;
-	}
-
-	FRAGILE_RUNTIME_API;
-
-	const auto* scene_tree = cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
-	if (scene_tree == nullptr) {
-		// The main loop is created after module initialization; the deferred
-		// call normally runs once it exists. Doctool-style runs have none.
-		return;
-	}
-
-	set_name("TerrainProfile");
-	scene_tree->get_root()->add_child(this);
+	ATTACH_TO_TREE("TerrainProfile");
 }
 
 FTerrain* FTerrainProfile::get_terrain(const StringName& name) {

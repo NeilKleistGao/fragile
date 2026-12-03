@@ -1,6 +1,8 @@
 #ifndef __FRAGILE_ENHANCED_INPUT_H__
 #define __FRAGILE_ENHANCED_INPUT_H__
 
+#include "fragile/interface/interfaces.h"
+#include "fragile/interface/singleton.h"
 #include "info.h"
 
 #include <godot_cpp/classes/input_event.hpp>
@@ -31,7 +33,7 @@ class FInputComponent;
  * FEnhancedInput is registered as abstract: the only instance is the
  * singleton created by initialize_fragile_module().
  */
-class FEnhancedInput : public FInfo {
+class FEnhancedInput : public FInfo, IMPLEMENTS(ISingleton<FEnhancedInput>) {
 	GDCLASS(FEnhancedInput, FInfo)
 
 public:

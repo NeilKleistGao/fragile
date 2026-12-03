@@ -1,12 +1,14 @@
 #ifndef __FRAGILE_TERRAIN_PROFILE_H__
 #define __FRAGILE_TERRAIN_PROFILE_H__
 
+#include "../../interface/interfaces.h"
+#include "../../interface/singleton.h"
 #include "../info.h"
 #include "terrain.h"
 
 namespace fragile::framework::tile {
 
-class FTerrainProfile : public FInfo {
+class FTerrainProfile : public FInfo, IMPLEMENTS(ISingleton<FTerrainProfile>) {
 	GDCLASS(FTerrainProfile, FInfo);
 
 private:

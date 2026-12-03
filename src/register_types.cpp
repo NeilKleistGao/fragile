@@ -73,7 +73,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 
 	register_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
 	register_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
-	fragile::framework::FTileMap::register_editor_settings();
+	fragile::framework::tile::FTerrainProfile::register_editor_settings();
 }
 
 void uninitialize_fragile_module(ModuleInitializationLevel p_level) {

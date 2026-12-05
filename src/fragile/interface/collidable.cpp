@@ -13,7 +13,7 @@ bool ICollidable::can_be_collided() {
 	if (self == nullptr) {
 		return false;
 	}
-	
+
 	const auto children = self->get_children();
 	return std::any_of(children.begin(), children.end(), [](const Variant& node) {
 		return Object::cast_to<framework::physics::FAABB>(node) != nullptr;

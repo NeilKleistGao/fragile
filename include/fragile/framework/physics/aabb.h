@@ -1,11 +1,11 @@
 #ifndef __FRAGILE_AABB_H__
 #define __FRAGILE_AABB_H__
 
-#include "actor.h"
+#include "../actor.h"
 
 #include <godot_cpp/classes/shape2d.hpp>
 
-namespace fragile::framework {
+namespace fragile::framework::physics {
 
 /**
  * @brief Debug actor that visualizes a shape as an axis-aligned box.
@@ -19,8 +19,8 @@ namespace fragile::framework {
  * FCharacter creates one named "Box" at ready as the standard slot for a
  * character's collision bounds; assign its shape in the scene to show them.
  */
-class FAABB : public FActor {
-	GDCLASS(FAABB, FActor);
+class FAABB : public Node2D {
+	GDCLASS(FAABB, Node2D);
 
 private:
 	/**
@@ -71,8 +71,13 @@ public:
 	void _draw() override;
 
 	void _notification(int p_what);
+
+	[[nodiscard]] PackedVector2Array get_sensor_points() const;
+	[[nodiscard]] PackedVector2Array get_sensor_points(const Vector2& global_pos) const;
+
+	[[nodiscard]] bool contains(const Vector2& point) const;
 };
 
-}	 // namespace fragile::framework
+}	 // namespace fragile::framework::physics
 
 #endif	// __FRAGILE_AABB_H__

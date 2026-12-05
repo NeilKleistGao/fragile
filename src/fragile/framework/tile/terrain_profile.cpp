@@ -106,4 +106,15 @@ FTerrain* FTerrainProfile::get_terrain(const StringName& name) {
 	return terrains[name];
 }
 
+FTerrain* FTerrainProfile::get_terrain(int index) {
+	auto* ps = ProjectSettings::get_singleton();
+	if (ps == nullptr) {
+		print_error("cannot load project settings.");
+		return nullptr;
+	}
+
+	const StringName name = ps->get_setting(String{ "fragile/tile terrain channels/channel " } + StringName{ std::to_string(index).data() });
+	return get_terrain(name);
+}
+
 }	 // namespace fragile::framework::tile

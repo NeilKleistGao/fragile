@@ -137,4 +137,18 @@ FController* FLevel::get_player_controller() const {
 	return controller;
 }
 
+Ref<physics::FHitResult> FLevel::hit_first(const Vector2& point, uint32_t mask) const {
+	Ref<physics::FHitResult> res;
+	for (const auto& node : get_children()) {
+		if (auto* actor = cast_to<FActor>(node); actor != nullptr && actor->can_be_collided()) {
+			res = actor->hit_point(point, mask);
+			if (!res.is_null()) {
+				return res;
+			}
+		}
+	}
+
+	return res;
+}
+
 }	 // namespace fragile::framework

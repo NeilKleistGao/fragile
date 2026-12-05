@@ -64,6 +64,7 @@ public:
 	void attach_to_tree();
 
 	[[nodiscard]] FTerrain* get_terrain(const StringName& name);
+	[[nodiscard]] FTerrain* get_terrain(int index);
 };
 
 }	 // namespace fragile::framework::tile

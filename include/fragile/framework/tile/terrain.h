@@ -16,7 +16,7 @@ protected:
 	GDVIRTUAL0R(bool, _is_solid);
 
 public:
-	virtual bool is_solid();
+	virtual bool is_solid();	// FIXME: we need to return a shape and check if there is a collision, instead of just return a bool flag
 
 	// TODO: pawn on the terrain
 };

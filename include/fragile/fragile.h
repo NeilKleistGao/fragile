@@ -26,6 +26,7 @@
 #include "fragile/framework/pawn.h"
 #include "fragile/framework/player_controller.h"
 #include "fragile/framework/spawn_point.h"
+#include "fragile/framework/tile/solid_terrain.h"
 #include "fragile/framework/tile/terrain_profile.h"
 #include "fragile/framework/tile_map.h"
 #include "fragile/framework/world.h"

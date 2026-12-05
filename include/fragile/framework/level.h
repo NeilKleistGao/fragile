@@ -102,7 +102,7 @@ private:
 	 *
 	 * @return The spawn point, or @c nullptr when the level has none.
 	 */
-	FSpawnPoint* load_spawn_point() const;
+	[[nodiscard]] FSpawnPoint* load_spawn_point() const;
 
 protected:
 	static void _bind_methods();
@@ -155,6 +155,9 @@ public:
 	 * @return The player controller, or @c nullptr when none was spawned.
 	 */
 	[[nodiscard]] FController* get_player_controller() const;
+
+	[[nodiscard]] Ref<physics::FHitResult> hit_first(const Vector2& point, uint32_t mask) const;
+	// TODO: overload
 };
 
 }	 // namespace fragile::framework

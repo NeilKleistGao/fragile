@@ -1,7 +1,7 @@
 #include "register_types.h"
 
+#include "../include/fragile/framework/physics/aabb.h"
 #include "fragile/fragile.h"
-#include "fragile/framework/aabb.h"
 #include "godot_cpp/classes/engine.hpp"
 
 #include <gdextension_interface.h>
@@ -61,12 +61,14 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::FEnhancedInput>();
 	ClassDB::register_class<fragile::framework::FSpawnPoint>();
 	ClassDB::register_class<fragile::framework::FTileMap>();
-	ClassDB::register_class<fragile::framework::FAABB>();
+	ClassDB::register_class<fragile::framework::physics::FAABB>();
 	ClassDB::register_class<fragile::framework::FAnimator>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookNode>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookState>();
 	ClassDB::register_abstract_class<fragile::framework::tile::FTerrainProfile>();
 	ClassDB::register_abstract_class<fragile::framework::tile::FTerrain>();
+	ClassDB::register_class<fragile::framework::tile::FSolidTerrain>();
+	ClassDB::register_abstract_class<fragile::framework::physics::FHitResult>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();
@@ -83,7 +85,7 @@ void uninitialize_fragile_module(ModuleInitializationLevel p_level) {
 
 	if (const Engine* engine = Engine::get_singleton(); engine != nullptr) {
 		unregister_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
-		unregister_singleton<fragile::framework::FEnhancedInput>("TerrainProfile");
+		unregister_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
 	}
 }
 

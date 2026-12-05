@@ -397,9 +397,6 @@ blend_point_3/node = SubResource("FFlipbookState_01y8x")
 blend_point_3/pos = Vector2(1, 0)
 blend_point_3/name = &"move_right"
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5gkvu"]
-advance_mode = 2
-
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_mek5e"]
 advance_mode = 2
 advance_expression = "CurrentSpeed > 0.0"
@@ -408,25 +405,30 @@ advance_expression = "CurrentSpeed > 0.0"
 advance_mode = 2
 advance_expression = "CurrentSpeed == 0.0"
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5gkvu"]
+advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_jjof7"]
 states/Start/position = Vector2(196, 99.520004)
 states/idle/node = SubResource("AnimationNodeBlendSpace2D_5gkvu")
 states/idle/position = Vector2(371.8, 47.376003)
 states/move/node = SubResource("AnimationNodeBlendSpace2D_mek5e")
 states/move/position = Vector2(578.99994, 47.120003)
-transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_5gkvu"), "idle", "move", SubResource("AnimationNodeStateMachineTransition_mek5e"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_qakpq")]
+transitions = ["idle", "move", SubResource("AnimationNodeStateMachineTransition_mek5e"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_qakpq"), "Start", "idle", SubResource("AnimationNodeStateMachineTransition_5gkvu")]
 graph_offset = Vector2(77, -42)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gkvu"]
 size = Vector2(8, 4)
 
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
+collision_layer = 2
+collision_mask = 1
 script = ExtResource("1_jjof7")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.25716975
+frame_progress = 0.19063675
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]

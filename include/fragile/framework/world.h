@@ -150,6 +150,8 @@ public:
 	 *         level is open or the level spawned none.
 	 */
 	[[nodiscard]] FController* get_player_controller() const;
+
+	[[nodiscard]] FLevel* get_current_level() const { return current_level; }
 };
 
 }	 // namespace fragile::framework

@@ -23,6 +23,7 @@ void FWorld::_bind_methods() {
 	ADD_STATIC_METHOD(FWorld, get_current_world);
 	ADD_METHOD(FWorld, get_player_character);
 	ADD_METHOD(FWorld, get_player_controller);
+	ADD_METHOD(FWorld, get_current_level);
 }
 
 void FWorld::open_level(const StringName& level_name) {

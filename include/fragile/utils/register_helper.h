@@ -26,6 +26,10 @@
 
 #define ADD_COLOR_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, COLOR, "Color")
 
+#define ADD_PHYSICS2D_PROPERTY(__CLASS__, __NAME__, __PARAM__)                                                                           \
+	ADD_SETTER_GETTER(__CLASS__, __NAME__, __PARAM__);                                                                                     \
+	ADD_PROPERTY(PropertyInfo(Variant::INT, STR(__NAME__), PROPERTY_HINT_LAYERS_2D_PHYSICS, ""), STR(set_##__NAME__), STR(get_##__NAME__))
+
 // ##__VA_ARGS__ (a GNU extension honored by GCC, Clang and MSVC) drops the
 // comma when no argument names are passed, so a zero-argument method such as
 // ADD_METHOD(FPawn, get_controller) expands to D_METHOD("get_controller")

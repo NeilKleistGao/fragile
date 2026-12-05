@@ -1,7 +1,7 @@
 
 #include "fragile/framework/character.h"
 
-#include "fragile/framework/aabb.h"
+#include "../../../include/fragile/framework/physics/aabb.h"
 #include "fragile/framework/animator.h"
 #include "fragile/framework/input_component.h"
 #include "fragile/utils/editor.h"
@@ -17,7 +17,7 @@ void FCharacter::_notification(int p_what) {
 	FPawn::_notification(p_what);
 
 	if (p_what == NOTIFICATION_READY) {
-		utils::init_with<FAABB>(this, "Box");
+		utils::init_with<physics::FAABB>(this, "Box");
 		auto* sprite = utils::init_with<AnimatedSprite2D>(this, "Sprite");
 		auto* animator = utils::init_with<FAnimator>(this, "Animator");
 

@@ -2,6 +2,8 @@
 #define __FRAGILE_TILE_MAP_H__
 
 #include "actor.h"
+#include "godot_cpp/classes/tile_data.hpp"
+#include "physics/hit_result.h"
 
 namespace fragile::framework {
 
@@ -27,6 +29,10 @@ private:
 
 	bool enable_y_sorting_recursively{ false };
 
+	static uint32_t get_tile_collision_layer(const Ref<TileSet>& set, const TileData* data);
+
+	// TODO: layer filter
+
 protected:
 	static void _bind_methods();
 
@@ -37,6 +43,10 @@ public:
 
 	void set_enable_y_sorting_recursively(bool flag);
 	[[nodiscard]] bool get_enable_y_sorting_recursively() const { return enable_y_sorting_recursively; }
+
+	Ref<physics::FHitResult> hit_point(const Vector2& point, uint32_t mask) override;
+
+	bool can_be_collided() override;
 };
 
 }	 // namespace fragile::framework

@@ -3,6 +3,8 @@
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 
+#include <godot_cpp/classes/geometry2d.hpp>
+
 namespace fragile::framework::physics {
 
 void FAABB::listen_to_shape_change() {
@@ -53,18 +55,16 @@ PackedVector2Array FAABB::get_sensor_points(const Vector2& global_pos) const {
 		const auto& size = rect.size;
 		result.append(Vector2{ pos.x, pos.y });
 		result.append(Vector2{ pos.x + size.x, pos.y });
-		result.append(Vector2{ pos.x, pos.y + size.y });
 		result.append(Vector2{ pos.x + size.x, pos.y + size.y });
+		result.append(Vector2{ pos.x, pos.y + size.y });
 	}
 	return result;
 }
 
 bool FAABB::contains(const Vector2& point) const {
 	if (const auto* parent = cast_to<FActor>(get_parent()); !shape.is_null() && shape.is_valid() && parent != nullptr) {
-		const auto& rect = shape->get_rect();
-		const auto& pos = rect.position + parent->get_global_position();
-		const auto& size = rect.size;
-		return point.x <= pos.x + size.x && point.x >= pos.x && point.y <= pos.y + size.y && point.y >= pos.y;
+		const auto& rect = get_sensor_points();
+		return Geometry2D::get_singleton()->is_point_in_polygon(point, rect);
 	}
 	return false;
 }

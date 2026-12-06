@@ -1,11 +1,12 @@
 #include "fragile/framework/tile/terrain_profile.h"
 
-#include "fragile/framework/tile/solid_terrain.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/script.hpp>
 #include <godot_cpp/classes/window.hpp>
 #include <godot_cpp/core/print_string.hpp>
 #include <string>
@@ -15,7 +16,7 @@ namespace fragile::framework::tile {
 void FTerrainProfile::_bind_methods() {
 	ADD_METHOD(FTerrainProfile, attach_to_tree);
 
-	BIND_BITFIELD_FLAG(TERRAIN_SOLID);
+	BIND_BITFIELD_FLAG(TERRAIN_0);
 	BIND_BITFIELD_FLAG(TERRAIN_1);
 	BIND_BITFIELD_FLAG(TERRAIN_2);
 	BIND_BITFIELD_FLAG(TERRAIN_3);
@@ -56,9 +57,7 @@ void FTerrainProfile::register_editor_settings() {
 		return;
 	}
 
-	utils::init_project_setting(*ps, "fragile/tile terrain channels/channel solid", "FSolidTerrain");
-	ps->set_as_internal("fragile/tile terrain channels/channel solid", true);
-	for (int i = 1; i < 32; ++i) {
+	for (int i = 0; i < 32; ++i) {
 		utils::init_project_setting(*ps, StringName{ "fragile/tile terrain channels/custom channel " } + StringName{ std::to_string(i).data() }, "");
 	}
 
@@ -94,12 +93,24 @@ void FTerrainProfile::attach_to_tree() {
 
 FTerrain* FTerrainProfile::get_terrain(const StringName& name) {
 	if (terrains.find(name) == terrains.end()) {
-		if (name == StringName{ "FSolidTerrain" }) {
-			terrains[name] = memnew(FSolidTerrain);
-			add_child(terrains[name]);
+		auto* ps = ProjectSettings::get_singleton();
+		if (ps == nullptr) {
+			print_error("cannot load project settings.");
+			return nullptr;
 		}
-		else {
-			// TODO
+
+		for (const auto& ele : ps->get_global_class_list()) {
+			const Dictionary dict = ele;
+			if (StringName{ dict["name"] } != name) {
+				continue;
+			}
+
+			const Ref<Script> script = ResourceLoader::get_singleton()->load(dict["path"]);
+			if (script.is_null() || !script->can_instantiate()) {
+				return nullptr;
+			}
+
+			terrains[name] = cast_to<FTerrain>(script->call("new"));
 		}
 	}
 
@@ -107,7 +118,7 @@ FTerrain* FTerrainProfile::get_terrain(const StringName& name) {
 }
 
 FTerrain* FTerrainProfile::get_terrain(int index) {
-	auto* ps = ProjectSettings::get_singleton();
+	const auto* ps = ProjectSettings::get_singleton();
 	if (ps == nullptr) {
 		print_error("cannot load project settings.");
 		return nullptr;

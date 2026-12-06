@@ -14,7 +14,7 @@ class FTerrainProfile : public FInfo, IMPLEMENTS(ISingleton<FTerrainProfile>) {
 public:
 	enum TerrainChannel : uint32_t {
 		TERRAIN_NONE = 0,
-		TERRAIN_SOLID = 1,
+		TERRAIN_0 = 1 << 0,
 		TERRAIN_1 = 1 << 1,
 		TERRAIN_2 = 1 << 2,
 		TERRAIN_3 = 1 << 3,

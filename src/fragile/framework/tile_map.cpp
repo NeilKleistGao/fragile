@@ -12,6 +12,7 @@ namespace fragile::framework {
 
 void FTileMap::_bind_methods() {
 	ADD_BOOL_PROPERTY(FTileMap, enable_y_sorting_recursively);
+	ADD_NODE_PATH_PROPERTIES(FTileMap, collision_layers, "layer");
 }
 
 uint32_t FTileMap::get_tile_collision_layer(const Ref<TileSet>& set, const TileData* data) {
@@ -102,14 +103,17 @@ void FTileMap::set_enable_y_sorting_recursively(bool flag) {
 
 Ref<physics::FHitResult> FTileMap::hit_point(const Vector2& point, uint32_t mask) {
 	Ref<physics::FHitResult> res;
+	if (!(mask & get_collision_layer())) {
+		return res;
+	}
 	// TODO: check terrain to see whether we need collision or area enter detection
 	// const auto profile = tile::FTerrainProfile::get_singleton();
 	// if (profile == nullptr) {
 	// 	return res;
 	// }
 
-	for (const auto& node : get_children()) {
-		if (const auto* layer = cast_to<TileMapLayer>(node); layer != nullptr) {
+	for (const auto& path : collision_layers) {
+		if (const auto* layer = get_node<TileMapLayer>(NodePath{ path }); layer != nullptr) {
 			const auto coord = layer->local_to_map(layer->to_local(point));
 			if (const auto* data = layer->get_cell_tile_data(coord); data != nullptr) {
 				const auto& tile_set = layer->get_tile_set();
@@ -135,7 +139,7 @@ Ref<physics::FHitResult> FTileMap::hit_point(const Vector2& point, uint32_t mask
 }
 
 bool FTileMap::can_be_collided() {
-	return true;	// FIXME: check filter
+	return !collision_layers.is_empty();
 }
 
 }	 // namespace fragile::framework

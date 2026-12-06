@@ -29,12 +29,12 @@ private:
 
 	bool enable_y_sorting_recursively{ false };
 
+	TypedArray<NodePath> collision_layers{};
+
 	static uint32_t get_tile_collision_layer(const Ref<TileSet>& set, const TileData* data);
 
 	// Adopted from Godot 4.7
 	static PackedVector2Array get_transformed_vertices(const PackedVector2Array& p_vertices, bool p_flip_h, bool p_flip_v, bool p_transpose, bool p_preserve_winding_order = false);
-
-	// TODO: layer filter
 
 protected:
 	static void _bind_methods();
@@ -50,6 +50,9 @@ public:
 	Ref<physics::FHitResult> hit_point(const Vector2& point, uint32_t mask) override;
 
 	bool can_be_collided() override;
+
+	void set_collision_layers(const TypedArray<NodePath>& layers) { collision_layers = layers; }
+	[[nodiscard]] TypedArray<NodePath> get_collision_layers() const { return collision_layers; }
 };
 
 }	 // namespace fragile::framework

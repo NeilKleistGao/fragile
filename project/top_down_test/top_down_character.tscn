@@ -428,10 +428,12 @@ script = ExtResource("1_jjof7")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.19063675
+frame_progress = 0.98506933
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
+acceleration = 6000.0
+friction = 6000.0
 
 [node name="Animator" type="FAnimator" parent="." unique_id=831846302]
 script = ExtResource("3_5gkvu")

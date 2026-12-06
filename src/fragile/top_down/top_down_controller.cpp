@@ -22,6 +22,7 @@ void FTopDownController::move_up(FEnhancedInput::InputEventType type, float stre
 		controlled_pawn->set_direction(Vector2{ 0, -1 });
 	}
 	if (type == FEnhancedInput::INPUT_ONGOING) {
+		controlled_pawn->set_direction(Vector2{ 0, -1 });
 		controlled_pawn->add_movement_input(Vector2{ 0, -1 }, strength);
 	}
 }
@@ -31,6 +32,7 @@ void FTopDownController::move_down(FEnhancedInput::InputEventType type, float st
 		controlled_pawn->set_direction(Vector2{ 0, 1 });
 	}
 	if (type == FEnhancedInput::INPUT_ONGOING) {
+		controlled_pawn->set_direction(Vector2{ 0, 1 });
 		controlled_pawn->add_movement_input(Vector2{ 0, 1 }, strength);
 	}
 }
@@ -40,6 +42,7 @@ void FTopDownController::move_left(FEnhancedInput::InputEventType type, float st
 		controlled_pawn->set_direction(Vector2{ -1, 0 });
 	}
 	if (type == FEnhancedInput::INPUT_ONGOING) {
+		controlled_pawn->set_direction(Vector2{ -1, 0 });
 		controlled_pawn->add_movement_input(Vector2{ -1, 0 }, strength);
 	}
 }
@@ -49,6 +52,7 @@ void FTopDownController::move_right(FEnhancedInput::InputEventType type, float s
 		controlled_pawn->set_direction(Vector2{ 1, 0 });
 	}
 	if (type == FEnhancedInput::INPUT_ONGOING) {
+		controlled_pawn->set_direction(Vector2{ 1, 0 });
 		controlled_pawn->add_movement_input(Vector2{ 1, 0 }, strength);
 	}
 }

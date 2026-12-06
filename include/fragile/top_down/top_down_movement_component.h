@@ -3,6 +3,9 @@
 
 #include "../framework/info.h"
 
+namespace fragile::framework {
+class FPawn;
+}
 namespace fragile::top_down {
 
 using FInfo = framework::FInfo;
@@ -23,15 +26,17 @@ private:
 	/** @brief Movement speed in pixels per second at full input strength. */
 	float max_speed{ 100.0f };
 
-	/**
-	 * @brief Speed in pixels per second applied by the latest physics frame.
-	 *
-	 * Snaps between @c max_speed (while the pawn has movement input
-	 * accumulated) and 0 (while it stands still). A placeholder until
-	 * acceleration lands (see the TODO in the implementation), so the speed
-	 * steps instead of ramping.
-	 */
-	float current_speed{ 0.0f };
+	float acceleration{ 50.0f };
+
+	float friction{ 100.0f };
+
+	Vector2 velocity{};
+
+	void move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta);
+
+	void apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta);
+
+	void move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
 
 protected:
 	static void _bind_methods();
@@ -49,7 +54,13 @@ public:
 	 *
 	 * @return @c max_speed while the pawn is moving, 0 while it stands still.
 	 */
-	[[nodiscard]] float get_current_speed() const { return current_speed; }
+	[[nodiscard]] float get_current_speed() const { return velocity.length(); }
+
+	void set_acceleration(float a) { acceleration = a; }
+	[[nodiscard]] float get_acceleration() const { return acceleration; }
+
+	void set_friction(float fr) { friction = fr; }
+	[[nodiscard]] float get_friction() const { return friction; }
 };
 
 }	 // namespace fragile::top_down

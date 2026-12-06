@@ -138,6 +138,7 @@ FController* FLevel::get_player_controller() const {
 }
 
 Ref<physics::FHitResult> FLevel::hit_first(const Vector2& point, uint32_t mask) const {
+	// TODO: wipe out invisible ones (outside the screen)
 	Ref<physics::FHitResult> res;
 	for (const auto& node : get_children()) {
 		if (auto* actor = cast_to<FActor>(node); actor != nullptr && actor->can_be_collided()) {

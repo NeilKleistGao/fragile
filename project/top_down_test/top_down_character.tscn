@@ -337,19 +337,15 @@ animations = [{
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_mek5e"]
 animation_name = &"idle_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_qakpq"]
 animation_name = &"idle_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_0ev5d"]
 animation_name = &"idle_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_85yj7"]
 animation_name = &"idle_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_5gkvu"]
 blend_mode = 1
@@ -368,19 +364,15 @@ blend_point_3/name = &"idle_right"
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_31dau"]
 animation_name = &"move_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_gaft4"]
 animation_name = &"move_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_d5c6b"]
 animation_name = &"move_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_01y8x"]
 animation_name = &"move_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_mek5e"]
 blend_mode = 1
@@ -428,7 +420,7 @@ script = ExtResource("1_jjof7")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.98506933
+frame_progress = 0.75867134
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
@@ -445,5 +437,5 @@ parameters/move/blend_position = Vector2(0, 0)
 
 [node name="Box" type="FAABB" parent="." unique_id=1848711141]
 shape = SubResource("RectangleShape2D_5gkvu")
-debug_color = Color(0.20784314, 1, 1, 0.2509804)
+debug_color = Color(0.9318172, 0.8415813, 1, 0.2509804)
 position = Vector2(0, -1)

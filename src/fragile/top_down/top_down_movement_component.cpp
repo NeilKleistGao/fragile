@@ -28,7 +28,7 @@ void FTopDownMovementComponent::move_along(framework::FPawn* pawn, const Vector2
 }
 
 void FTopDownMovementComponent::apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta) {
-	const auto distance = delta * velocity;
+	const auto distance = delta * velocity.dot(axis) * axis;
 	move_and_collide(pawn, axis, distance);
 	// clamp to 0
 	if (const auto new_velocity = velocity + axis * delta * friction; new_velocity.dot(axis) * velocity.dot(axis) < 0.0f) {
@@ -40,8 +40,12 @@ void FTopDownMovementComponent::apply_friction(framework::FPawn* pawn, const Vec
 }
 
 void FTopDownMovementComponent::move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance) {
-	const auto predict_position = pawn->get_global_position() + distance;
+	if (const float length = distance.length(); length <= 0.0f) {
+		return;
+	}
+
 	if (const auto* aabb = pawn->get_aabb(); aabb != nullptr) {
+		const auto predict_position = pawn->get_global_position() + distance;
 		const auto sensors = aabb->get_sensor_points(predict_position);
 		uint32_t mask = pawn->get_collision_mask();
 		const bool succ = std::all_of(sensors.begin(), sensors.end(), [mask](const Vector2& p) {

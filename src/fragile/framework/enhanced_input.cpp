@@ -29,9 +29,19 @@ void FEnhancedInput::attach_to_tree() {
 void FEnhancedInput::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
+			// NOTIFICATION_PHYSICS_PROCESS is only delivered while physics processing is on.
+			set_physics_process(true);
+
 			FRAGILE_RUNTIME_API;
 
 			input_map = InputMap::get_singleton();
+		} break;
+
+		case NOTIFICATION_PHYSICS_PROCESS: {
+			const Input* input = Input::get_singleton();
+			std::for_each(activated_actions.begin(), activated_actions.end(), [this, input](const StringName& action) {
+				broadcast_action(action, INPUT_ONGOING, input->get_action_strength(action));
+			});
 		} break;
 
 		case NOTIFICATION_PREDELETE: {
@@ -56,15 +66,6 @@ InputMap* FEnhancedInput::get_input_map() const {
 	}
 
 	return InputMap::get_singleton();
-}
-
-void FEnhancedInput::_physics_process(double p_delta) {
-	FInfo::_physics_process(p_delta);
-
-	const Input* input = Input::get_singleton();
-	std::for_each(activated_actions.begin(), activated_actions.end(), [this, input](const StringName& action) {
-		broadcast_action(action, INPUT_ONGOING, input->get_action_strength(action));
-	});
 }
 
 void FEnhancedInput::_unhandled_input(const Ref<InputEvent>& p_event) {

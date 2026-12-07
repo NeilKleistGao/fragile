@@ -46,18 +46,31 @@ private:
 	Vector2 velocity{};
 
 	/**
+	 * @brief Speed actually applied during the latest physics frame, in px/s.
+	 *
+	 * Computed by the physics step from the distance the axis steps really
+	 * moved (a step cancelled by collision contributes 0) divided by the frame
+	 * delta, and reported by get_current_speed().
+	 */
+	float current_speed{ 0.0f };
+
+	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.
 	 *
 	 * Steps by the axis' share of velocity (the previous frame's motion),
-	 * then speeds the velocity up by @c movement * acceleration * delta and
-	 * clamps the resulting speed to max_speed.
+	 * then speeds the velocity up by @c movement * acceleration * delta; a
+	 * step cancelled by a collision keeps the axis at zero velocity and skips
+	 * that frame's acceleration. The frame's clamp to @c max_speed runs at the
+	 * end of the physics step.
 	 *
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis to move along (X or Y).
 	 * @param movement Movement input strength on @p axis.
 	 * @param delta Physics-frame delta in seconds.
+	 * @return The distance actually moved along @p axis in pixels, 0 when the
+	 *         step was blocked or empty.
 	 */
-	void move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta);
+	float move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta);
 
 	/**
 	 * @brief Advances the pawn along @p axis and brakes its velocity on it.
@@ -69,8 +82,10 @@ private:
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis to move along, pointing against the velocity.
 	 * @param delta Physics-frame delta in seconds.
+	 * @return The distance actually moved along @p axis in pixels, 0 when the
+	 *         step was blocked or empty.
 	 */
-	void apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta);
+	float apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta);
 
 	/**
 	 * @brief Steps the pawn by @p distance unless its collision box would hit something.
@@ -84,8 +99,11 @@ private:
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis the step is taken along.
 	 * @param distance Offset to step by, in pixels.
+	 * @return The distance actually moved in pixels: @p distance's length
+	 *         when the step was taken (also when the pawn has no FAABB),
+	 *         0 when the step was empty or cancelled by a collision.
 	 */
-	void move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
+	float move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
 
 protected:
 	static void _bind_methods();
@@ -96,15 +114,28 @@ public:
 	/** @brief Returns the movement speed in pixels per second. */
 	[[nodiscard]] float get_max_speed() const { return max_speed; }
 
-	void _physics_process(double p_delta) override;
+	/**
+	 * @brief Enables physics processing at ready and steps the pawn every
+	 * NOTIFICATION_PHYSICS_PROCESS.
+	 *
+	 * The step lives here instead of a _physics_process() override, so physics
+	 * processing must be enabled by hand: the engine only delivers
+	 * NOTIFICATION_PHYSICS_PROCESS while it is on.
+	 */
+	void _notification(int p_what);
 
 	/**
-	 * @brief Returns the speed the component applied by the latest frame.
+	 * @brief Returns the speed the component applied by the latest physics frame.
 	 *
-	 * @return The current speed in pixels per second (up to @c max_speed),
-	 *         0 while the pawn stands still.
+	 * Derived from the distance the pawn actually moved during that frame,
+	 * divided by its delta: a step cancelled by collision counts as 0, so the
+	 * reading stays 0 while the pawn pushes against an obstacle even while
+	 * input is held.
+	 *
+	 * @return The applied speed in pixels per second (up to @c max_speed),
+	 *         0 while the pawn is blocked or stands still.
 	 */
-	[[nodiscard]] float get_current_speed() const { return velocity.length(); }
+	[[nodiscard]] float get_current_speed() const { return current_speed; }
 
 	/** @brief Sets the acceleration in pixels per second squared while an axis receives input. */
 	void set_acceleration(float a) { acceleration = a; }

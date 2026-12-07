@@ -22,7 +22,8 @@ class FInputComponent;
  * so it exists for the whole process and never has to be placed in a scene.
  * At runtime the module then parents it under the scene tree root (deferred,
  * because the tree does not exist yet during module initialization), which is
- * what lets it receive _unhandled_input() and _physics_process() callbacks.
+ * what lets it receive _unhandled_input() callbacks and
+ * NOTIFICATION_PHYSICS_PROCESS every physics frame.
  *
  * It listens to unhandled input events, remembers which actions are held, and
  * broadcasts InputEventType updates (started/ongoing/completed) to the
@@ -110,8 +111,6 @@ public:
 	void attach_to_tree();
 
 	void _notification(int p_what);
-
-	void _physics_process(double p_delta) override;
 
 	void _unhandled_input(const Ref<InputEvent>& p_event) override;
 

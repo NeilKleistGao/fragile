@@ -13,6 +13,7 @@ namespace fragile::framework {
 
 void FLevel::_bind_methods() {
 	ADD_METHOD(FLevel, add_actor, "actor");
+	ADD_METHOD(FLevel, remove_actor, "actor");
 	ADD_PREFAB_PROPERTY(FLevel, override_game_mode);
 }
 
@@ -48,8 +49,8 @@ void FLevel::spawn_player_with_controller() {
 
 		player = character;
 		player->set_position(sp->get_position());
-		add_child(player);
-		remove_child(sp);
+		add_actor(player);
+		remove_actor(sp);
 		sp->queue_free();
 	}
 
@@ -87,7 +88,23 @@ void FLevel::add_actor(FActor* actor) {
 	}
 
 	actors.append(actor);
-	add_child(actor);
+	if (actor->get_parent() == nullptr) {	 // an actor that already has a parent is only registered, not re-parented
+		add_child(actor);
+	}
+}
+
+void FLevel::remove_actor(FActor* actor) {
+	if (actor == nullptr) {
+		return;
+	}
+
+	for (int64_t i = 0; i < actors.size(); ++i) {
+		if (cast_to<FActor>(actors[i].get_validated_object()) == actor) {
+			actors.remove_at(i);
+			remove_child(actor);
+			return;
+		}
+	}
 }
 
 void FLevel::set_override_game_mode(const Ref<PackedScene>& prefab) {
@@ -112,6 +129,12 @@ void FLevel::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
 			FRAGILE_RUNTIME_API;
+
+			for (const auto& node : get_children()) {
+				if (auto* actor = cast_to<FActor>(node); actor != nullptr) {
+					add_actor(actor);
+				}
+			}
 
 			spawn_game_mode();
 			if (game_mode != nullptr) {
@@ -139,17 +162,15 @@ FController* FLevel::get_player_controller() const {
 
 Ref<physics::FHitResult> FLevel::hit_first(const Vector2& point, uint32_t mask) const {
 	// TODO: wipe out invisible ones (outside the screen)
-	Ref<physics::FHitResult> res;
-	for (const auto& node : get_children()) {
-		if (auto* actor = cast_to<FActor>(node); actor != nullptr && actor->can_be_collided()) {
-			res = actor->hit_point(point, mask);
-			if (!res.is_null()) {
+	for (const auto& v : actors) {
+		if (auto* actor = cast_to<FActor>(v.get_validated_object()); actor != nullptr && actor->can_be_collided()) {
+			if (Ref<physics::FHitResult> res = actor->hit_point(point, mask); !res.is_null()) {
 				return res;
 			}
 		}
 	}
 
-	return res;
+	return {};
 }
 
 }	 // namespace fragile::framework

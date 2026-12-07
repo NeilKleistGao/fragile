@@ -23,22 +23,56 @@ class FActor : public Node2D, IMPLEMENTS(ICollidable) {
 	GDCLASS(FActor, Node2D)
 
 private:
+	/**
+	 * @brief 2D physics layers this actor sits on, as a bit mask.
+	 *
+	 * Assigned through the @c collision_layer property (a physics-layer
+	 * picker). A point query only reports this actor when its mask overlaps
+	 * these layers (see hit_point()).
+	 */
 	uint32_t collision_layer{ 0 };
 
+	/**
+	 * @brief 2D physics layers this actor's own queries look for, as a bit mask.
+	 *
+	 * Assigned through the @c collision_mask property (a physics-layer
+	 * picker). Movement components test their collision probes against these
+	 * layers (e.g. FTopDownMovementComponent through FLevel::hit_first()).
+	 */
 	uint32_t collision_mask{ 0 };
 
 protected:
 	static void _bind_methods();
 
 public:
+	/** @brief Sets the 2D physics layers this actor sits on. */
 	void set_collision_layer(uint32_t layer) { collision_layer = layer; }
+	/** @brief Returns the 2D physics layers this actor sits on. */
 	[[nodiscard]] uint32_t get_collision_layer() const { return collision_layer; }
 
+	/** @brief Sets the 2D physics layers this actor's own queries look for. */
 	void set_collision_mask(uint32_t mask) { collision_mask = mask; }
+	/** @brief Returns the 2D physics layers this actor's own queries look for. */
 	[[nodiscard]] uint32_t get_collision_mask() const { return collision_mask; }
 
+	/**
+	 * @brief Casts one point against this actor's collision box.
+	 *
+	 * Reports a hit naming this actor when @p mask overlaps collision_layer
+	 * and the point lies inside the actor's FAABB child.
+	 *
+	 * @param point Global-space point to test.
+	 * @param mask Collision layers the query is interested in.
+	 * @return A hit result naming this actor, or an empty Ref when the
+	 *         point misses or the layer does not match.
+	 */
 	Ref<physics::FHitResult> hit_point(const Vector2& point, uint32_t mask) override;
 
+	/**
+	 * @brief Returns the actor's collision box.
+	 *
+	 * @return The first FAABB child, or @c nullptr when the actor has none.
+	 */
 	physics::FAABB* get_aabb() const;
 };
 

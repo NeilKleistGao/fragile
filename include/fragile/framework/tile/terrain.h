@@ -7,6 +7,14 @@
 
 namespace fragile::framework::tile {
 
+/**
+ * @brief Base class for the terrain types a tile can be made of.
+ *
+ * A terrain is an FInfo describing one terrain kind (grass, water, ...);
+ * concrete terrains are written as global scripts deriving from FTerrain
+ * and instantiated on demand by FTerrainProfile::get_terrain(). It carries
+ * no behavior yet - pawn-on-terrain handling is planned.
+ */
 class FTerrain : public FInfo {
 	GDCLASS(FTerrain, FInfo);
 

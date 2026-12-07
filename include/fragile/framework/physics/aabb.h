@@ -72,9 +72,37 @@ public:
 
 	void _notification(int p_what);
 
+	/**
+	 * @brief Returns the four corners of the box in global space.
+	 *
+	 * Places the shape's rect at the parent FActor's global position and
+	 * returns its corners ordered top-left, top-right, bottom-right,
+	 * bottom-left. Returns an empty array when no shape is set or the
+	 * parent is not an FActor.
+	 */
 	[[nodiscard]] PackedVector2Array get_sensor_points() const;
+
+	/**
+	 * @brief Returns the four corners of the box placed at @p global_pos.
+	 *
+	 * Like get_sensor_points(), but anchors the shape's rect at the given
+	 * position instead of the parent actor's - used to probe a predicted
+	 * position before moving there. Returns an empty array when no shape
+	 * is set.
+	 *
+	 * @param global_pos Global-space position to place the rect at.
+	 */
 	[[nodiscard]] PackedVector2Array get_sensor_points(const Vector2& global_pos) const;
 
+	/**
+	 * @brief Reports whether @p point lies inside the box.
+	 *
+	 * Tests the point against the polygon built by get_sensor_points();
+	 * answers @c false when no shape is set or the parent is not an FActor.
+	 *
+	 * @param point Global-space point to test.
+	 * @return @c true when the point is inside the box, @c false otherwise.
+	 */
 	[[nodiscard]] bool contains(const Vector2& point) const;
 };
 

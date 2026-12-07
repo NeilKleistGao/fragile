@@ -151,6 +151,7 @@ public:
 	 */
 	[[nodiscard]] FController* get_player_controller() const;
 
+	/** @brief Returns the level currently open in this world; @c nullptr when none is. */
 	[[nodiscard]] FLevel* get_current_level() const { return current_level; }
 };
 

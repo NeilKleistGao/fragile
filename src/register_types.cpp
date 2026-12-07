@@ -13,6 +13,16 @@
 using namespace godot;
 
 namespace {
+/**
+ * @brief Creates one engine singleton and schedules its scene-tree attachment.
+ *
+ * Instantiates @p T with memnew, registers it under @p name with the Engine
+ * and defers a call to its attach_to_tree() so the node joins the scene tree
+ * once it exists (see the note below).
+ *
+ * @tparam T Singleton class to instantiate.
+ * @param name Name to register the singleton under.
+ */
 template <typename T>
 void register_singleton(const StringName& name) {
 	auto* instance = memnew(T);
@@ -24,6 +34,18 @@ void register_singleton(const StringName& name) {
 	instance->call_deferred("attach_to_tree");
 }
 
+/**
+ * @brief Removes one engine singleton registration and frees its instance.
+ *
+ * A no-op when the singleton is already gone - at runtime the scene tree has
+ * freed the node and the ISingleton::predelete() hook has dropped the
+ * registration. In the editor, where the node never joined the tree, this
+ * frees the instance the engine does not own (otherwise ObjectDB reports a
+ * leaked instance at exit).
+ *
+ * @tparam T Singleton class the registration points at.
+ * @param name Name the singleton is registered under.
+ */
 template <typename T>
 void unregister_singleton(const StringName& name) {
 	if (Engine::get_singleton()->has_singleton(name)) {

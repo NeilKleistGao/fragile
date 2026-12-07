@@ -40,6 +40,18 @@ namespace fragile::utils {
  */
 bool is_in_editor();
 
+/**
+ * @brief Ensures one ProjectSettings entry exists without overwriting its value.
+ *
+ * Sets @p value only when @p key is missing, and always records it as the
+ * setting's initial value so the editor can reset the setting back to the
+ * default. Used by FTerrainProfile::register_editor_settings() to declare
+ * the terrain-channel settings.
+ *
+ * @param ps Project settings to modify.
+ * @param key Setting name to ensure exists.
+ * @param value Default value, applied only when the setting is missing.
+ */
 void init_project_setting(godot::ProjectSettings& ps, const godot::StringName& key, const godot::Variant& value);
 
 /**

@@ -8,10 +8,31 @@
 
 namespace fragile::framework::tile {
 
+/**
+ * @brief Singleton registry that resolves terrain types by name or channel.
+ *
+ * Registered as the "TerrainProfile" engine singleton when the module
+ * loads, so it exists for the whole process and never has to be placed in a
+ * scene. Terrain classes (global scripts deriving from FTerrain) are looked
+ * up through the project's global class list and cached per name; the
+ * channel overloads map a terrain-channel index to its configured name via
+ * the "fragile/tile terrain channels/" project settings.
+ *
+ * FTerrainProfile is registered as abstract: the only instance is the
+ * singleton created by initialize_fragile_module().
+ */
 class FTerrainProfile : public FInfo, IMPLEMENTS(ISingleton<FTerrainProfile>) {
 	GDCLASS(FTerrainProfile, FInfo);
 
 public:
+	/**
+	 * @brief Bit flags for the 32 terrain channels a tile can be tagged with.
+	 *
+	 * Bound as a bitfield so properties can combine channels
+	 * (TERRAIN_0 | TERRAIN_3); TERRAIN_NONE matches no channel. The channel
+	 * index names a "fragile/tile terrain channels/" project setting that
+	 * stores the terrain used for that channel (see get_terrain(int)).
+	 */
 	enum TerrainChannel : uint32_t {
 		TERRAIN_NONE = 0,
 		TERRAIN_0 = 1 << 0,
@@ -48,9 +69,23 @@ public:
 		TERRAIN_31 = 1u << 31,
 	};
 
+	/**
+	 * @brief Registers one name setting per terrain channel in ProjectSettings.
+	 *
+	 * Ensures the "fragile/tile terrain channels/custom channel N" settings
+	 * exist (32 channels, default empty) and, in the editor, saves the
+	 * project settings afterwards. Called once by
+	 * initialize_fragile_module().
+	 */
 	static void register_editor_settings();
 
 private:
+	/**
+	 * @brief Terrain instances already resolved, keyed by global class name.
+	 *
+	 * Populated lazily by get_terrain(); the map is cleared when the profile
+	 * is torn down.
+	 */
 	HashMap<StringName, FTerrain*> terrains;
 
 protected:
@@ -59,11 +94,47 @@ protected:
 public:
 	void _notification(int p_what);
 
+	/**
+	 * @brief Returns the "TerrainProfile" singleton.
+	 *
+	 * @return The singleton, or @c nullptr when the module is not initialized
+	 *         or the singleton has already been torn down.
+	 */
 	static FTerrainProfile* get_singleton();
 
+	/**
+	 * @brief Parents the singleton under the scene tree root.
+	 *
+	 * Called deferred by register_singleton() in register_types.cpp because
+	 * the SceneTree does not exist yet during module initialization.
+	 * Runtime only - in the editor the profile has nothing to do. Idempotent,
+	 * so calling it again once attached is harmless.
+	 */
 	void attach_to_tree();
 
+	/**
+	 * @brief Returns the terrain registered under @p name, creating it on first use.
+	 *
+	 * Looks @p name up in the project's global class list, instantiates the
+	 * script found there (which must derive from FTerrain) and caches it.
+	 *
+	 * @param name Global class name of the terrain.
+	 * @return The terrain instance, or @c nullptr when no matching global
+	 *         class exists or its script cannot be instantiated.
+	 */
 	[[nodiscard]] FTerrain* get_terrain(const StringName& name);
+
+	/**
+	 * @brief Returns the terrain configured for terrain channel @p index.
+	 *
+	 * Reads the terrain name stored for the channel under the
+	 * "fragile/tile terrain channels/" project settings group, then
+	 * delegates to get_terrain(const StringName&).
+	 *
+	 * @param index Terrain channel index (0-31).
+	 * @return The terrain instance, or @c nullptr when the channel names no
+	 *         usable terrain.
+	 */
 	[[nodiscard]] FTerrain* get_terrain(int index);
 };
 

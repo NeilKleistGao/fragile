@@ -21,7 +21,11 @@ bool ICollidable::can_be_collided() {
 }
 
 Ref<framework::physics::FHitResult> ICollidable::hit_point(const Vector2& point, uint32_t mask) {
-	return Ref<framework::physics::FHitResult>{};
+	return {};
+}
+
+Ref<framework::physics::FHitResult> ICollidable::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) {
+	return {};
 }
 
 }	 // namespace fragile::interface

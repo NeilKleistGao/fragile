@@ -104,6 +104,20 @@ public:
 	 * @return @c true when the point is inside the box, @c false otherwise.
 	 */
 	[[nodiscard]] bool contains(const Vector2& point) const;
+
+	/**
+	 * @brief Reports whether the segment from @p from to @p to crosses the box.
+	 *
+	 * Tests the segment against the polygon built by get_sensor_points(), the
+	 * same geometry contains() uses, so point and segment queries agree. The
+	 * crossing point is reported in global space through @p r_point.
+	 *
+	 * @param from Global-space segment start.
+	 * @param to Global-space segment end.
+	 * @param r_point Receives the global-space crossing point; may be @c nullptr.
+	 * @return @c true when the segment crosses the box, @c false otherwise.
+	 */
+	[[nodiscard]] bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* r_point = nullptr) const;
 };
 
 }	 // namespace fragile::framework::physics

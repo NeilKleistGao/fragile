@@ -20,19 +20,23 @@ void FTopDownMovementComponent::_bind_methods() {
 
 float FTopDownMovementComponent::move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta) {
 	const auto distance = delta * velocity.dot(axis) * axis;
-	const float moved = move_and_collide(pawn, axis, distance);
-	// A blocked step (nothing moved although the step was non-zero) cancels the
-	// axis velocity and suppresses this frame's acceleration; a zero-length step
-	// at standstill still lets the input accelerate the pawn.
-	if (moved > 0.0f || distance.length() <= 0.0f) {
-		velocity += movement * axis * delta * acceleration;
+	const auto& res = move_and_collide(pawn, axis, distance);
+	if (const auto* pb = std::get_if<Blocked>(&res); pb != nullptr) {
+		return pb->moved;
 	}
-	return moved;
+
+	velocity += movement * axis * delta * acceleration;
+	return distance.length();
 }
 
 float FTopDownMovementComponent::apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta) {
 	const auto distance = delta * velocity.dot(axis) * axis;
-	const float moved = move_and_collide(pawn, axis, distance);
+	const auto& res = move_and_collide(pawn, axis, distance);
+	float moved = distance.length();
+	if (const auto* pb = std::get_if<Blocked>(&res); pb != nullptr) {
+		moved = pb->moved;
+	}
+
 	// clamp to 0
 	if (const auto new_velocity = velocity + axis * delta * friction; new_velocity.dot(axis) * velocity.dot(axis) <= 0.0f) {
 		velocity -= velocity.dot(axis) * axis;
@@ -43,32 +47,47 @@ float FTopDownMovementComponent::apply_friction(framework::FPawn* pawn, const Ve
 	return moved;
 }
 
-float FTopDownMovementComponent::move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance) {
+FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance) {
 	const float length = distance.length();
 	if (length <= 0.0f) {
-		return 0.0f;
+		return NoOp{};
 	}
 
 	if (const auto* aabb = pawn->get_aabb(); aabb != nullptr) {
 		const auto predict_position = pawn->get_global_position() + distance;
+		const auto old_sensors = aabb->get_sensor_points();
 		const auto sensors = aabb->get_sensor_points(predict_position);
 		uint32_t mask = pawn->get_collision_mask();
-		const bool succ = std::all_of(sensors.begin(), sensors.end(), [mask](const Vector2& p) {
-			return framework::FWorld::get_current_world()->get_current_level()->hit_first(p, mask).is_null();
-		});
-		if (succ) {
-			pawn->set_position(pawn->get_position() + distance);
+
+		float progress = 1.0f;
+		for (int i = 0; i < old_sensors.size(); ++i) {
+			const auto res = framework::FWorld::get_current_world()->get_current_level()->hit_first(old_sensors[i], sensors[i], mask);
+			if (res.is_null()) {
+				continue;
+			}
+
+			const auto& target = res->get_hit_point();
+			progress = Math::min(progress, (target - old_sensors[i]).length() / length);
 		}
-		else {
+
+		if (progress < 1.0f) {
 			velocity -= velocity.dot(axis) * axis;
-			return 0.0f;
+			// Roll back to the last whole-pixel position before the contact.
+			const auto start = pawn->get_position();
+			const auto stop = start + distance * progress;
+			const auto snap = [](float from, float to) { return (to > from) ? Math::max(from, Math::ceil(to) - 1.0f) : Math::min(from, Math::floor(to) + 1.0f); };
+			const Vector2 snapped{ snap(start.x, stop.x), snap(start.y, stop.y) };
+			pawn->set_position(snapped);
+			return Blocked{ (snapped - start).length() };
 		}
-	}
-	else {	// no collision needs to be checked
+
 		pawn->set_position(pawn->get_position() + distance);
+		return Moved{ length };
 	}
 
-	return length;
+	// no collision needs to be checked
+	pawn->set_position(pawn->get_position() + distance);
+	return Moved{ length };
 }
 
 void FTopDownMovementComponent::_notification(int p_what) {
@@ -101,7 +120,6 @@ void FTopDownMovementComponent::_notification(int p_what) {
 					moved_y = move_along(pawn, Vector2{ 0.0f, 1.0f }, movement.y, delta);
 				}
 			}
-
 
 			current_speed = delta > 0.0f ? Vector2{ moved_x, moved_y }.length() / delta : 0.0f;
 

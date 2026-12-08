@@ -3,6 +3,8 @@
 
 #include "../framework/info.h"
 
+#include <variant>
+
 namespace fragile::framework {
 class FPawn;
 }
@@ -28,6 +30,16 @@ class FTopDownMovementComponent : public FInfo {
 	GDCLASS(FTopDownMovementComponent, FInfo)
 
 private:
+	struct NoOp {};
+	struct Moved {
+		float moved;
+	};
+	struct Blocked {
+		float moved;
+	};
+
+	using collision_result = std::variant<NoOp, Moved, Blocked>;
+
 	/** @brief Movement speed in pixels per second at full input strength. */
 	float max_speed{ 100.0f };
 
@@ -67,8 +79,9 @@ private:
 	 * @param axis Unit axis to move along (X or Y).
 	 * @param movement Movement input strength on @p axis.
 	 * @param delta Physics-frame delta in seconds.
-	 * @return The distance actually moved along @p axis in pixels, 0 when the
-	 *         step was blocked or empty.
+	 * @return The distance actually moved along @p axis in pixels: 0 when the
+	 *         step was empty, and less than requested when a collision cut it
+	 *         short.
 	 */
 	float move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta);
 
@@ -82,28 +95,32 @@ private:
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis to move along, pointing against the velocity.
 	 * @param delta Physics-frame delta in seconds.
-	 * @return The distance actually moved along @p axis in pixels, 0 when the
-	 *         step was blocked or empty.
+	 * @return The distance actually moved along @p axis in pixels: 0 when the
+	 *         step was empty, and less than requested when a collision cut it
+	 *         short.
 	 */
 	float apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta);
 
 	/**
 	 * @brief Steps the pawn by @p distance unless its collision box would hit something.
 	 *
-	 * Probes the pawn's FAABB sensor points at the predicted position
-	 * against the current level with the pawn's collision_mask. When all
-	 * probes are free (or the pawn has no FAABB) the step is taken;
-	 * otherwise the velocity share on @p axis is cancelled and the pawn
-	 * stays.
+	 * Sweeps the pawn's FAABB sensor points from their current position to
+	 * the predicted one and casts every sweep against the current level with
+	 * the pawn's collision_mask. When all sweeps are free (or the pawn has
+	 * no FAABB) the full step is taken; otherwise the step is cut at the
+	 * first contact and rolled back to the last whole-pixel position before
+	 * it (snap_before_collision()), and the velocity share on @p axis is
+	 * cancelled.
 	 *
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis the step is taken along.
 	 * @param distance Offset to step by, in pixels.
-	 * @return The distance actually moved in pixels: @p distance's length
-	 *         when the step was taken (also when the pawn has no FAABB),
-	 *         0 when the step was empty or cancelled by a collision.
+	 * @return A collision_result: NoOp for an empty step, Moved with @p
+	 *         distance's length for a free step (also when the pawn has no
+	 *         FAABB), Blocked with the distance actually moved after the
+	 *         pixel rollback when a collision cut the step short.
 	 */
-	float move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
+	collision_result move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
 
 protected:
 	static void _bind_methods();

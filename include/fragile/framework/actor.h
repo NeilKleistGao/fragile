@@ -68,6 +68,8 @@ public:
 	 */
 	Ref<physics::FHitResult> hit_point(const Vector2& point, uint32_t mask) override;
 
+	Ref<physics::FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) override;
+
 	/**
 	 * @brief Returns the actor's collision box.
 	 *

@@ -17,6 +17,22 @@ Ref<physics::FHitResult> FActor::hit_point(const Vector2& point, uint32_t mask) 
 		if (const auto* aabb = get_aabb(); aabb != nullptr && aabb->contains(point)) {
 			res.instantiate();
 			res->set_hit_actor(this);
+			res->set_hit_point(point);
+		}
+	}
+	return res;
+}
+
+Ref<physics::FHitResult> FActor::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) {
+	Ref<physics::FHitResult> res;
+	if (mask & collision_layer) {
+		if (const auto* aabb = get_aabb(); aabb != nullptr) {
+			Vector2 point;	// TODO: set normal?
+			if (aabb->intersects_segment(from, to, &point)) {
+				res.instantiate();
+				res->set_hit_actor(this);
+				res->set_hit_point(point);
+			}
 		}
 	}
 	return res;

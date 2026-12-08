@@ -62,9 +62,25 @@ PackedVector2Array FAABB::get_sensor_points(const Vector2& global_pos) const {
 }
 
 bool FAABB::contains(const Vector2& point) const {
-	if (const auto* parent = cast_to<FActor>(get_parent()); !shape.is_null() && shape.is_valid() && parent != nullptr) {
+	if (!shape.is_null() && shape.is_valid()) {
 		const auto& rect = get_sensor_points();
 		return Geometry2D::get_singleton()->is_point_in_polygon(point, rect);
+	}
+	return false;
+}
+
+bool FAABB::intersects_segment(const Vector2& from, const Vector2& to, Vector2* r_point) const {
+	if (!shape.is_null() && shape.is_valid()) {
+		const auto& rect = get_sensor_points();
+		for (int i = 0; i < rect.size(); ++i) {
+			if (const Variant hit = Geometry2D::get_singleton()->segment_intersects_segment(from, to, rect[i], rect[(i + 1) % rect.size()]); hit.get_type() != Variant::NIL) {
+				if (r_point != nullptr) {
+					Vector2 pos = hit;
+					*r_point = pos;
+				}
+				return true;
+			}
+		}
 	}
 	return false;
 }

@@ -24,7 +24,9 @@ private:
 	/** @brief Actor reported as hit; @c nullptr when none was hit. */
 	FActor* hit_actor{ nullptr };
 
-	// TODO: other properties
+	Vector2 hit_point{};
+
+	// TODO: other properties?
 
 protected:
 	static void _bind_methods();
@@ -35,6 +37,9 @@ public:
 
 	/** @brief Returns the actor reported as hit; @c nullptr when none was hit. */
 	[[nodiscard]] FActor* get_hit_actor() const { return hit_actor; }
+
+	void set_hit_point(const Vector2& pos) { hit_point = pos; }
+	[[nodiscard]] Vector2 get_hit_point() const { return hit_point; }
 };
 
 }	 // namespace physics

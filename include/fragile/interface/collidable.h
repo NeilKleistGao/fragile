@@ -38,6 +38,8 @@ public:
 	 *         point does not hit it or the layer does not match.
 	 */
 	[[nodiscard]] virtual Ref<framework::physics::FHitResult> hit_point(const Vector2& point, uint32_t mask);
+
+	[[nodiscard]] virtual Ref<framework::physics::FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask);
 };
 
 }	 // namespace fragile::interface

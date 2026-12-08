@@ -173,4 +173,17 @@ Ref<physics::FHitResult> FLevel::hit_first(const Vector2& point, uint32_t mask) 
 	return {};
 }
 
+Ref<physics::FHitResult> FLevel::hit_first(const Vector2& from, const Vector2& to, uint32_t mask) const {
+	// TODO: wipe out invisible ones (outside the screen)
+	for (const auto& v : actors) {
+		if (auto* actor = cast_to<FActor>(v.get_validated_object()); actor != nullptr && actor->can_be_collided()) {
+			if (Ref<physics::FHitResult> res = actor->hit_segment(from, to, mask); !res.is_null()) {
+				return res;
+			}
+		}
+	}
+
+	return {};
+}
+
 }	 // namespace fragile::framework

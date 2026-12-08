@@ -187,6 +187,8 @@ public:
 	 * @return The first hit result, or an empty Ref when no actor is hit.
 	 */
 	[[nodiscard]] Ref<physics::FHitResult> hit_first(const Vector2& point, uint32_t mask) const;
+
+	[[nodiscard]] Ref<physics::FHitResult> hit_first(const Vector2& from, const Vector2& to, uint32_t mask) const;
 	// TODO: overload
 };
 

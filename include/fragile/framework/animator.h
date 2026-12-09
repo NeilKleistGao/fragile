@@ -32,6 +32,8 @@ private:
 	 */
 	AnimatedSprite2D* linked_sprite{ nullptr };
 
+	AnimationTree* animation_tree{ nullptr };
+
 	Callable on_animation_finished_callable{};
 
 protected:

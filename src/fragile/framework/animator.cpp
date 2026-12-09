@@ -3,7 +3,8 @@
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
-#include "godot_cpp/classes/animation_player.hpp"
+
+#include <godot_cpp/classes/animation_player.hpp>
 
 namespace fragile::framework {
 
@@ -23,7 +24,7 @@ void FAnimator::_notification(int p_what) {
 		return;
 	}
 
-	auto* animation_tree = utils::init_with<AnimationTree>(this, "AnimationTree");
+	animation_tree = utils::init_with<AnimationTree>(this, "AnimationTree");
 
 	FRAGILE_RUNTIME_API;
 
@@ -39,7 +40,6 @@ void FAnimator::_notification(int p_what) {
 }
 
 void FAnimator::set_blend_space2d_parameter(const StringName& name, const Vector2& vec) const {
-	auto* animation_tree = utils::get_first_child_of<AnimationTree>(this);
 	if (animation_tree == nullptr) {
 		return;
 	}
@@ -48,7 +48,7 @@ void FAnimator::set_blend_space2d_parameter(const StringName& name, const Vector
 }
 
 void FAnimator::play_animation(const StringName& name, float speed, bool is_backward) const {
-	if (auto* animation_tree = utils::get_first_child_of<AnimationTree>(this); animation_tree != nullptr) {
+	if (animation_tree != nullptr) {
 		animation_tree->set_active(false);
 	}
 
@@ -64,7 +64,7 @@ void FAnimator::play_animation(const StringName& name, float speed, bool is_back
 }
 
 void FAnimator::on_animation_finished() {
-	if (auto* animation_tree = utils::get_first_child_of<AnimationTree>(this); animation_tree != nullptr) {
+	if (animation_tree != nullptr) {
 		animation_tree->set_active(true);
 	}
 

@@ -1,0 +1,7 @@
+[gd_resource type="FFrameEvent" format=3 uid="uid://bhfkbbtyptiu3"]
+
+[resource]
+events = Dictionary[int, StringName]({
+0: &"start_attack",
+4: &"end_attack"
+})

@@ -1,6 +1,7 @@
 #ifndef __FRAGILE_ANIMATOR_H__
 #define __FRAGILE_ANIMATOR_H__
 
+#include "animation/flipbook_data.h"
 #include "animation/flipbook_state.h"
 #include "info.h"
 
@@ -36,6 +37,18 @@ private:
 
 	Callable on_animation_finished_callable{};
 
+	Ref<animation::FFlipbookData> flipbook_data;
+
+	StringName last_animation{ "" };
+
+	uint32_t last_frame{ 0 };
+
+	void update_animation_info(const StringName& name, uint32_t frame);
+
+	void on_sprite_animation_changed();
+	void on_sprite_frame_changed();
+	void on_sprite_animation_finished();
+
 protected:
 	static void _bind_methods();
 
@@ -49,7 +62,7 @@ public:
 	 *
 	 * @param sprite Sprite to drive; only stored, never owned or freed here.
 	 */
-	void set_linked_sprite(AnimatedSprite2D* sprite) { linked_sprite = sprite; }
+	void set_linked_sprite(AnimatedSprite2D* sprite);
 
 	/**
 	 * @brief Returns the sprite the flipbook states animate.
@@ -75,6 +88,9 @@ public:
 	void play_animation(const StringName& name, float speed, bool is_backward) const;
 
 	void on_animation_finished();
+
+	void set_flipbook_data(const Ref<animation::FFlipbookData>& data) { flipbook_data = data; }
+	[[nodiscard]] Ref<animation::FFlipbookData> get_flipbook_data() const { return flipbook_data; }
 };
 
 }	 // namespace fragile::framework

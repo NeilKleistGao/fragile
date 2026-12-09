@@ -87,6 +87,9 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<fragile::framework::FAnimator>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookNode>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookState>();
+	ClassDB::register_class<fragile::framework::animation::FFrameData>();
+	ClassDB::register_class<fragile::framework::animation::FFrameEvent>();
+	ClassDB::register_class<fragile::framework::animation::FFlipbookData>();
 	ClassDB::register_abstract_class<fragile::framework::tile::FTerrainProfile>();
 	ClassDB::register_abstract_class<fragile::framework::tile::FTerrain>();
 	ClassDB::register_abstract_class<fragile::framework::physics::FHitResult>();

@@ -1,0 +1,11 @@
+[gd_resource type="FFlipbookData" format=3 uid="uid://m2svtixqud8r"]
+
+[ext_resource type="FFrameEvent" uid="uid://bhfkbbtyptiu3" path="res://top_down_test/animation/attack_frame_event.tres" id="1_jt18p"]
+
+[resource]
+customized_events = Dictionary[StringName, FFrameEvent]({
+&"attack_down": ExtResource("1_jt18p"),
+&"attack_left": ExtResource("1_jt18p"),
+&"attack_right": ExtResource("1_jt18p"),
+&"attack_up": ExtResource("1_jt18p")
+})

@@ -32,10 +32,14 @@ private:
 	 */
 	AnimatedSprite2D* linked_sprite{ nullptr };
 
+	Callable on_animation_finished_callable{};
+
 protected:
 	static void _bind_methods();
 
 public:
+	FAnimator();
+
 	void _notification(int p_what);
 
 	/**
@@ -65,6 +69,10 @@ public:
 	 * @param vec Blend position to apply.
 	 */
 	void set_blend_space2d_parameter(const StringName& name, const Vector2& vec) const;
+
+	void play_animation(const StringName& name, float speed, bool is_backward) const;
+
+	void on_animation_finished();
 };
 
 }	 // namespace fragile::framework

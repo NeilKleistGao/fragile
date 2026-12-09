@@ -9,6 +9,13 @@ namespace fragile::framework {
 
 void FAnimator::_bind_methods() {
 	ADD_METHOD(FAnimator, set_blend_space2d_parameter, "name", "vec");
+	ADD_METHOD(FAnimator, play_animation, "name", "speed", "is_backward");
+
+	ADD_SIGNAL(MethodInfo{ "on_animation_play_finished" });
+}
+
+FAnimator::FAnimator() {
+	on_animation_finished_callable = callable_mp(this, &FAnimator::on_animation_finished);
 }
 
 void FAnimator::_notification(int p_what) {
@@ -38,6 +45,31 @@ void FAnimator::set_blend_space2d_parameter(const StringName& name, const Vector
 	}
 
 	animation_tree->set(StringName{ "parameters/" } + name + StringName{ "/blend_position" }, vec);
+}
+
+void FAnimator::play_animation(const StringName& name, float speed, bool is_backward) const {
+	if (auto* animation_tree = utils::get_first_child_of<AnimationTree>(this); animation_tree != nullptr) {
+		animation_tree->set_active(false);
+	}
+
+	if (linked_sprite == nullptr) {
+		print_error("no AnimatedSprite found.");
+		return;
+	}
+
+	if (!linked_sprite->has_connections("animation_finished")) {
+		linked_sprite->connect("animation_finished", on_animation_finished_callable);
+	}
+	linked_sprite->play(name, speed, is_backward);
+}
+
+void FAnimator::on_animation_finished() {
+	if (auto* animation_tree = utils::get_first_child_of<AnimationTree>(this); animation_tree != nullptr) {
+		animation_tree->set_active(true);
+	}
+
+	linked_sprite->disconnect("animation_finished", on_animation_finished_callable);
+	emit_signal("on_animation_play_finished");
 }
 
 }	 // namespace fragile::framework

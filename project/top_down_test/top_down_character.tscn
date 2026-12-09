@@ -4,6 +4,18 @@
 [ext_resource type="Texture2D" uid="uid://4qee0bl7ctul" path="res://top_down_test/mystic_woods/characters/player.png" id="2_jjof7"]
 [ext_resource type="Script" uid="uid://pco3ruv7n511" path="res://top_down_test/PlayerAnimator.cs" id="3_5gkvu"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_gambl"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(0, 432, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wydt"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(48, 432, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n6wv7"]
+atlas = ExtResource("2_jjof7")
+region = Rect2(96, 432, 48, 48)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_5gkvu"]
 atlas = ExtResource("2_jjof7")
 region = Rect2(0, 0, 48, 48)
@@ -150,6 +162,20 @@ region = Rect2(240, 240, 48, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_vgl5d"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gambl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4wydt")
+}, {
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_n6wv7")
+}],
+"loop": 0,
+"name": &"die",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5gkvu")
@@ -427,8 +453,9 @@ script = ExtResource("1_jjof7")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
-animation = &"idle_down"
-frame_progress = 0.69345033
+animation = &"die"
+frame = 2
+frame_progress = 0.41955715
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]

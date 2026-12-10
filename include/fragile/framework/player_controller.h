@@ -39,6 +39,8 @@ protected:
 	FInputComponent* input_component{ nullptr };
 
 public:
+	void _notification(int p_what);
+
 	/**
 	 * @brief Possesses @p pawn and attaches this controller's input component.
 	 *

@@ -54,6 +54,8 @@ private:
 	 */
 	float friction{ 100.0f };
 
+	bool enable_corner_correctness{ false };
+
 	/** @brief Current velocity in pixels per second, clamped to max_speed. */
 	Vector2 velocity{};
 
@@ -163,6 +165,9 @@ public:
 	void set_friction(float fr) { friction = fr; }
 	/** @brief Returns the deceleration in pixels per second squared applied on an idle axis. */
 	[[nodiscard]] float get_friction() const { return friction; }
+
+	void set_enable_corner_correctness(bool flag) { enable_corner_correctness = flag; }
+	[[nodiscard]] bool get_enable_corner_correctness() const { return enable_corner_correctness; }
 };
 
 }	 // namespace fragile::top_down

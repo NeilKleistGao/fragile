@@ -10,6 +10,13 @@ void FPlayerController::_bind_methods() {
 	ADD_METHOD(FPlayerController, get_player_state);
 }
 
+void FPlayerController::_notification(int p_what) {
+	FController::_notification(p_what);
+	if (p_what == NOTIFICATION_PREDELETE) {
+		player_state = nullptr;
+	}
+}
+
 void FPlayerController::control(FPawn* pawn) {
 	FController::control(pawn);
 

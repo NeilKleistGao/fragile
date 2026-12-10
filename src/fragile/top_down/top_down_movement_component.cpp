@@ -15,6 +15,7 @@ void FTopDownMovementComponent::_bind_methods() {
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, max_speed);
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, acceleration);
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, friction);
+	ADD_BOOL_PROPERTY(FTopDownMovementComponent, enable_corner_correctness);
 	ADD_METHOD(FTopDownMovementComponent, get_current_speed);
 }
 

@@ -36,6 +36,7 @@ private:
 	};
 	struct Blocked {
 		float moved;
+		float corner_correctness;
 	};
 
 	using collision_result = std::variant<NoOp, Moved, Blocked>;
@@ -85,7 +86,7 @@ private:
 	 *         step was empty, and less than requested when a collision cut it
 	 *         short.
 	 */
-	float move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta);
+	float move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners);
 
 	/**
 	 * @brief Advances the pawn along @p axis and brakes its velocity on it.
@@ -101,7 +102,7 @@ private:
 	 *         step was empty, and less than requested when a collision cut it
 	 *         short.
 	 */
-	float apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta);
+	float apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta, bool should_correct_at_corners);
 
 	/**
 	 * @brief Steps the pawn by @p distance unless its collision box would hit something.

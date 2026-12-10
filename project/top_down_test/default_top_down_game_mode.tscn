@@ -2,7 +2,9 @@
 
 [ext_resource type="PackedScene" uid="uid://bjmejgjnqu6w7" path="res://top_down_test/top_down_character.tscn" id="1_0l5uc"]
 [ext_resource type="PackedScene" uid="uid://bi0w2navr7mpf" path="res://top_down_test/default_top_down_controller.tscn" id="2_0l5uc"]
+[ext_resource type="PackedScene" uid="uid://5bby82tts0bm" path="res://top_down_test/player_state.tscn" id="3_nje8r"]
 
 [node name="FGameMode" type="FGameMode" unique_id=1944256723]
 character_prefab = ExtResource("1_0l5uc")
 controller_prefab = ExtResource("2_0l5uc")
+player_state_prefab = ExtResource("3_nje8r")

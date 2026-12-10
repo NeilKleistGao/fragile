@@ -2,7 +2,6 @@
 
 #include "fragile/framework/actor.h"
 #include "fragile/framework/character.h"
-#include "fragile/framework/controller.h"
 #include "fragile/framework/game_mode.h"
 #include "fragile/framework/world.h"
 #include "fragile/utils/editor.h"
@@ -55,9 +54,17 @@ void FLevel::spawn_player_with_controller() {
 	}
 
 	const auto& controller_prefab = game_mode->get_controller_prefab();
-	if (auto* ctrl = utils::instantiate<FController>(controller_prefab); ctrl != nullptr) {
+	if (auto* ctrl = utils::instantiate<FPlayerController>(controller_prefab); ctrl != nullptr) {
 		controller = ctrl;
 		add_child(controller);
+
+		const auto& player_state_prefab = game_mode->get_player_state_prefab();
+		if (auto* state = utils::instantiate<FPlayerState>(player_state_prefab); state != nullptr) {
+			ctrl->set_player_state(state);
+		}
+		else {
+			print_error("no player state specified.");
+		}
 	}
 
 	if (player != nullptr && controller != nullptr) {

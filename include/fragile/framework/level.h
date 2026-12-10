@@ -1,7 +1,7 @@
 #ifndef __FRAGILE_FRAMEWORK_LEVEL_H__
 #define __FRAGILE_FRAMEWORK_LEVEL_H__
 
-#include "fragile/global.h"
+#include "player_controller.h"
 #include "spawn_point.h"
 
 #include <godot_cpp/classes/node2d.hpp>
@@ -73,7 +73,7 @@ private:
 	 * Created at ready from the game mode's controller prefab; takes
 	 * control of @c player.
 	 */
-	FController* controller{ nullptr };
+	FPlayerController* controller{ nullptr };
 
 	/**
 	 * @brief Spawns this level's game mode and adds it as a child node.

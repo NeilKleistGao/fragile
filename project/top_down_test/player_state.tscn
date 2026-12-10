@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://5bby82tts0bm"]
+
+[ext_resource type="Script" uid="uid://cvy8rdxmprcbt" path="res://top_down_test/PlayerState.cs" id="1_hj8ug"]
+
+[node name="FPlayerState" type="FPlayerState" unique_id=1146388388]
+script = ExtResource("1_hj8ug")

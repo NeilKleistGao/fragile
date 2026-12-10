@@ -3,6 +3,7 @@
 
 #include "fragile/framework/controller.h"
 #include "fragile/framework/input_component.h"
+#include "player_state.h"
 
 namespace fragile::framework {
 
@@ -21,6 +22,9 @@ namespace fragile::framework {
  */
 class FPlayerController : public FController {
 	GDCLASS(FPlayerController, FController)
+
+private:
+	FPlayerState* player_state{ nullptr };
 
 protected:
 	static void _bind_methods();
@@ -53,6 +57,10 @@ public:
 	 * invokes it during teardown even when no pawn was ever possessed.
 	 */
 	void remove_control() override;
+
+	void set_player_state(FPlayerState* state);
+
+	[[nodiscard]] FPlayerState* get_player_state() const { return player_state; }
 };
 
 }	 // namespace fragile::framework

@@ -54,6 +54,8 @@ private:
 	 */
 	Ref<PackedScene> controller_prefab;
 
+	Ref<PackedScene> player_state_prefab;
+
 public:
 	/**
 	 * @brief Sets the scene used to spawn player characters.
@@ -92,6 +94,10 @@ public:
 	 * @return The assigned PackedScene, or @c nullptr when none is set.
 	 */
 	[[nodiscard]] Ref<PackedScene> get_controller_prefab() const;
+
+	void set_player_state_prefab(const Ref<PackedScene>& prefab);
+
+	[[nodiscard]] Ref<PackedScene> get_player_state_prefab() const;
 };
 
 }	 // namespace fragile::framework

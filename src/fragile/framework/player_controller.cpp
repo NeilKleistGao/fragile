@@ -2,10 +2,12 @@
 #include "fragile/framework/player_controller.h"
 
 #include "fragile/framework/pawn.h"
+#include "fragile/utils/register_helper.h"
 
 namespace fragile::framework {
 
 void FPlayerController::_bind_methods() {
+	ADD_METHOD(FPlayerController, get_player_state);
 }
 
 void FPlayerController::control(FPawn* pawn) {
@@ -38,6 +40,20 @@ void FPlayerController::remove_control() {
 	}
 
 	FController::remove_control();
+}
+
+void FPlayerController::set_player_state(FPlayerState* state) {
+	if (player_state != nullptr) {
+		remove_child(player_state);
+	}
+
+	player_state = state;
+	if (player_state->get_parent() == nullptr) {
+		add_child(player_state);
+	}
+	else {
+		print_error("unexpected player state object.");
+	}
 }
 
 }	 // namespace fragile::framework

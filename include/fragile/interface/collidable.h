@@ -7,6 +7,14 @@
 
 namespace fragile::interface {
 
+/**
+ * @brief Interface for objects that collision queries can hit.
+ *
+ * Implemented through IMPLEMENTS(ICollidable) by the collidable framework
+ * classes (FActor and its subclasses, e.g. FTileMap). The query entry
+ * points are hit_point() and hit_segment(); FLevel::hit_first() walks the
+ * level's registered actors through them.
+ */
 class ICollidable {
 public:
 	virtual ~ICollidable() = default;
@@ -39,6 +47,21 @@ public:
 	 */
 	[[nodiscard]] virtual Ref<framework::physics::FHitResult> hit_point(const Vector2& point, uint32_t mask);
 
+	/**
+	 * @brief Casts one global-space segment against this object's collision geometry.
+	 *
+	 * The segment counterpart of hit_point(): the query only reports a hit
+	 * when @p mask overlaps the object's collision layer. The default
+	 * implementation reports no hit; subclasses test their own geometry
+	 * (FActor against its FAABB box, FTileMap against the tiles of its
+	 * collision layers).
+	 *
+	 * @param from Global-space start of the segment.
+	 * @param to Global-space end of the segment.
+	 * @param mask Collision layers the query is interested in.
+	 * @return A hit result naming this object, or an empty Ref when the
+	 *         segment does not hit it or the layer does not match.
+	 */
 	[[nodiscard]] virtual Ref<framework::physics::FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask);
 };
 

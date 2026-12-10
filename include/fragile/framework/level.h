@@ -24,9 +24,10 @@ class FGameMode;
  *
  * A level also spawns and owns its game mode: at ready it instantiates
  * override_game_mode when set, or else the current world's game_mode_prefab,
- * then spawns the player character and controller described by that game
- * mode. At runtime every FActor child of this level is registered as an
- * actor at ready, and the spawned player character is registered when it
+ * then spawns the player character, controller and player state described
+ * by that game mode. At runtime every FActor child of this level is
+ * registered as an actor at ready, and the spawned player character is
+ * registered when it
  * spawns; the game mode and the controller are plain FInfo nodes and stay
  * unregistered.
  */
@@ -85,17 +86,19 @@ private:
 	void spawn_game_mode();
 
 	/**
-	 * @brief Spawns the player character and controller and binds them.
+	 * @brief Spawns the player character, controller and player state and binds them.
 	 *
-	 * Both prefabs are read from game_mode, whose state is not checked here:
-	 * the caller must ensure game_mode is not @c nullptr. A prefab that is
-	 * unset or cannot be instantiated simply spawns nothing for that side,
-	 * without printing an error.
+	 * The prefabs are read from game_mode, whose state is not checked here:
+	 * the caller must ensure game_mode is not @c nullptr. A character or
+	 * controller prefab that is unset or cannot be instantiated simply
+	 * spawns nothing for that side, without printing an error; a controller
+	 * without a usable player state reports an error.
 	 *
 	 * Each spawned node is added as a child of this level; the character is
 	 * additionally registered as an actor (add_actor()), and the spawn point
 	 * it consumed is unregistered with remove_actor() and then freed by the
-	 * caller. The controller takes control of the character once both exist.
+	 * caller. The controller takes control of the character once both exist
+	 * and adopts the player state (FPlayerController::set_player_state).
 	 */
 	void spawn_player_with_controller();
 
@@ -188,6 +191,20 @@ public:
 	 */
 	[[nodiscard]] Ref<physics::FHitResult> hit_first(const Vector2& point, uint32_t mask) const;
 
+	/**
+	 * @brief Returns the first collidable actor hit by a segment query.
+	 *
+	 * The segment counterpart of the point overload above: walks the
+	 * registered actors in insertion order and asks each actor whose
+	 * can_be_collided() is true for hit_segment(); the first hit wins.
+	 * Freed actors still listed are skipped. Actors outside the screen are
+	 * not culled yet.
+	 *
+	 * @param from Global-space start of the segment.
+	 * @param to Global-space end of the segment.
+	 * @param mask Collision layers the query is interested in.
+	 * @return The first hit result, or an empty Ref when no actor is hit.
+	 */
 	[[nodiscard]] Ref<physics::FHitResult> hit_first(const Vector2& from, const Vector2& to, uint32_t mask) const;
 	// TODO: overload
 };

@@ -30,15 +30,30 @@ class FTopDownMovementComponent : public FInfo {
 	GDCLASS(FTopDownMovementComponent, FInfo)
 
 private:
+	/** @brief Outcome of an empty step: no distance was requested (see move_and_collide()). */
 	struct NoOp {};
+
+	/** @brief Outcome of a free step: the full requested distance was moved. */
 	struct Moved {
+		/** @brief Distance actually moved along the step's axis, in pixels. */
 		float moved;
 	};
+
+	/**
+	 * @brief Outcome of a blocked step: a collision cut the move short.
+	 *
+	 * Besides the distance really moved it carries the sideways clearance of
+	 * the obstacle's corner: the slide along the perpendicular axis that
+	 * would have let the pawn pass. 0 when more than one sensor point was hit.
+	 */
 	struct Blocked {
+		/** @brief Distance actually moved after the pixel rollback, in pixels. */
 		float moved;
+		/** @brief Sideways slide, in pixels, that would clear the obstacle's corner. */
 		float corner_correctness;
 	};
 
+	/** @brief Outcome of one movement step: NoOp, Moved or Blocked. */
 	using collision_result = std::variant<NoOp, Moved, Blocked>;
 
 	/** @brief Movement speed in pixels per second at full input strength. */
@@ -55,6 +70,14 @@ private:
 	 */
 	float friction{ 100.0f };
 
+	/**
+	 * @brief Whether a blocked step may slide the pawn around obstacle corners.
+	 *
+	 * Assigned through the @c enable_corner_correctness property. When set,
+	 * a step blocked at a single obstacle corner is followed by the sideways
+	 * correction carried by the Blocked result - but only while no movement
+	 * input is held on the other axis (see the physics step in _notification).
+	 */
 	bool enable_corner_correctness{ false };
 
 	/** @brief Current velocity in pixels per second, clamped to max_speed. */
@@ -75,13 +98,17 @@ private:
 	 * Steps by the axis' share of velocity (the previous frame's motion),
 	 * then speeds the velocity up by @c movement * acceleration * delta; a
 	 * step cancelled by a collision keeps the axis at zero velocity and skips
-	 * that frame's acceleration. The frame's clamp to @c max_speed runs at the
-	 * end of the physics step.
+	 * that frame's acceleration. When the step is blocked and
+	 * @p should_correct_at_corners is set, the pawn is additionally slid
+	 * sideways around the obstacle's corner. The frame's clamp to @c max_speed
+	 * runs at the end of the physics step.
 	 *
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis to move along (X or Y).
 	 * @param movement Movement input strength on @p axis.
 	 * @param delta Physics-frame delta in seconds.
+	 * @param should_correct_at_corners Whether a blocked step slides the pawn
+	 *        around the obstacle's corner.
 	 * @return The distance actually moved along @p axis in pixels: 0 when the
 	 *         step was empty, and less than requested when a collision cut it
 	 *         short.
@@ -93,11 +120,15 @@ private:
 	 *
 	 * Steps by the axis' share of velocity, then decelerates by
 	 * @c friction * delta, stopping at zero velocity instead of reversing.
-	 * Used on an axis whose movement input went idle.
+	 * Used on an axis whose movement input went idle. When the step is
+	 * blocked and @p should_correct_at_corners is set, the pawn is
+	 * additionally slid sideways around the obstacle's corner.
 	 *
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis to move along, pointing against the velocity.
 	 * @param delta Physics-frame delta in seconds.
+	 * @param should_correct_at_corners Whether a blocked step slides the pawn
+	 *        around the obstacle's corner.
 	 * @return The distance actually moved along @p axis in pixels: 0 when the
 	 *         step was empty, and less than requested when a collision cut it
 	 *         short.
@@ -121,7 +152,9 @@ private:
 	 * @return A collision_result: NoOp for an empty step, Moved with @p
 	 *         distance's length for a free step (also when the pawn has no
 	 *         FAABB), Blocked with the distance actually moved after the
-	 *         pixel rollback when a collision cut the step short.
+	 *         pixel rollback when a collision cut the step short - its
+	 *         corner_correctness holds the sideways clearance of the
+	 *         obstacle's corner.
 	 */
 	collision_result move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
 
@@ -167,7 +200,9 @@ public:
 	/** @brief Returns the deceleration in pixels per second squared applied on an idle axis. */
 	[[nodiscard]] float get_friction() const { return friction; }
 
+	/** @brief Enables or disables sliding the pawn around obstacle corners on a blocked step. */
 	void set_enable_corner_correctness(bool flag) { enable_corner_correctness = flag; }
+	/** @brief Returns whether a blocked step may slide the pawn around obstacle corners. */
 	[[nodiscard]] bool get_enable_corner_correctness() const { return enable_corner_correctness; }
 };
 

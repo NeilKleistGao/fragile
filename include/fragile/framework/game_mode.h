@@ -18,10 +18,11 @@ namespace fragile::framework {
  * transform, but it is not free-floating: FLevel::spawn_game_mode makes it a
  * child node of the level that loaded it, and the level owns it.
  *
- * A game mode describes the player a level spawns: character_prefab and
- * controller_prefab are instantiated by FLevel at ready. The level chooses
- * the game mode scene itself (FLevel::set_override_game_mode) or falls back
- * to the current world's FWorld::get_game_mode_prefab().
+ * A game mode describes the player a level spawns: character_prefab,
+ * controller_prefab and player_state_prefab are instantiated by FLevel at
+ * ready. The level chooses the game mode scene itself
+ * (FLevel::set_override_game_mode) or falls back to the current world's
+ * FWorld::get_game_mode_prefab().
  *
  * Never free a game mode from user code: its lifetime belongs to the
  * framework. The owning FLevel frees it together with the level.
@@ -54,6 +55,13 @@ private:
 	 */
 	Ref<PackedScene> controller_prefab;
 
+	/**
+	 * @brief Scene whose root derives from FPlayerState, used to spawn the player state.
+	 *
+	 * Assigned through the @c player_state_prefab property and validated by
+	 * set_player_state_prefab(). @c nullptr means the level spawns no player
+	 * state.
+	 */
 	Ref<PackedScene> player_state_prefab;
 
 public:
@@ -95,8 +103,23 @@ public:
 	 */
 	[[nodiscard]] Ref<PackedScene> get_controller_prefab() const;
 
+	/**
+	 * @brief Sets the scene used to spawn player states.
+	 *
+	 * The scene's root node must derive from FPlayerState (checked with
+	 * fragile::utils::is_scene_root_derived_from); anything else is
+	 * refused with an error and the previous prefab is kept. Passing
+	 * @c nullptr clears the prefab.
+	 *
+	 * @param prefab Scene whose root is an FPlayerState subclass, or @c nullptr.
+	 */
 	void set_player_state_prefab(const Ref<PackedScene>& prefab);
 
+	/**
+	 * @brief Returns the scene used to spawn player states.
+	 *
+	 * @return The assigned PackedScene, or @c nullptr when none is set.
+	 */
 	[[nodiscard]] Ref<PackedScene> get_player_state_prefab() const;
 };
 

@@ -68,6 +68,19 @@ public:
 	 */
 	Ref<physics::FHitResult> hit_point(const Vector2& point, uint32_t mask) override;
 
+	/**
+	 * @brief Casts one segment against this actor's collision box.
+	 *
+	 * The segment counterpart of hit_point(): reports a hit naming this actor
+	 * when @p mask overlaps collision_layer and the segment crosses the
+	 * actor's FAABB child; the crossing point becomes the hit point.
+	 *
+	 * @param from Global-space start of the segment.
+	 * @param to Global-space end of the segment.
+	 * @param mask Collision layers the query is interested in.
+	 * @return A hit result naming this actor, or an empty Ref when the
+	 *         segment misses or the layer does not match.
+	 */
 	Ref<physics::FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) override;
 
 	/**

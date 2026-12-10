@@ -112,6 +112,22 @@ public:
 	 */
 	Ref<physics::FHitResult> hit_point(const Vector2& point, uint32_t mask) override;
 
+	/**
+	 * @brief Casts one segment against the tiles of the configured collision layers.
+	 *
+	 * The segment counterpart of hit_point(): only runs when @p mask overlaps
+	 * this map's collision_layer. For every layer in collision_layers the
+	 * tile cells between the segment's endpoints are tested; the collision
+	 * polygons of the matching physics layers (with the cell's flip/transpose
+	 * transforms applied) are crossed with the segment, and the first
+	 * crossing reports a hit naming this tile map.
+	 *
+	 * @param from Global-space start of the segment.
+	 * @param to Global-space end of the segment.
+	 * @param mask Collision layers the query is interested in.
+	 * @return A hit result naming this map, or an empty Ref when no tile
+	 *         polygon is crossed.
+	 */
 	Ref<physics::FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) override;
 
 	/**

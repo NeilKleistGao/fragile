@@ -24,6 +24,12 @@ class FPlayerController : public FController {
 	GDCLASS(FPlayerController, FController)
 
 private:
+	/**
+	 * @brief Player state adopted through set_player_state(); @c nullptr when none.
+	 *
+	 * Parented to this controller when adopted; the pointer is dropped at
+	 * teardown while the node is freed with its parent.
+	 */
 	FPlayerState* player_state{ nullptr };
 
 protected:
@@ -60,8 +66,19 @@ public:
 	 */
 	void remove_control() override;
 
+	/**
+	 * @brief Adopts @p state as this controller's player state.
+	 *
+	 * Removes any previously adopted state from the tree, then parents the
+	 * new one to this controller - or keeps it where it is and reports an
+	 * error when it already has another parent. FLevel spawns the state from
+	 * the game mode's player_state_prefab and passes it here.
+	 *
+	 * @param state Player state to adopt.
+	 */
 	void set_player_state(FPlayerState* state);
 
+	/** @brief Returns this controller's player state; @c nullptr when none is set. */
 	[[nodiscard]] FPlayerState* get_player_state() const { return player_state; }
 };
 

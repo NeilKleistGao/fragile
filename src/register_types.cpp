@@ -94,6 +94,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::tile::FTerrain>();
 	ClassDB::register_abstract_class<fragile::framework::physics::FHitResult>();
 	ClassDB::register_class<fragile::framework::FPlayerState>();
+	ClassDB::register_class<fragile::framework::FAIController>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();

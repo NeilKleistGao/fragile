@@ -11,6 +11,7 @@
 namespace fragile::framework {
 
 class FController;
+class FAIController;
 
 /**
  * @brief Base class for actors that can be possessed by a controller.

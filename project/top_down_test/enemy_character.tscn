@@ -144,15 +144,19 @@ animations = [{
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_y7ylx"]
 animation_name = &"idle_down"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_f57n5"]
 animation_name = &"idle_up"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_bfoyi"]
 animation_name = &"idle_left"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_3jpwy"]
 animation_name = &"idle_right"
+node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_y7ylx"]
 blend_point_0/node = SubResource("FFlipbookState_y7ylx")

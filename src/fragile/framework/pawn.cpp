@@ -1,7 +1,9 @@
 
 #include "fragile/framework/pawn.h"
 
+#include "fragile/framework/ai_controller.h"
 #include "fragile/framework/controller.h"
+#include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 
 namespace fragile::framework {
@@ -34,15 +36,23 @@ Vector2 FPawn::consume_movement() {
 }
 
 void FPawn::_notification(int p_what) {
-	if (p_what != NOTIFICATION_PREDELETE) {
-		return;
-	}
-
-	// The scene tree frees the pawn; drop both ends of the possession relation
-	// so the controller cannot reach this node afterwards.
-	if (controller != nullptr) {
-		controller->remove_control();
-		controller = nullptr;
+	switch (p_what) {
+		case NOTIFICATION_PREDELETE: {
+			// The scene tree frees the pawn; drop both ends of the possession relation
+			// so the controller cannot reach this node afterwards.
+			if (controller != nullptr) {
+				controller->remove_control();
+				controller = nullptr;
+			}
+		} break;
+		case NOTIFICATION_READY: {
+			FRAGILE_RUNTIME_API;
+			if (is_ai_controlled && controller == nullptr) {
+				controller = memnew(FAIController);
+				controller->control(this);
+				add_child(controller);	// when the pawn is ready, the level is not.
+			}
+		} break;
 	}
 }
 

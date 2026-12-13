@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://yikxnfr8skf"]
 
 [ext_resource type="TileSet" uid="uid://dr8jun2ejjgkg" path="res://top_down_test/tile_set.tres" id="1_63a6e"]
+[ext_resource type="PackedScene" uid="uid://dduv4tttqgi4o" path="res://top_down_test/enemy_character.tscn" id="2_4vbh4"]
 
 [node name="EmptyLevel" type="FLevel" unique_id=1732177686]
 y_sort_enabled = true
@@ -26,3 +27,6 @@ tile_set = ExtResource("1_63a6e")
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAALAAYAAAABAAQAAAALAAcAAAABAAUAAAALAAgAAAABAAUAAAALAAkAAAABAAYAAAAMAAYAAAADAAQAAAAMAAcAAAADAAUAAAAMAAgAAAADAAUAAAAMAAkAAAADAAYAAAA=")
 tile_set = ExtResource("1_63a6e")
+
+[node name="EnemyCharacter" parent="." unique_id=476800393 instance=ExtResource("2_4vbh4")]
+position = Vector2(284, 90)

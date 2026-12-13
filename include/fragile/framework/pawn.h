@@ -59,6 +59,8 @@ private:
 	 */
 	Vector2 movement{};
 
+	bool is_ai_controlled{ false };
+
 protected:
 	static void _bind_methods();
 
@@ -126,6 +128,9 @@ public:
 
 	/** @brief Returns the direction this pawn faces. */
 	[[nodiscard]] Vector2 get_direction() const { return direction; }
+
+	void set_is_ai_controlled(bool flag) { is_ai_controlled = flag; }
+	[[nodiscard]] bool get_is_ai_controlled() const { return is_ai_controlled; }
 };
 
 }	 // namespace fragile::framework

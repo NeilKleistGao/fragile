@@ -1,0 +1,204 @@
+[gd_scene format=3 uid="uid://dduv4tttqgi4o"]
+
+[ext_resource type="Script" uid="uid://kou5ri5w6h1h" path="res://top_down_test/EnemyCharacter.cs" id="1_f57n5"]
+[ext_resource type="Texture2D" uid="uid://cpcwsln322yiv" path="res://top_down_test/mystic_woods/characters/slime.png" id="1_y7ylx"]
+[ext_resource type="Script" uid="uid://b1ysuj2hui5la" path="res://top_down_test/EnemyAnimator.cs" id="3_bfoyi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bfoyi"]
+size = Vector2(10, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f57n5"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bfoyi"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3jpwy"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wgb80"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y7ylx"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h3nxp"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xb1p"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8f0p4"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3xmi4"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vlftp"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2eu15"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1xasl"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mdhdl"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kpja7"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_403g6"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vvb8c"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_murgy"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f57n5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bfoyi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3jpwy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wgb80")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y7ylx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h3nxp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xb1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8f0p4")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3xmi4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vlftp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2eu15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1xasl")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mdhdl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kpja7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_403g6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vvb8c")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}]
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_y7ylx"]
+animation_name = &"idle_down"
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_f57n5"]
+animation_name = &"idle_up"
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_bfoyi"]
+animation_name = &"idle_left"
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_3jpwy"]
+animation_name = &"idle_right"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_y7ylx"]
+blend_point_0/node = SubResource("FFlipbookState_y7ylx")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_0/name = &"idle_down"
+blend_point_1/node = SubResource("FFlipbookState_f57n5")
+blend_point_1/pos = Vector2(0, -1)
+blend_point_1/name = &"idle_up"
+blend_point_2/node = SubResource("FFlipbookState_bfoyi")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_2/name = &"idle_left"
+blend_point_3/node = SubResource("FFlipbookState_3jpwy")
+blend_point_3/pos = Vector2(1, 0)
+blend_point_3/name = &"idle_right"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_y7ylx"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_mek5e"]
+states/idle/node = SubResource("AnimationNodeBlendSpace2D_y7ylx")
+states/idle/position = Vector2(373.2, 99.84)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_y7ylx")]
+
+[node name="EnemyCharacter" type="FCharacter" unique_id=476800393]
+is_ai_controlled = true
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_f57n5")
+
+[node name="Box" type="FAABB" parent="." unique_id=1025584515]
+shape = SubResource("RectangleShape2D_bfoyi")
+debug_color = Color(1, 0.4862745, 0.7411765, 0.2509804)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1419242166]
+sprite_frames = SubResource("SpriteFrames_murgy")
+animation = &"idle_up"
+offset = Vector2(0, -8)
+
+[node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1183227707]
+max_speed = 30.0
+acceleration = 1800.0
+friction = 1800.0
+
+[node name="Animator" type="FAnimator" parent="." unique_id=1398434324]
+script = ExtResource("3_bfoyi")
+
+[node name="AnimationTree" type="AnimationTree" parent="Animator" unique_id=1570410932]
+tree_root = SubResource("AnimationNodeStateMachine_mek5e")
+parameters/idle/blend_position = Vector2(0, 0)

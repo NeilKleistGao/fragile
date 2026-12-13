@@ -9,7 +9,10 @@ namespace fragile::framework {
 void FPawn::_bind_methods() {
 	ADD_METHOD(FPawn, get_controller);
 	ADD_METHOD(FPawn, get_direction);
+
 	GDVIRTUAL_BIND(_setup_input_component, "ic");
+
+	ADD_BOOL_PROPERTY(FPawn, is_ai_controlled);
 }
 
 FController* FPawn::get_controller() const {

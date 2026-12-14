@@ -21,8 +21,8 @@ namespace fragile::framework::tile {
  * FTerrainProfile is registered as abstract: the only instance is the
  * singleton created by initialize_fragile_module().
  */
-class FTerrainProfile : public FInfo, IMPLEMENTS(ISingleton<FTerrainProfile>) {
-	GDCLASS(FTerrainProfile, FInfo);
+class FTerrainProfile : public Node, IMPLEMENTS(ISingleton<FTerrainProfile>) {
+	GDCLASS(FTerrainProfile, Node);
 
 public:
 	/**

@@ -19,8 +19,8 @@ namespace fragile::framework {
  * FPlayerState itself carries no data; derived classes add the fields the
  * game needs.
  */
-class FPlayerState : public FInfo {
-	GDCLASS(FPlayerState, FInfo);
+class FPlayerState : public Node {
+	GDCLASS(FPlayerState, Node);
 
 protected:
 	static void _bind_methods();

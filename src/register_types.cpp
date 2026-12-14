@@ -71,6 +71,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 #endif
 
 	ClassDB::register_class<fragile::framework::FInfo>();
+	ClassDB::register_class<fragile::framework::FComponent>();
 	ClassDB::register_class<fragile::framework::FInputComponent>();
 	ClassDB::register_class<fragile::framework::FGameMode>();
 	ClassDB::register_class<fragile::framework::FActor>();

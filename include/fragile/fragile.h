@@ -18,6 +18,7 @@
 #include "fragile/framework/ai_controller.h"
 #include "fragile/framework/animator.h"
 #include "fragile/framework/character.h"
+#include "fragile/framework/component.h"
 #include "fragile/framework/controller.h"
 #include "fragile/framework/enhanced_input.h"
 #include "fragile/framework/game_mode.h"

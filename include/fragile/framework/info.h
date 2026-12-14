@@ -1,6 +1,7 @@
 #ifndef __FRAGILE_F_INFO_H__
 #define __FRAGILE_F_INFO_H__
 
+#include "actor.h"
 #include "fragile/global.h"
 
 #include <godot_cpp/classes/node.hpp>
@@ -20,6 +21,9 @@ class FInfo : public Node {
 
 protected:
 	static void _bind_methods();
+
+public:
+	[[nodiscard]] FActor* get_actor() const;
 };
 
 }	 // namespace fragile::framework

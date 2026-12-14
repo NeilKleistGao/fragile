@@ -69,8 +69,6 @@ InputMap* FEnhancedInput::get_input_map() const {
 }
 
 void FEnhancedInput::_unhandled_input(const Ref<InputEvent>& p_event) {
-	FInfo::_unhandled_input(p_event);
-
 	for (const auto& p : listeners) {
 		if (const auto& action = p.key; p_event->is_action_pressed(action)) {
 			broadcast_action(action, INPUT_STARTED, p_event->get_action_strength(action));

@@ -15,8 +15,8 @@ namespace fragile::framework::tile {
  * and instantiated on demand by FTerrainProfile::get_terrain(). It carries
  * no behavior yet - pawn-on-terrain handling is planned.
  */
-class FTerrain : public FInfo {
-	GDCLASS(FTerrain, FInfo);
+class FTerrain : public Node {
+	GDCLASS(FTerrain, Node);
 
 protected:
 	static void _bind_methods();

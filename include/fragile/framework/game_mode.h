@@ -30,8 +30,8 @@ namespace fragile::framework {
  * FGameMode itself adds no rules beyond the player prefabs. Derived classes
  * add the actual rules.
  */
-class FGameMode : public FInfo {
-	GDCLASS(FGameMode, FInfo)
+class FGameMode : public Node {
+	GDCLASS(FGameMode, Node)
 
 protected:
 	static void _bind_methods();

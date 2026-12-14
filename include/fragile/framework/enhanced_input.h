@@ -34,8 +34,8 @@ class FInputComponent;
  * FEnhancedInput is registered as abstract: the only instance is the
  * singleton created by initialize_fragile_module().
  */
-class FEnhancedInput : public FInfo, IMPLEMENTS(ISingleton<FEnhancedInput>) {
-	GDCLASS(FEnhancedInput, FInfo)
+class FEnhancedInput : public Node, IMPLEMENTS(ISingleton<FEnhancedInput>) {
+	GDCLASS(FEnhancedInput, Node)
 
 public:
 	/**

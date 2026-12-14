@@ -33,6 +33,8 @@
 
 #define ADD_DICTIONARY_PROPERTY(__CLASS__, __NAME__, __PARAM__, __TYPE__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, DICTIONARY, __TYPE__)
 
+#define ADD_NODE_PATH_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, NODE_PATH, "NodePath")
+
 #define ADD_NODE_PATH_PROPERTIES(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTIES(__CLASS__, __NAME__, __PARAM__, "NodePath")
 
 #define ADD_PHYSICS2D_PROPERTY(__CLASS__, __NAME__, __PARAM__)                                                                           \

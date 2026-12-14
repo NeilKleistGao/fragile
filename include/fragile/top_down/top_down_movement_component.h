@@ -92,6 +92,10 @@ private:
 	 */
 	float current_speed{ 0.0f };
 
+	framework::physics::FAABB* aabb{ nullptr };
+
+	NodePath aabb_path{};
+
 	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.
 	 *
@@ -204,6 +208,9 @@ public:
 	void set_enable_corner_correctness(bool flag) { enable_corner_correctness = flag; }
 	/** @brief Returns whether a blocked step may slide the pawn around obstacle corners. */
 	[[nodiscard]] bool get_enable_corner_correctness() const { return enable_corner_correctness; }
+
+	void set_aabb_path(const NodePath& path) { aabb_path = path; }
+	[[nodiscard]] NodePath get_aabb_path() const { return aabb_path; }
 };
 
 }	 // namespace fragile::top_down

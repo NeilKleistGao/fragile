@@ -19,6 +19,7 @@ void FTopDownMovementComponent::_bind_methods() {
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, friction);
 	ADD_BOOL_PROPERTY(FTopDownMovementComponent, enable_corner_correctness);
 	ADD_METHOD(FTopDownMovementComponent, get_current_speed);
+	ADD_NODE_PATH_PROPERTY(FTopDownMovementComponent, aabb_path, "path");
 }
 
 float FTopDownMovementComponent::move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners) {
@@ -62,7 +63,7 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 		return NoOp{};
 	}
 
-	if (const auto* aabb = pawn->get_aabb(); aabb != nullptr) {
+	if (aabb != nullptr) {
 		const auto predict_position = pawn->get_global_position() + distance;
 		const auto old_sensors = aabb->get_sensor_points();
 		const auto sensors = aabb->get_sensor_points(predict_position);
@@ -119,8 +120,10 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 void FTopDownMovementComponent::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
+			FRAGILE_RUNTIME_API;
 			// NOTIFICATION_PHYSICS_PROCESS is only delivered while physics processing is on.
 			set_physics_process(true);
+			aabb = get_node<framework::physics::FAABB>(aabb_path);
 		} break;
 
 		case NOTIFICATION_PHYSICS_PROCESS: {

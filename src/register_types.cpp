@@ -84,6 +84,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::FEnhancedInput>();
 	ClassDB::register_class<fragile::framework::FSpawnPoint>();
 	ClassDB::register_class<fragile::framework::FTileMap>();
+	ClassDB::register_abstract_class<fragile::framework::physics::FCollider>();
 	ClassDB::register_class<fragile::framework::physics::FAABB>();
 	ClassDB::register_class<fragile::framework::FAnimator>();
 	ClassDB::register_class<fragile::framework::animation::FFlipbookNode>();

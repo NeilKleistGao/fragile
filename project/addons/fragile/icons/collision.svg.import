@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bysfi7bk0vajj"
-path="res://.godot/imported/box.svg-4d8e909a864a6cd3376804b932e3cfd4.ctex"
+uid="uid://nyav20obhm4a"
+path="res://.godot/imported/collision.svg-5e1da0177c6ff32a1f6cd89c986a204d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/fragile/icons/box.svg"
-dest_files=["res://.godot/imported/box.svg-4d8e909a864a6cd3376804b932e3cfd4.ctex"]
+source_file="res://addons/fragile/icons/collision.svg"
+dest_files=["res://.godot/imported/collision.svg-5e1da0177c6ff32a1f6cd89c986a204d.ctex"]
 
 [params]
 

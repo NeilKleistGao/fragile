@@ -144,19 +144,15 @@ animations = [{
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_y7ylx"]
 animation_name = &"idle_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_f57n5"]
 animation_name = &"idle_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_bfoyi"]
 animation_name = &"idle_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_3jpwy"]
 animation_name = &"idle_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_y7ylx"]
 blend_point_0/node = SubResource("FFlipbookState_y7ylx")
@@ -189,6 +185,8 @@ script = ExtResource("1_f57n5")
 [node name="Box" type="FAABB" parent="." unique_id=1025584515]
 shape = SubResource("RectangleShape2D_bfoyi")
 debug_color = Color(1, 0.4862745, 0.7411765, 0.2509804)
+collision_layer = 4
+collision_mask = 3
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1419242166]
 sprite_frames = SubResource("SpriteFrames_murgy")

@@ -22,56 +22,12 @@ namespace fragile::framework::physics {
 class FAABB : public FCollider {
 	GDCLASS(FAABB, FCollider);
 
-private:
-	/**
-	 * @brief Shape whose bounding box is drawn; @c nullptr when none is set.
-	 *
-	 * Only RectangleShape2D is accepted - see set_shape(). Its "changed"
-	 * signal is connected to queue_redraw() so editing the shape repaints
-	 * the box.
-	 */
-	Ref<Shape2D> shape;
-
-	/** @brief Fill color of the drawn box; translucent white by default. */
-	Color debug_color{ 1.0f, 1.0f, 1.0f, 0.25f };
-
-	/**
-	 * @brief Connects the shape's "changed" signal to queue_redraw().
-	 *
-	 * A no-op when no shape is set, and never stacks duplicate connections
-	 * for a shape that is already subscribed.
-	 */
-	void listen_to_shape_change();
-
 protected:
 	static void _bind_methods();
 
+	StringName get_shape_class_name() const override;
+
 public:
-	/**
-	 * @brief Sets the shape whose bounding box is drawn.
-	 *
-	 * Accepts @c nullptr - which clears the box - and RectangleShape2D
-	 * (including subclasses); any other shape class is refused with an error
-	 * and the previous shape is kept. The "changed" subscription moves from
-	 * the previous shape to the new one.
-	 *
-	 * @param s Shape to track, or @c nullptr to clear it.
-	 */
-	void set_shape(const Ref<Shape2D>& s);
-
-	/** @brief Returns the shape whose bounding box is drawn; @c nullptr when none is set. */
-	[[nodiscard]] Ref<Shape2D> get_shape() const { return shape; }
-
-	/** @brief Sets the fill color of the drawn box and repaints it. */
-	void set_debug_color(const Color& color);
-
-	/** @brief Returns the fill color of the drawn box. */
-	[[nodiscard]] Color get_debug_color() const { return debug_color; }
-
-	void _draw() override;
-
-	void _notification(int p_what);
-
 	/**
 	 * @brief Returns the four corners of the box in global space.
 	 *
@@ -103,7 +59,7 @@ public:
 	 * @param point Global-space point to test.
 	 * @return @c true when the point is inside the box, @c false otherwise.
 	 */
-	[[nodiscard]] bool contains(const Vector2& point) const;
+	[[nodiscard]] bool contains(const Vector2& point) const override;
 
 	/**
 	 * @brief Reports whether the segment from @p from to @p to crosses the box.
@@ -114,10 +70,10 @@ public:
 	 *
 	 * @param from Global-space segment start.
 	 * @param to Global-space segment end.
-	 * @param r_point Receives the global-space crossing point; may be @c nullptr.
+	 * @param point Receives the global-space crossing point; may be @c nullptr.
 	 * @return @c true when the segment crosses the box, @c false otherwise.
 	 */
-	[[nodiscard]] bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* r_point = nullptr) const;
+	[[nodiscard]] bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const override;
 };
 
 }	 // namespace fragile::framework::physics

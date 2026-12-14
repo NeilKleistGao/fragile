@@ -51,16 +51,6 @@ void FCollider::set_debug_color(const Color& color) {
 	queue_redraw();
 }
 
-void FCollider::_draw() {
-	if (const auto* tree = get_tree(); (!utils::is_in_editor() && !tree->is_debugging_collisions_hint()) || !shape.is_valid()) {
-		return;
-	}
-
-	auto rect = shape->get_rect();
-	rect.position += get_position();
-	draw_rect(rect, debug_color, true);
-}
-
 void FCollider::_notification(int p_what) {
 	FComponent::_notification(p_what);
 
@@ -84,7 +74,7 @@ void FCollider::_notification(int p_what) {
 
 Ref<FHitResult> FCollider::hit_point(const Vector2& point, uint32_t mask) const {
 	Ref<FHitResult> res;
-	if (mask & collision_layer && contains(point)) {
+	if (mask & collision_layer && get_collision_mode() & COLLISION_ONLY && contains(point)) {
 		res.instantiate();
 		res->set_hit_actor(get_actor());
 		res->set_hit_point(point);
@@ -94,7 +84,7 @@ Ref<FHitResult> FCollider::hit_point(const Vector2& point, uint32_t mask) const 
 
 Ref<FHitResult> FCollider::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const {
 	Ref<FHitResult> res;
-	if (mask & collision_layer) {
+	if (mask & collision_layer && get_collision_mode() & COLLISION_ONLY) {
 		Vector2 point;	// TODO: set normal?
 		if (intersects_segment(from, to, &point)) {
 			res.instantiate();
@@ -103,6 +93,10 @@ Ref<FHitResult> FCollider::hit_segment(const Vector2& from, const Vector2& to, u
 		}
 	}
 	return res;
+}
+
+bool FCollider::detect_point(const Vector2& point, uint32_t mask) const {
+	return mask & collision_layer && get_collision_mode() & QUERY_ONLY && contains(point);
 }
 
 bool FCollider::contains([[maybe_unused]] const Vector2& point) const {

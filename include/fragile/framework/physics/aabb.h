@@ -74,6 +74,8 @@ public:
 	 * @param global_pos Global-space position to place the rect at.
 	 */
 	[[nodiscard]] PackedVector2Array get_sensor_points(const Vector2& global_pos) const;
+
+	void _draw() override;
 };
 
 }	 // namespace fragile::framework::physics

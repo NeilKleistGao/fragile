@@ -35,6 +35,15 @@ PackedVector2Array FAABB::get_sensor_points(const Vector2& global_pos) const {
 	}
 	return result;
 }
+void FAABB::_draw() {
+	if (const auto* tree = get_tree(); (!utils::is_in_editor() && !tree->is_debugging_collisions_hint()) || !shape.is_valid()) {
+		return;
+	}
+
+	auto rect = shape->get_rect();
+	rect.position += get_position();
+	draw_rect(rect, debug_color, true);
+}
 
 bool FAABB::contains(const Vector2& point) const {
 	if (!shape.is_null() && shape.is_valid()) {

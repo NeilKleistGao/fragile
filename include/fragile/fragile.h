@@ -35,6 +35,9 @@
 #include "fragile/framework/tile_map.h"
 #include "fragile/framework/world.h"
 
+// --- physics ---
+#include "fragile/framework/physics/circle.h"
+
 // --- top_down ---
 #include "fragile/top_down/top_down_controller.h"
 #include "fragile/top_down/top_down_movement_component.h"

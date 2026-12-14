@@ -152,6 +152,7 @@ void FTopDownMovementComponent::_notification(int p_what) {
 			}
 
 			current_speed = delta > 0.0f ? Vector2{ moved_x, moved_y }.length() / delta : 0.0f;
+			// TODO: trigger detection here?
 
 			if (const float speed = velocity.length(); speed > max_speed) {
 				velocity *= max_speed / speed;

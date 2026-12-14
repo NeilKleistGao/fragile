@@ -115,8 +115,6 @@ public:
 	/** @brief Returns the fill color of the drawn box. */
 	[[nodiscard]] Color get_debug_color() const { return debug_color; }
 
-	void _draw() override;
-
 	void _notification(int p_what);
 
 	/**
@@ -146,6 +144,9 @@ public:
 	 *         segment misses or the layer does not match.
 	 */
 	[[nodiscard]] virtual Ref<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const;
+
+	[[nodiscard]] virtual bool detect_point(const Vector2& point, uint32_t mask) const;
+	// TODO: segment?
 
 	/** @brief Sets the 2D physics layers this actor sits on. */
 	void set_collision_layer(uint32_t layer) { collision_layer = layer; }

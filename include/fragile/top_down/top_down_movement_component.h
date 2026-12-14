@@ -2,6 +2,7 @@
 #define __FRAGILE_TOP_DOWN_MOVEMENT_COMPONENT_H__
 
 #include "../framework/info.h"
+#include "fragile/framework/physics/aabb.h"
 
 #include <variant>
 

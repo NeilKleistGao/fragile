@@ -3,6 +3,7 @@
 #include "fragile/framework/level.h"
 #include "fragile/framework/pawn.h"
 #include "fragile/framework/physics/aabb.h"
+#include "fragile/framework/physics/physics_world.h"
 #include "fragile/framework/world.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/math.h"
@@ -67,12 +68,12 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 		const auto predict_position = pawn->get_global_position() + distance;
 		const auto old_sensors = aabb->get_sensor_points();
 		const auto sensors = aabb->get_sensor_points(predict_position);
-		const uint32_t mask = pawn->get_collision_mask();
+		const uint32_t mask = aabb->get_collision_mask();
 
 		std::bitset<4> hit_masks;
 		float progress = 1.0f;
 		for (int i = 0; i < old_sensors.size(); ++i) {
-			const auto res = framework::FWorld::get_current_world()->get_current_level()->hit_first(old_sensors[i], sensors[i], mask);
+			const auto res = framework::physics::FPhysicsWorld::get_singleton()->hit_first(old_sensors[i], sensors[i], mask);
 			if (res.is_null()) {
 				continue;
 			}

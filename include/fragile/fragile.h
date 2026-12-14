@@ -26,6 +26,8 @@
 #include "fragile/framework/input_component.h"
 #include "fragile/framework/level.h"
 #include "fragile/framework/pawn.h"
+#include "fragile/framework/physics/aabb.h"
+#include "fragile/framework/physics/physics_world.h"
 #include "fragile/framework/player_controller.h"
 #include "fragile/framework/player_state.h"
 #include "fragile/framework/spawn_point.h"

@@ -25,30 +25,7 @@ class FAABB : public FCollider {
 protected:
 	static void _bind_methods();
 
-	StringName get_shape_class_name() const override;
-
-public:
-	/**
-	 * @brief Returns the four corners of the box in global space.
-	 *
-	 * Places the shape's rect at the parent FActor's global position and
-	 * returns its corners ordered top-left, top-right, bottom-right,
-	 * bottom-left. Returns an empty array when no shape is set or the
-	 * parent is not an FActor.
-	 */
-	[[nodiscard]] PackedVector2Array get_sensor_points() const;
-
-	/**
-	 * @brief Returns the four corners of the box placed at @p global_pos.
-	 *
-	 * Like get_sensor_points(), but anchors the shape's rect at the given
-	 * position instead of the parent actor's - used to probe a predicted
-	 * position before moving there. Returns an empty array when no shape
-	 * is set.
-	 *
-	 * @param global_pos Global-space position to place the rect at.
-	 */
-	[[nodiscard]] PackedVector2Array get_sensor_points(const Vector2& global_pos) const;
+	[[nodiscard]] StringName get_shape_class_name() const override;
 
 	/**
 	 * @brief Reports whether @p point lies inside the box.
@@ -74,6 +51,29 @@ public:
 	 * @return @c true when the segment crosses the box, @c false otherwise.
 	 */
 	[[nodiscard]] bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const override;
+
+public:
+	/**
+	 * @brief Returns the four corners of the box in global space.
+	 *
+	 * Places the shape's rect at the parent FActor's global position and
+	 * returns its corners ordered top-left, top-right, bottom-right,
+	 * bottom-left. Returns an empty array when no shape is set or the
+	 * parent is not an FActor.
+	 */
+	[[nodiscard]] PackedVector2Array get_sensor_points() const;
+
+	/**
+	 * @brief Returns the four corners of the box placed at @p global_pos.
+	 *
+	 * Like get_sensor_points(), but anchors the shape's rect at the given
+	 * position instead of the parent actor's - used to probe a predicted
+	 * position before moving there. Returns an empty array when no shape
+	 * is set.
+	 *
+	 * @param global_pos Global-space position to place the rect at.
+	 */
+	[[nodiscard]] PackedVector2Array get_sensor_points(const Vector2& global_pos) const;
 };
 
 }	 // namespace fragile::framework::physics

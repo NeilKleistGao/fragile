@@ -1,5 +1,6 @@
 #include "fragile/framework/physics/collider.h"
 
+#include "fragile/framework/physics/physics_world.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 
@@ -63,10 +64,45 @@ void FCollider::_draw() {
 void FCollider::_notification(int p_what) {
 	FComponent::_notification(p_what);
 
-	if (p_what == NOTIFICATION_READY) {
-		listen_to_shape_change();
-		queue_redraw();
+	switch (p_what) {
+		case NOTIFICATION_READY: {
+			listen_to_shape_change();
+			queue_redraw();
+
+			FRAGILE_RUNTIME_API;
+			if (auto* pw = FPhysicsWorld::get_singleton(); pw != nullptr) {
+				pw->register_collider(this);
+			}
+		} break;
+		case NOTIFICATION_PREDELETE: {
+			if (auto* pw = FPhysicsWorld::get_singleton(); pw != nullptr) {
+				pw->unregister_collider(this);
+			}
+		} break;
 	}
+}
+
+Ref<FHitResult> FCollider::hit_point(const Vector2& point, uint32_t mask) const {
+	Ref<FHitResult> res;
+	if (mask & collision_layer && contains(point)) {
+		res.instantiate();
+		res->set_hit_actor(get_actor());
+		res->set_hit_point(point);
+	}
+	return res;
+}
+
+Ref<FHitResult> FCollider::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const {
+	Ref<FHitResult> res;
+	if (mask & collision_layer) {
+		Vector2 point;	// TODO: set normal?
+		if (intersects_segment(from, to, &point)) {
+			res.instantiate();
+			res->set_hit_actor(get_actor());
+			res->set_hit_point(point);
+		}
+	}
+	return res;
 }
 
 bool FCollider::contains([[maybe_unused]] const Vector2& point) const {

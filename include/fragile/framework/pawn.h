@@ -3,8 +3,6 @@
 
 #include "fragile/framework/actor.h"
 #include "fragile/framework/input_component.h"
-#include "fragile/interface/collidable.h"
-#include "fragile/interface/interfaces.h"
 
 #include <godot_cpp/core/gdvirtual.gen.inc>
 

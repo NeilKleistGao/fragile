@@ -39,8 +39,7 @@ private:
 	 * @brief Actors registered through add_actor(), in insertion order.
 	 *
 	 * Holds raw FActor pointers; an entry is not removed automatically when
-	 * its actor is freed, so readers must skip invalid entries (hit_first()
-	 * does).
+	 * its actor is freed, so readers must skip invalid entries.
 	 */
 	Array actors;
 

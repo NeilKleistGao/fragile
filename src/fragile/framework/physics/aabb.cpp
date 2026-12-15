@@ -45,27 +45,36 @@ void FAABB::_draw() {
 	draw_rect(rect, debug_color, true);
 }
 
-bool FAABB::contains(const Vector2& point) const {
-	if (!shape.is_null() && shape.is_valid()) {
-		const auto& rect = get_sensor_points();
-		return Geometry2D::get_singleton()->is_point_in_polygon(point, rect);
+std::optional<PackedVector2Array> FAABB::intersects_segment(const Vector2& from, const Vector2& to) const {
+	if (shape.is_null() || !shape.is_valid()) {
+		return std::nullopt;
 	}
-	return false;
-}
 
-bool FAABB::intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const {
-	if (!shape.is_null() && shape.is_valid()) {
-		const auto& rect = get_sensor_points();
-		for (int i = 0; i < rect.size(); ++i) {
-			if (const Variant hit = Geometry2D::get_singleton()->segment_intersects_segment(from, to, rect[i], rect[(i + 1) % rect.size()]); hit.get_type() != Variant::NIL) {
-				if (point != nullptr) {
-					*point = hit;
-				}
-				return true;
+	const auto& rect = get_sensor_points();
+	bool found = false;
+	float closest = 0.0f;
+	Vector2 closest_point;
+	Vector2 closest_normal;
+	const auto direction = to - from;
+	for (int i = 0; i < rect.size(); ++i) {
+		const auto edge_start = rect[i];
+		const auto edge_end = rect[(i + 1) % rect.size()];
+		if (const auto hit = Geometry2D::get_singleton()->segment_intersects_segment(from, to, edge_start, edge_end); hit.get_type() != Variant::NIL) {
+			const Vector2 candidate = hit;
+			const float distance = (candidate - from).length_squared();
+			if (const auto candidate_normal = (edge_end - edge_start).orthogonal().normalized(); !found || distance < closest || (Math::is_equal_approx(distance, closest) && candidate_normal.dot(direction) < closest_normal.dot(direction))) {
+				found = true;
+				closest = distance;
+				closest_point = candidate;
+				closest_normal = candidate_normal;
 			}
 		}
 	}
-	return false;
+
+	if (!found) {
+		return std::nullopt;
+	}
+	return PackedVector2Array{ closest_point, closest_normal };
 }
 
 }	 // namespace fragile::framework::physics

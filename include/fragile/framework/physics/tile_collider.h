@@ -16,8 +16,8 @@ private:
 	 * @brief Paths of the TileMapLayer children used by collision queries.
 	 *
 	 * Assigned through the @c collision_layers property; only the layers
-	 * listed here are tested by hit_point(). Empty means the map cannot be
-	 * hit at all (see can_be_collided()).
+	 * listed here are tested by hit_segment(). Empty means the map cannot be
+	 * hit at all.
 	 */
 	TypedArray<NodePath> collision_layers{};
 
@@ -58,8 +58,6 @@ protected:
 	[[nodiscard]] StringName get_shape_class_name() const override;
 
 public:
-	[[nodiscard]] Ref<FHitResult> hit_point(const Vector2& point, uint32_t mask) const override;
-
 	[[nodiscard]] Ref<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const override;
 
 	/** @brief Sets the paths of the TileMapLayer children used by collision queries. */

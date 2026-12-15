@@ -1,4 +1,5 @@
 #include "fragile/framework/physics/circle.h"
+
 #include "fragile/utils/editor.h"
 
 #include <godot_cpp/classes/circle_shape2d.hpp>
@@ -13,30 +14,21 @@ StringName FCircle::get_shape_class_name() const {
 	return "CircleShape2D";
 }
 
-bool FCircle::contains(const Vector2& point) const {
+std::optional<PackedVector2Array> FCircle::intersects_segment(const Vector2& from, const Vector2& to) const {
 	if (!shape.is_null() && shape.is_valid()) {
 		const auto* circle = cast_to<CircleShape2D>(shape.ptr());
-		return Geometry2D::get_singleton()->is_point_in_circle(point, get_global_position(), circle->get_radius());
-	}
-	return false;
-}
-
-bool FCircle::intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const {
-	if (!shape.is_null() && shape.is_valid()) {
-		const auto* circle = cast_to<CircleShape2D>(shape.ptr());
-		if (const Variant result = Geometry2D::get_singleton()->segment_intersects_circle(from, to, get_global_position(), circle->get_radius());
+		const auto center = get_global_position();
+		if (const Variant result = Geometry2D::get_singleton()->segment_intersects_circle(from, to, center, circle->get_radius());
 						result.get_type() == Variant::FLOAT) {
 			// segment_intersects_circle returns the position on the segment as a
 			// number in [0, 1], or -1.0 when the segment misses the circle.
 			if (const real_t t = result; t >= 0.0) {
-				if (point != nullptr) {
-					*point = from + (to - from) * t;
-				}
-				return true;
+				const auto hit_point = from + (to - from) * t;
+				return PackedVector2Array{ hit_point, (hit_point - center).normalized() };
 			}
 		}
 	}
-	return false;
+	return std::nullopt;
 }
 
 void FCircle::_draw() {

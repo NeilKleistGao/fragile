@@ -8,6 +8,7 @@
 #include "hit_result.h"
 
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 
 namespace fragile::framework::physics {
 
@@ -37,35 +38,17 @@ public:
 	static FPhysicsWorld* get_singleton();
 
 	/**
-	 * @brief Returns the first collidable actor hit by a point query.
+	 * @brief Returns every collidable actor hit by a segment query.
 	 *
-	 * Walks the registered actors in insertion order and asks each actor
-	 * whose can_be_collided() is true for hit_point(); the first hit wins.
-	 * Freed actors still listed are skipped. Actors outside the screen are
-	 * not culled yet.
-	 *
-	 * @param point Global-space point to test.
-	 * @param mask Collision layers the query is interested in.
-	 * @return The first hit result, or an empty Ref when no actor is hit.
-	 */
-	[[nodiscard]] Ref<FHitResult> hit_first(const Vector2& point, uint32_t mask) const;
-
-	/**
-	 * @brief Returns the first collidable actor hit by a segment query.
-	 *
-	 * The segment counterpart of the point overload above: walks the
-	 * registered actors in insertion order and asks each actor whose
-	 * can_be_collided() is true for hit_segment(); the first hit wins.
-	 * Freed actors still listed are skipped. Actors outside the screen are
-	 * not culled yet.
+	 * Walks all registered colliders in insertion order and appends every
+	 * non-empty hit_segment() result. Freed colliders still listed are skipped.
 	 *
 	 * @param from Global-space start of the segment.
 	 * @param to Global-space end of the segment.
 	 * @param mask Collision layers the query is interested in.
-	 * @return The first hit result, or an empty Ref when no actor is hit.
+	 * @return All hit results in collider registration order; empty when none hit.
 	 */
-	[[nodiscard]] Ref<FHitResult> hit_first(const Vector2& from, const Vector2& to, uint32_t mask) const;
-	// TODO: overload
+	[[nodiscard]] TypedArray<FHitResult> hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const;
 
 	void register_collider(const FCollider* collider) { colliders.append(collider); }
 	void unregister_collider(const FCollider* collider);

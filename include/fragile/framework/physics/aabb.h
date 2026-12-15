@@ -28,29 +28,17 @@ protected:
 	[[nodiscard]] StringName get_shape_class_name() const override;
 
 	/**
-	 * @brief Reports whether @p point lies inside the box.
-	 *
-	 * Tests the point against the polygon built by get_sensor_points();
-	 * answers @c false when no shape is set or the parent is not an FActor.
-	 *
-	 * @param point Global-space point to test.
-	 * @return @c true when the point is inside the box, @c false otherwise.
-	 */
-	[[nodiscard]] bool contains(const Vector2& point) const override;
-
-	/**
 	 * @brief Reports whether the segment from @p from to @p to crosses the box.
 	 *
-	 * Tests the segment against the polygon built by get_sensor_points(), the
-	 * same geometry contains() uses, so point and segment queries agree. The
-	 * crossing point is reported in global space through @p r_point.
+	 * Tests the segment against the polygon built by get_sensor_points().
+	 * The returned array stores the contact point and normal in that order.
 	 *
 	 * @param from Global-space segment start.
 	 * @param to Global-space segment end.
-	 * @param point Receives the global-space crossing point; may be @c nullptr.
-	 * @return @c true when the segment crosses the box, @c false otherwise.
+	 * @return The global-space contact point followed by the outward unit
+	 *         surface normal, or @c std::nullopt when the segment misses.
 	 */
-	[[nodiscard]] bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const override;
+	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
 
 public:
 	/**

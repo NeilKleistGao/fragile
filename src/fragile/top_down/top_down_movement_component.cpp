@@ -11,8 +11,18 @@
 
 #include <algorithm>
 #include <bitset>
+#include <godot_cpp/classes/project_settings.hpp>
+#include <godot_cpp/core/print_string.hpp>
 
 namespace fragile::top_down {
+
+namespace {
+/** @brief ProjectSettings key for the collision-resolution rounds of a movement step. */
+constexpr const char* COLLISION_ITERATIONS_SETTING = "fragile/top down/collision iterations";
+
+/** @brief Collision-resolution rounds used when the project setting is missing or invalid. */
+constexpr int DEFAULT_COLLISION_ITERATIONS = 4;
+}	 // namespace
 
 void FTopDownMovementComponent::_bind_methods() {
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, max_speed);
@@ -21,6 +31,30 @@ void FTopDownMovementComponent::_bind_methods() {
 	ADD_BOOL_PROPERTY(FTopDownMovementComponent, enable_corner_correctness);
 	ADD_METHOD(FTopDownMovementComponent, get_current_speed);
 	ADD_NODE_PATH_PROPERTY(FTopDownMovementComponent, aabb_path, "path");
+}
+
+void FTopDownMovementComponent::register_project_settings() {
+	auto* ps = ProjectSettings::get_singleton();
+	if (ps == nullptr) {
+		print_error("cannot load project settings.");
+		return;
+	}
+
+	utils::init_project_setting(*ps, COLLISION_ITERATIONS_SETTING, DEFAULT_COLLISION_ITERATIONS);
+
+	if (utils::is_in_editor()) {
+		ps->save();
+	}
+}
+
+int FTopDownMovementComponent::get_collision_iterations() {
+	const auto* ps = ProjectSettings::get_singleton();
+	if (ps == nullptr || !ps->has_setting(COLLISION_ITERATIONS_SETTING)) {
+		return DEFAULT_COLLISION_ITERATIONS;
+	}
+
+	const int iterations = ps->get_setting(COLLISION_ITERATIONS_SETTING);
+	return iterations > 0 ? iterations : 1;
 }
 
 float FTopDownMovementComponent::move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners) {
@@ -65,40 +99,85 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 	}
 
 	if (aabb != nullptr) {
-		const auto predict_position = pawn->get_global_position() + distance;
-		const auto old_sensors = aabb->get_sensor_points();
-		const auto sensors = aabb->get_sensor_points(predict_position);
-		const uint32_t mask = aabb->get_collision_mask();
+		Vector2 remaining_distance = distance;
+		float moved = 0.0f;
+		float correctness = 0.0f;
+		const int iterations = get_collision_iterations();
+		for (int iteration = 0; iteration < iterations; ++iteration) {
+			const float remaining_length = remaining_distance.length();
+			if (remaining_length <= 0.001f) {
+				return Moved{ moved };
+			}
+			const auto direction = remaining_distance / remaining_length;
 
-		std::bitset<4> hit_masks;
-		float progress = 1.0f;
-		for (int i = 0; i < old_sensors.size(); ++i) {
-			const auto res = framework::physics::FPhysicsWorld::get_singleton()->hit_first(old_sensors[i], sensors[i], mask);
-			if (res.is_null()) {
-				continue;
+			const auto start = pawn->get_position();
+			const auto predict_position = pawn->get_global_position() + remaining_distance;
+			const auto old_sensors = aabb->get_sensor_points();
+			const auto sensors = aabb->get_sensor_points(predict_position);
+			const uint32_t mask = aabb->get_collision_mask();
+
+			std::bitset<4> hit_masks;
+			TypedArray<Vector2> contact_normals;
+			float progress = 1.0f;
+			bool blocked = false;
+			for (int i = 0; i < old_sensors.size(); ++i) {
+				const auto hits = framework::physics::FPhysicsWorld::get_singleton()->hit_all(old_sensors[i], sensors[i], mask);
+				for (const auto& hit : hits) {
+					const Ref<framework::physics::FHitResult> res = hit;
+					if (res.is_null()) {
+						continue;
+					}
+
+					const auto& normal = res->get_hit_normal();
+					if (normal.dot(direction) >= -0.0001f) {
+						continue;
+					}
+
+					const auto& target = res->get_hit_point();
+					const float hit_progress = Math::clamp((target - old_sensors[i]).dot(direction) / remaining_length, 0.0f, 1.0f);
+					if (hit_progress > progress + 0.0001f) {
+						continue;
+					}
+					if (hit_progress < progress - 0.0001f) {
+						progress = hit_progress;
+						hit_masks.reset();
+						contact_normals.clear();
+					}
+					blocked = true;
+					hit_masks.set(i);
+					bool known_normal = false;
+					for (const Vector2 contact_normal : contact_normals) {
+						if (contact_normal.dot(normal) > 0.9999f) {
+							known_normal = true;
+							break;
+						}
+					}
+					if (!known_normal) {
+						contact_normals.push_back(normal);
+					}
+				}
 			}
 
-			hit_masks.set(i);
-			const auto& target = res->get_hit_point();
-			progress = Math::min(progress, (target - old_sensors[i]).length() / length);
-		}
+			if (!blocked) {
+				pawn->set_position(start + remaining_distance);
+				moved += remaining_length;
+				return Moved{ moved };
+			}
 
-		if (progress < 1.0f) {
-			velocity -= velocity.dot(axis) * axis;
 			// Roll back to the last whole-pixel position before the contact.
-			const auto start = pawn->get_position();
-			const auto stop = start + distance * progress;
+			const auto stop = start + remaining_distance * progress;
 			const auto snap = [](float from, float to) { return (to > from) ? Math::max(from, Math::ceil(to) - 1.0f) : Math::min(from, Math::floor(to) + 1.0f); };
 			const Vector2 snapped{ snap(start.x, stop.x), snap(start.y, stop.y) };
 			pawn->set_position(snapped);
+			moved += (snapped - start).length();
 
-			float correctness = 0.0f;
+			correctness = 0.0f;
 			if (hit_masks.count() == 1) {
 				const uint32_t index = utils::bit_index(hit_masks.to_ulong());
 				const auto cur = old_sensors[index];
 				const auto prev = old_sensors[(index + old_sensors.size() - 1) % old_sensors.size()];
 				const auto next = old_sensors[(index + 1) % old_sensors.size()];
-				if (Math::abs((prev - cur).dot(distance)) <= 0.001f) {
+				if (Math::abs((prev - cur).dot(remaining_distance)) <= 0.001f) {
 					correctness = (prev - cur).normalized().dot(axis.orthogonal().abs());
 				}
 				else {
@@ -106,11 +185,20 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 				}
 			}
 
-			return Blocked{ (snapped - start).length(), correctness };
+			const float consumed = Math::clamp((snapped - start).dot(direction) / remaining_length, 0.0f, 1.0f);
+			remaining_distance *= 1.0f - consumed;
+			for (const Vector2 normal : contact_normals) {
+				remaining_distance = remaining_distance.slide(normal);
+				if (const float into_surface = velocity.dot(normal); into_surface < 0.0f) {
+					velocity -= normal * into_surface;
+				}
+			}
+			if (remaining_distance.length() <= 0.001f) {
+				return Blocked{ moved, correctness };
+			}
 		}
 
-		pawn->set_position(pawn->get_position() + distance);
-		return Moved{ length };
+		return Blocked{ moved, correctness };
 	}
 
 	// no collision needs to be checked

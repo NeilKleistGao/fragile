@@ -5,6 +5,7 @@
 #include "hit_result.h"
 
 #include <godot_cpp/classes/shape2d.hpp>
+#include <optional>
 
 namespace fragile::framework::physics {
 
@@ -26,8 +27,8 @@ private:
 	 * @brief 2D physics layers this actor sits on, as a bit mask.
 	 *
 	 * Assigned through the @c collision_layer property (a physics-layer
-	 * picker). A point query only reports this actor when its mask overlaps
-	 * these layers (see hit_point()).
+	 * picker). A segment query only reports this actor when its mask overlaps
+	 * these layers (see hit_segment()).
 	 */
 	uint32_t collision_layer{ 0 };
 
@@ -36,7 +37,7 @@ private:
 	 *
 	 * Assigned through the @c collision_mask property (a physics-layer
 	 * picker). Movement components test their collision probes against these
-	 * layers (e.g. FTopDownMovementComponent through FLevel::hit_first()).
+	 * layers (e.g. FTopDownMovementComponent through FPhysicsWorld::hit_all()).
 	 */
 	uint32_t collision_mask{ 0 };
 
@@ -66,29 +67,17 @@ protected:
 	[[nodiscard]] virtual StringName get_shape_class_name() const;
 
 	/**
-	 * @brief Reports whether @p point lies inside the box.
-	 *
-	 * Tests the point against the polygon built by get_sensor_points();
-	 * answers @c false when no shape is set or the parent is not an FActor.
-	 *
-	 * @param point Global-space point to test.
-	 * @return @c true when the point is inside the box, @c false otherwise.
-	 */
-	[[nodiscard]] virtual bool contains(const Vector2& point) const;
-
-	/**
 	 * @brief Reports whether the segment from @p from to @p to crosses the box.
 	 *
-	 * Tests the segment against the polygon built by get_sensor_points(), the
-	 * same geometry contains() uses, so point and segment queries agree. The
-	 * crossing point is reported in global space through @p r_point.
+	 * Tests the segment against the polygon built by get_sensor_points().
+	 * The returned array stores the contact point and normal in that order.
 	 *
 	 * @param from Global-space segment start.
 	 * @param to Global-space segment end.
-	 * @param point Receives the global-space crossing point; may be @c nullptr.
-	 * @return @c true when the segment crosses the box, @c false otherwise.
+	 * @return The global-space contact point followed by the outward unit
+	 *         surface normal, or @c std::nullopt when the segment misses.
 	 */
-	[[nodiscard]] virtual bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const;
+	[[nodiscard]] virtual std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const;
 
 public:
 	void set_collision_mode(CollisionMode mode) { collision_mode = mode; }
@@ -118,24 +107,11 @@ public:
 	void _notification(int p_what);
 
 	/**
-	 * @brief Casts one point against this actor's collision box.
-	 *
-	 * Reports a hit naming this actor when @p mask overlaps collision_layer
-	 * and the point lies inside the actor's FAABB child.
-	 *
-	 * @param point Global-space point to test.
-	 * @param mask Collision layers the query is interested in.
-	 * @return A hit result naming this actor, or an empty Ref when the
-	 *         point misses or the layer does not match.
-	 */
-	[[nodiscard]] virtual Ref<FHitResult> hit_point(const Vector2& point, uint32_t mask) const;
-
-	/**
 	 * @brief Casts one segment against this actor's collision box.
 	 *
-	 * The segment counterpart of hit_point(): reports a hit naming this actor
-	 * when @p mask overlaps collision_layer and the segment crosses the
-	 * actor's FAABB child; the crossing point becomes the hit point.
+	 * Reports a hit naming this actor when @p mask overlaps collision_layer
+	 * and the segment crosses the actor's collision shape; the crossing point
+	 * and outward surface normal become the hit result.
 	 *
 	 * @param from Global-space start of the segment.
 	 * @param to Global-space end of the segment.
@@ -144,9 +120,6 @@ public:
 	 *         segment misses or the layer does not match.
 	 */
 	[[nodiscard]] virtual Ref<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const;
-
-	[[nodiscard]] virtual bool detect_point(const Vector2& point, uint32_t mask) const;
-	// TODO: segment?
 
 	/** @brief Sets the 2D physics layers this actor sits on. */
 	void set_collision_layer(uint32_t layer) { collision_layer = layer; }

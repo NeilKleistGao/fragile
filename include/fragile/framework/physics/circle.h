@@ -13,9 +13,7 @@ protected:
 
 	[[nodiscard]] StringName get_shape_class_name() const override;
 
-	[[nodiscard]] bool contains(const Vector2& point) const override;
-
-	[[nodiscard]] bool intersects_segment(const Vector2& from, const Vector2& to, Vector2* point) const override;
+	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
 
 public:
 	void _draw() override;

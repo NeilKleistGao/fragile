@@ -34,30 +34,18 @@ FPhysicsWorld* FPhysicsWorld::get_singleton() {
 	return cast_to<FPhysicsWorld>(engine->get_singleton("PhysicsWorld"));
 }
 
-Ref<FHitResult> FPhysicsWorld::hit_first(const Vector2& point, uint32_t mask) const {
-	// TODO: wipe out invisible ones (outside the screen)
-	for (const auto& v : colliders) {
-		if (auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr) {
-			if (Ref<FHitResult> res = collider->hit_point(point, mask); !res.is_null()) {
-				return res;
-			}
-		}
-	}
-
-	return {};
-}
-
-Ref<FHitResult> FPhysicsWorld::hit_first(const Vector2& from, const Vector2& to, uint32_t mask) const {
+TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const {
+	TypedArray<FHitResult> results;
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const auto& v : colliders) {
 		if (auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr) {
 			if (Ref<FHitResult> res = collider->hit_segment(from, to, mask); !res.is_null()) {
-				return res;
+				results.push_back(res);
 			}
 		}
 	}
 
-	return {};
+	return results;
 }
 
 void FPhysicsWorld::unregister_collider(const FCollider* collider) {

@@ -72,39 +72,21 @@ void FCollider::_notification(int p_what) {
 	}
 }
 
-Ref<FHitResult> FCollider::hit_point(const Vector2& point, uint32_t mask) const {
-	Ref<FHitResult> res;
-	if (mask & collision_layer && get_collision_mode() & COLLISION_ONLY && contains(point)) {
-		res.instantiate();
-		res->set_hit_actor(get_actor());
-		res->set_hit_point(point);
-	}
-	return res;
-}
-
 Ref<FHitResult> FCollider::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const {
 	Ref<FHitResult> res;
 	if (mask & collision_layer && get_collision_mode() & COLLISION_ONLY) {
-		Vector2 point;	// TODO: set normal?
-		if (intersects_segment(from, to, &point)) {
+		if (const auto contact = intersects_segment(from, to); contact.has_value()) {
 			res.instantiate();
 			res->set_hit_actor(get_actor());
-			res->set_hit_point(point);
+			res->set_hit_point((*contact)[0]);
+			res->set_hit_normal((*contact)[1]);
 		}
 	}
 	return res;
 }
 
-bool FCollider::detect_point(const Vector2& point, uint32_t mask) const {
-	return mask & collision_layer && get_collision_mode() & QUERY_ONLY && contains(point);
-}
-
-bool FCollider::contains([[maybe_unused]] const Vector2& point) const {
-	return false;
-}
-
-bool FCollider::intersects_segment([[maybe_unused]] const Vector2& from, [[maybe_unused]] const Vector2& to, [[maybe_unused]] Vector2* point) const {
-	return false;
+std::optional<PackedVector2Array> FCollider::intersects_segment([[maybe_unused]] const Vector2& from, [[maybe_unused]] const Vector2& to) const {
+	return std::nullopt;
 }
 
 }	 // namespace fragile::framework::physics

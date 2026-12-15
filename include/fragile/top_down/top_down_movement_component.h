@@ -21,8 +21,10 @@ using FInfo = framework::FInfo;
  * (acceleration), an idle axis decelerates (friction), and the speed is
  * capped at max_speed. Before each step the pawn's FAABB sensor points are
  * probed at the predicted position against the level's collidable tiles and
- * actors (FLevel::hit_first with the pawn's collision_mask); a blocked step
- * cancels the velocity on that axis instead of moving. Parent it under an
+ * actors (FPhysicsWorld::hit_all with the pawn's collision_mask). At a contact
+ * the component removes velocity into the surface and continues the remaining
+ * displacement along the collision tangent for up to the configured number of
+ * iterations. Parent it under an
  * FPawn to make the movement input gathered by a controller - typically
  * FTopDownController - take effect; it works with any source of movement
  * input.
@@ -34,9 +36,9 @@ private:
 	/** @brief Outcome of an empty step: no distance was requested (see move_and_collide()). */
 	struct NoOp {};
 
-	/** @brief Outcome of a free step: the full requested distance was moved. */
+	/** @brief Outcome of a step whose requested motion was consumed or slid to completion. */
 	struct Moved {
-		/** @brief Distance actually moved along the step's axis, in pixels. */
+		/** @brief Distance actually traveled while resolving the step, in pixels. */
 		float moved;
 	};
 
@@ -102,8 +104,9 @@ private:
 	 *
 	 * Steps by the axis' share of velocity (the previous frame's motion),
 	 * then speeds the velocity up by @c movement * acceleration * delta; a
-	 * step cancelled by a collision keeps the axis at zero velocity and skips
-	 * that frame's acceleration. When the step is blocked and
+	 * fully blocked step skips that frame's acceleration. Contacts remove
+	 * velocity into their surfaces and may slide the remaining step along
+	 * their tangents. When the step is blocked and
 	 * @p should_correct_at_corners is set, the pawn is additionally slid
 	 * sideways around the obstacle's corner. The frame's clamp to @c max_speed
 	 * runs at the end of the physics step.
@@ -141,25 +144,28 @@ private:
 	float apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta, bool should_correct_at_corners);
 
 	/**
-	 * @brief Steps the pawn by @p distance unless its collision box would hit something.
+	 * @brief Steps the pawn by @p distance, sliding along contacts unless motion is blocked.
 	 *
 	 * Sweeps the pawn's FAABB sensor points from their current position to
-	 * the predicted one and casts every sweep against the current level with
-	 * the pawn's collision_mask. When all sweeps are free (or the pawn has
-	 * no FAABB) the full step is taken; otherwise the step is cut at the
-	 * first contact and rolled back to the last whole-pixel position before
-	 * it (snap_before_collision()), and the velocity share on @p axis is
-	 * cancelled.
+	 * the predicted one and collects every hit with the pawn's collision_mask.
+	 * Only contacts at the earliest hit time participate in the response. The
+	 * step moves to the last whole-pixel position before that contact, then the
+	 * unconsumed displacement and velocity are projected onto the contact
+	 * tangents. The next iteration sweeps the projected remainder from the new
+	 * position, so sliding into another obstacle cannot tunnel through it.
+	 * Contacts whose outward normals do not oppose the motion are ignored;
+	 * this lets tangential and outward motion leave a surface instead of
+	 * repeatedly colliding at zero progress. Up to
+	 * @c get_collision_iterations() rounds are available for one step.
 	 *
 	 * @param pawn Pawn to move.
 	 * @param axis Unit axis the step is taken along.
 	 * @param distance Offset to step by, in pixels.
-	 * @return A collision_result: NoOp for an empty step, Moved with @p
-	 *         distance's length for a free step (also when the pawn has no
-	 *         FAABB), Blocked with the distance actually moved after the
-	 *         pixel rollback when a collision cut the step short - its
-	 *         corner_correctness holds the sideways clearance of the
-	 *         obstacle's corner.
+	 * @return NoOp for an empty step; Moved when all remaining motion was
+	 *         consumed, including after sliding; Blocked when no tangential
+	 *         motion remains or the iteration limit was reached. Its moved
+	 *         distance includes every completed partial move, and its
+	 *         corner_correctness describes the most recent blocking contact.
 	 */
 	collision_result move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
 
@@ -167,6 +173,26 @@ protected:
 	static void _bind_methods();
 
 public:
+	/**
+	 * @brief Declares the extension's top-down project settings.
+	 *
+	 * Registers the "fragile/top down/collision iterations" entry in
+	 * ProjectSettings (default 4) so the collision-resolution rounds are
+	 * configured per project instead of per movement component. Called once by
+	 * initialize_fragile_module().
+	 */
+	static void register_project_settings();
+
+	/**
+	 * @brief Returns the maximum number of collision-resolution rounds per movement step.
+	 *
+	 * Reads the "fragile/top down/collision iterations" project setting,
+	 * clamped to at least 1. Falls back to 4 when the setting is missing.
+	 *
+	 * @return The collision-resolution rounds available to one movement step.
+	 */
+	[[nodiscard]] static int get_collision_iterations();
+
 	/** @brief Sets the movement speed in pixels per second. */
 	void set_max_speed(float v) { max_speed = v; }
 	/** @brief Returns the movement speed in pixels per second. */

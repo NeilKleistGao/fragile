@@ -9,6 +9,8 @@ class FActor;
 
 namespace physics {
 
+class FCollider;
+
 /**
  * @brief Outcome of a segment-collision query: the actor that was hit.
  *
@@ -22,8 +24,7 @@ class FHitResult : public RefCounted {
 	GDCLASS(FHitResult, RefCounted);
 
 private:
-	/** @brief Actor reported as hit; @c nullptr when none was hit. */
-	FActor* hit_actor{ nullptr };
+	FCollider* hit_collider{ nullptr };
 
 	/**
 	 * @brief Contact position recorded in the hit; (0, 0) until it is set.
@@ -38,10 +39,10 @@ protected:
 
 public:
 	/** @brief Sets the actor reported as hit. */
-	void set_hit_actor(FActor* actor) { hit_actor = actor; }
+	void set_hit_collider(FCollider* collider) { hit_collider = collider; }
 
 	/** @brief Returns the actor reported as hit; @c nullptr when none was hit. */
-	[[nodiscard]] FActor* get_hit_actor() const { return hit_actor; }
+	[[nodiscard]] FCollider* get_hit_collider() const { return hit_collider; }
 
 	/** @brief Sets the contact position recorded in the hit. */
 	void set_hit_point(const Vector2& pos) { hit_point = pos; }

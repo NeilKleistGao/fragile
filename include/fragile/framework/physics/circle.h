@@ -15,6 +15,8 @@ protected:
 
 	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
 
+	[[nodiscard]] bool intersects_aabb(const Rect2& aabb) const override;
+
 public:
 	void _draw() override;
 };

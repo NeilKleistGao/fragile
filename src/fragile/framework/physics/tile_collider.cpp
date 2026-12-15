@@ -129,7 +129,7 @@ Ref<FHitResult> FTileCollider::hit_segment(const Vector2& from, const Vector2& t
 
 	if (found) {
 		res.instantiate();
-		res->set_hit_actor(get_actor());
+		res->set_hit_collider(const_cast<FTileCollider*>(this));
 		res->set_hit_point(closest_point);
 		res->set_hit_normal(closest_normal);
 	}

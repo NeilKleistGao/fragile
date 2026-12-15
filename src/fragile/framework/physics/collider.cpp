@@ -19,6 +19,9 @@ void FCollider::_bind_methods() {
 
 	ADD_PHYSICS2D_PROPERTY(FCollider, collision_layer, "layer");
 	ADD_PHYSICS2D_PROPERTY(FCollider, collision_mask, "mask");
+
+	ADD_SIGNAL(MethodInfo("on_actor_entered", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
+	ADD_SIGNAL(MethodInfo("on_actor_exited", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
 }
 
 StringName FCollider::get_shape_class_name() const {
@@ -77,7 +80,7 @@ Ref<FHitResult> FCollider::hit_segment(const Vector2& from, const Vector2& to, u
 	if (mask & collision_layer && get_collision_mode() & COLLISION_ONLY) {
 		if (const auto contact = intersects_segment(from, to); contact.has_value()) {
 			res.instantiate();
-			res->set_hit_actor(get_actor());
+			res->set_hit_collider(const_cast<FCollider*>(this));
 			res->set_hit_point((*contact)[0]);
 			res->set_hit_normal((*contact)[1]);
 		}
@@ -85,8 +88,24 @@ Ref<FHitResult> FCollider::hit_segment(const Vector2& from, const Vector2& to, u
 	return res;
 }
 
+bool FCollider::detect_aabb(const Rect2& aabb, uint32_t mask) const {
+	if (mask & collision_layer && get_collision_mode() & QUERY_ONLY) {
+		return intersects_aabb(aabb);
+	}
+
+	return false;
+}
+
+void FCollider::emit_actor_entered_signal(FActor* actor, bool is_entered) {
+	emit_signal(is_entered ? StringName{ "on_actor_entered" } : StringName{ "on_actor_exited" }, actor);
+}
+
 std::optional<PackedVector2Array> FCollider::intersects_segment([[maybe_unused]] const Vector2& from, [[maybe_unused]] const Vector2& to) const {
 	return std::nullopt;
+}
+
+bool FCollider::intersects_aabb([[maybe_unused]] const Rect2& aabb) const {
+	return false;
 }
 
 }	 // namespace fragile::framework::physics

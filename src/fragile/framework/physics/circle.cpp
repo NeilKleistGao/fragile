@@ -31,6 +31,13 @@ std::optional<PackedVector2Array> FCircle::intersects_segment(const Vector2& fro
 	return std::nullopt;
 }
 
+bool FCircle::intersects_aabb(const Rect2& aabb) const {
+	const auto& center = get_global_position();
+	const auto& closest = center.clamp(aabb.position, aabb.position + aabb.size);
+	const auto* circle = cast_to<CircleShape2D>(shape.ptr());
+	return closest.distance_squared_to(center) < circle->get_radius() * circle->get_radius();
+}
+
 void FCircle::_draw() {
 	if (const auto* tree = get_tree(); (!utils::is_in_editor() && !tree->is_debugging_collisions_hint()) || !shape.is_valid()) {
 		return;

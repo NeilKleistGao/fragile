@@ -21,6 +21,10 @@ public partial class EnemyCharacter : FCharacter {
     movementComponent = GetChild<FTopDownMovementComponent>();
     animator = GetChild<EnemyAnimator>();
     sprite = GetChild<AnimatedSprite2D>();
+
+    var attackRangeBox = GetChild<FCircle>();
+    attackRangeBox.OnActorEntered += OnPlayerEntered;
+    attackRangeBox.OnActorExited += OnPlayerExited;
   }
   
   public override void _PhysicsProcess(double delta) {
@@ -32,5 +36,13 @@ public partial class EnemyCharacter : FCharacter {
     else if (GetDirection() == Vector2.Right) {
       sprite.FlipH = false;
     }
+  }
+
+  private void OnPlayerEntered(FActor actor) {
+    GD.Print("Detect: " + actor.GetName());
+  }
+
+  private void OnPlayerExited(FActor actor) {
+    GD.Print("Lose: " + actor.GetName());
   }
 }

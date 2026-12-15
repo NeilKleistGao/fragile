@@ -15,11 +15,7 @@ StringName FAABB::get_shape_class_name() const {
 }
 
 PackedVector2Array FAABB::get_sensor_points() const {
-	if (const auto* parent = cast_to<FActor>(get_parent()); parent != nullptr) {
-		return get_sensor_points(parent->get_global_position());
-	}
-
-	return {};
+	return get_sensor_points(get_global_position());
 }
 
 PackedVector2Array FAABB::get_sensor_points(const Vector2& global_pos) const {
@@ -43,6 +39,16 @@ void FAABB::_draw() {
 	auto rect = shape->get_rect();
 	rect.position += get_position();
 	draw_rect(rect, debug_color, true);
+}
+
+Rect2 FAABB::get_rect() const {
+	if (shape.is_null() || !shape.is_valid()) {
+		return {};
+	}
+
+	auto rect = shape->get_rect();
+	rect.position += get_global_position();
+	return rect;
 }
 
 std::optional<PackedVector2Array> FAABB::intersects_segment(const Vector2& from, const Vector2& to) const {
@@ -75,6 +81,9 @@ std::optional<PackedVector2Array> FAABB::intersects_segment(const Vector2& from,
 		return std::nullopt;
 	}
 	return PackedVector2Array{ closest_point, closest_normal };
+}
+bool FAABB::intersects_aabb(const Rect2& aabb) const {
+	return get_rect().intersects(aabb);
 }
 
 }	 // namespace fragile::framework::physics

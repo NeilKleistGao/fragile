@@ -90,7 +90,7 @@ void FAnimator::on_animation_finished() {
 	}
 
 	linked_sprite->disconnect("animation_finished", on_animation_finished_callable);
-	emit_signal("on_animation_play_finished");
+	emit_signal(StringName{ "on_animation_play_finished" });
 }
 
 void FAnimator::update_animation_info(const StringName& name, uint32_t frame) {
@@ -105,7 +105,7 @@ void FAnimator::update_animation_info(const StringName& name, uint32_t frame) {
 	const auto& event = flipbook_data->get_event(name, frame);
 
 	if (data.get_type() != Variant::NIL || !event.is_empty()) {
-		emit_signal("on_frame_event", event, data);
+		emit_signal(StringName{ "on_frame_event" }, event, data);
 	}
 }
 

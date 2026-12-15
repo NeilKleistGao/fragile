@@ -40,6 +40,8 @@ protected:
 	 */
 	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
 
+	[[nodiscard]] bool intersects_aabb(const Rect2& aabb) const override;
+
 public:
 	/**
 	 * @brief Returns the four corners of the box in global space.
@@ -64,6 +66,8 @@ public:
 	[[nodiscard]] PackedVector2Array get_sensor_points(const Vector2& global_pos) const;
 
 	void _draw() override;
+
+	[[nodiscard]] Rect2 get_rect() const;
 };
 
 }	 // namespace fragile::framework::physics

@@ -57,12 +57,12 @@ int FTopDownMovementComponent::get_collision_iterations() {
 	return iterations > 0 ? iterations : 1;
 }
 
-float FTopDownMovementComponent::move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners) {
+float FTopDownMovementComponent::move_along(framework::FPawn& pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners) {
 	const auto distance = delta * velocity.dot(axis) * axis;
 	const auto& res = move_and_collide(pawn, axis, distance);
 	if (const auto* pb = std::get_if<Blocked>(&res); pb != nullptr) {
 		if (should_correct_at_corners) {
-			pawn->set_position(pawn->get_position() + axis.orthogonal().abs() * pb->corner_correctness);
+			pawn.set_position(pawn.get_position() + axis.orthogonal().abs() * pb->corner_correctness);
 		}
 		return pb->moved;
 	}
@@ -71,13 +71,13 @@ float FTopDownMovementComponent::move_along(framework::FPawn* pawn, const Vector
 	return distance.length();
 }
 
-float FTopDownMovementComponent::apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta, bool should_correct_at_corners) {
+float FTopDownMovementComponent::apply_friction(framework::FPawn& pawn, const Vector2& axis, float delta, bool should_correct_at_corners) {
 	const auto distance = delta * velocity.dot(axis) * axis;
 	const auto& res = move_and_collide(pawn, axis, distance);
 	float moved = distance.length();
 	if (const auto* pb = std::get_if<Blocked>(&res); pb != nullptr) {
 		if (should_correct_at_corners) {
-			pawn->set_position(pawn->get_position() + axis.orthogonal().abs() * pb->corner_correctness);
+			pawn.set_position(pawn.get_position() + axis.orthogonal().abs() * pb->corner_correctness);
 		}
 		moved = pb->moved;
 	}
@@ -92,7 +92,7 @@ float FTopDownMovementComponent::apply_friction(framework::FPawn* pawn, const Ve
 	return moved;
 }
 
-FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance) {
+FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_collide(framework::FPawn& pawn, const Vector2& axis, const Vector2& distance) {
 	const float length = distance.length();
 	if (length <= 0.0f) {
 		return NoOp{};
@@ -110,8 +110,8 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 			}
 			const auto direction = remaining_distance / remaining_length;
 
-			const auto start = pawn->get_position();
-			const auto predict_position = pawn->get_global_position() + remaining_distance;
+			const auto start = pawn.get_position();
+			const auto predict_position = pawn.get_global_position() + remaining_distance;
 			const auto old_sensors = aabb->get_sensor_points();
 			const auto sensors = aabb->get_sensor_points(predict_position);
 			const uint32_t mask = aabb->get_collision_mask();
@@ -159,7 +159,7 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 			}
 
 			if (!blocked) {
-				pawn->set_position(start + remaining_distance);
+				pawn.set_position(start + remaining_distance);
 				moved += remaining_length;
 				return Moved{ moved };
 			}
@@ -168,7 +168,7 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 			const auto stop = start + remaining_distance * progress;
 			const auto snap = [](float from, float to) { return (to > from) ? Math::max(from, Math::ceil(to) - 1.0f) : Math::min(from, Math::floor(to) + 1.0f); };
 			const Vector2 snapped{ snap(start.x, stop.x), snap(start.y, stop.y) };
-			pawn->set_position(snapped);
+			pawn.set_position(snapped);
 			moved += (snapped - start).length();
 
 			correctness = 0.0f;
@@ -202,8 +202,47 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 	}
 
 	// no collision needs to be checked
-	pawn->set_position(pawn->get_position() + distance);
+	pawn.set_position(pawn.get_position() + distance);
 	return Moved{ length };
+}
+
+void FTopDownMovementComponent::try_enter_areas(framework::FPawn& pawn) {
+	if (aabb != nullptr) {
+		const auto rect = aabb->get_rect();
+		const uint32_t mask = aabb->get_collision_mask();
+
+		for (const auto& p : entered_areas) {
+			entered_areas[p.key] = false;
+		}
+
+		const auto areas = framework::physics::FPhysicsWorld::get_singleton()->detect_all(rect, mask);
+		for (const auto& node : areas) {
+			if (auto* collider = cast_to<framework::physics::FCollider>(node); collider != nullptr) {
+				if (!entered_areas.has(collider->get_instance_id())) {
+					entered_areas.insert(collider->get_instance_id(), true);
+					collider->emit_actor_entered_signal(&pawn, true);
+				}
+				else {
+					entered_areas[collider->get_instance_id()] = true;
+				}
+			}
+		}
+
+		TypedArray<uint64_t> dead_index{};
+		for (const auto& p : entered_areas) {
+			if (!p.value) {
+				if (auto* area = cast_to<framework::physics::FCollider>(ObjectDB::get_instance(p.key)); area != nullptr) {
+					area->emit_actor_entered_signal(&pawn, false);
+				}
+
+				dead_index.push_back(p.key);
+			}
+		}
+
+		for (const uint64_t id : dead_index) {
+			entered_areas.erase(id);
+		}
+	}
 }
 
 void FTopDownMovementComponent::_notification(int p_what) {
@@ -218,29 +257,29 @@ void FTopDownMovementComponent::_notification(int p_what) {
 		case NOTIFICATION_PHYSICS_PROCESS: {
 			FRAGILE_RUNTIME_API;
 
-			auto* parent = get_parent();
 			const float delta = Math::min(static_cast<float>(get_physics_process_delta_time()), 1 / 60.0f);
 			float moved_x = 0.0f;
 			float moved_y = 0.0f;
-			if (auto* pawn = cast_to<framework::FPawn>(parent); pawn != nullptr) {
+			if (auto* pawn = cast_to<framework::FPawn>(get_actor()); pawn != nullptr) {
 				const auto movement = pawn->consume_movement();
 				if (Math::abs(movement.x) <= 0.001 && Math::abs(velocity.x) > 0.0f) {
-					moved_x = apply_friction(pawn, -(velocity.x * Vector2{ 1.0f, 0.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
+					moved_x = apply_friction(*pawn, -(velocity.x * Vector2{ 1.0f, 0.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
 				}
 				else {
-					moved_x = move_along(pawn, Vector2{ 1.0f, 0.0f }, movement.x, delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
+					moved_x = move_along(*pawn, Vector2{ 1.0f, 0.0f }, movement.x, delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
 				}
 
 				if (Math::abs(movement.y) <= 0.001 && Math::abs(velocity.y) > 0.0f) {
-					moved_y = apply_friction(pawn, -(velocity.y * Vector2{ 0.0f, 1.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
+					moved_y = apply_friction(*pawn, -(velocity.y * Vector2{ 0.0f, 1.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
 				}
 				else {
-					moved_y = move_along(pawn, Vector2{ 0.0f, 1.0f }, movement.y, delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
+					moved_y = move_along(*pawn, Vector2{ 0.0f, 1.0f }, movement.y, delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
 				}
+
+				try_enter_areas(*pawn);
 			}
 
 			current_speed = delta > 0.0f ? Vector2{ moved_x, moved_y }.length() / delta : 0.0f;
-			// TODO: trigger detection here?
 
 			if (const float speed = velocity.length(); speed > max_speed) {
 				velocity *= max_speed / speed;

@@ -38,10 +38,22 @@ TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2
 	TypedArray<FHitResult> results;
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const auto& v : colliders) {
-		if (auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr) {
+		if (const auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr) {
 			if (Ref<FHitResult> res = collider->hit_segment(from, to, mask); !res.is_null()) {
 				results.push_back(res);
 			}
+		}
+	}
+
+	return results;
+}
+
+Array FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
+	Array results;
+	// TODO: wipe out invisible ones (outside the screen)
+	for (const auto& v : colliders) {
+		if (const auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr && collider->detect_aabb(aabb, mask)) {
+			results.push_back(collider);
 		}
 	}
 

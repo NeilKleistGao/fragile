@@ -4,6 +4,7 @@
 #include "../framework/info.h"
 #include "fragile/framework/physics/aabb.h"
 
+#include <godot_cpp/templates/hash_map.hpp>
 #include <variant>
 
 namespace fragile::framework {
@@ -99,6 +100,8 @@ private:
 
 	NodePath aabb_path{};
 
+	HashMap<uint64_t, bool> entered_areas{};
+
 	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.
 	 *
@@ -121,7 +124,7 @@ private:
 	 *         step was empty, and less than requested when a collision cut it
 	 *         short.
 	 */
-	float move_along(framework::FPawn* pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners);
+	float move_along(framework::FPawn& pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners);
 
 	/**
 	 * @brief Advances the pawn along @p axis and brakes its velocity on it.
@@ -141,7 +144,7 @@ private:
 	 *         step was empty, and less than requested when a collision cut it
 	 *         short.
 	 */
-	float apply_friction(framework::FPawn* pawn, const Vector2& axis, float delta, bool should_correct_at_corners);
+	float apply_friction(framework::FPawn& pawn, const Vector2& axis, float delta, bool should_correct_at_corners);
 
 	/**
 	 * @brief Steps the pawn by @p distance, sliding along contacts unless motion is blocked.
@@ -167,7 +170,9 @@ private:
 	 *         distance includes every completed partial move, and its
 	 *         corner_correctness describes the most recent blocking contact.
 	 */
-	collision_result move_and_collide(framework::FPawn* pawn, const Vector2& axis, const Vector2& distance);
+	collision_result move_and_collide(framework::FPawn& pawn, const Vector2& axis, const Vector2& distance);
+
+	void try_enter_areas(framework::FPawn& pawn);
 
 protected:
 	static void _bind_methods();

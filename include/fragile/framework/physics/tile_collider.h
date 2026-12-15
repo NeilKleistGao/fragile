@@ -60,6 +60,8 @@ protected:
 public:
 	[[nodiscard]] Ref<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const override;
 
+	// TODO: check overlap
+
 	/** @brief Sets the paths of the TileMapLayer children used by collision queries. */
 	void set_collision_layers(const TypedArray<NodePath>& layers) { collision_layers = layers; }
 	/** @brief Returns the paths of the TileMapLayer children used by collision queries. */

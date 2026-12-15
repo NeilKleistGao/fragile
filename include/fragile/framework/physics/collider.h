@@ -1,6 +1,7 @@
 #ifndef __FRAGILE_COLLIDER_H__
 #define __FRAGILE_COLLIDER_H__
 
+#include "../actor.h"
 #include "../component.h"
 #include "hit_result.h"
 
@@ -79,6 +80,8 @@ protected:
 	 */
 	[[nodiscard]] virtual std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const;
 
+	[[nodiscard]] virtual bool intersects_aabb(const Rect2& aabb) const;
+
 public:
 	void set_collision_mode(CollisionMode mode) { collision_mode = mode; }
 	[[nodiscard]] CollisionMode get_collision_mode() const { return collision_mode; }
@@ -121,6 +124,8 @@ public:
 	 */
 	[[nodiscard]] virtual Ref<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const;
 
+	[[nodiscard]] virtual bool detect_aabb(const Rect2& aabb, uint32_t mask) const;
+
 	/** @brief Sets the 2D physics layers this actor sits on. */
 	void set_collision_layer(uint32_t layer) { collision_layer = layer; }
 	/** @brief Returns the 2D physics layers this actor sits on. */
@@ -130,6 +135,8 @@ public:
 	void set_collision_mask(uint32_t mask) { collision_mask = mask; }
 	/** @brief Returns the 2D physics layers this actor's own queries look for. */
 	[[nodiscard]] uint32_t get_collision_mask() const { return collision_mask; }
+
+	void emit_actor_entered_signal(FActor* actor, bool is_entered);
 };
 
 }	 // namespace fragile::framework::physics

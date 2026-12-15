@@ -50,6 +50,8 @@ public:
 	 */
 	[[nodiscard]] TypedArray<FHitResult> hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const;
 
+	[[nodiscard]] Array detect_all(const Rect2& aabb, uint32_t mask) const;
+
 	void register_collider(const FCollider* collider) { colliders.append(collider); }
 	void unregister_collider(const FCollider* collider);
 };

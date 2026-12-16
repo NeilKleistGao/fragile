@@ -21,8 +21,6 @@ void FTileMap::validate_children() const {
 }
 
 void FTileMap::_notification(int p_what) {
-	FActor::_notification(p_what);
-
 	switch (p_what) {
 		case NOTIFICATION_CHILD_ORDER_CHANGED:
 			validate_children();

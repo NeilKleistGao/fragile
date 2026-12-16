@@ -14,8 +14,6 @@ void FCharacter::_bind_methods() {
 	ADD_METHOD(FCharacter, get_input_component);
 }
 void FCharacter::_notification(int p_what) {
-	FPawn::_notification(p_what);
-
 	if (p_what == NOTIFICATION_READY) {
 		utils::init_with<physics::FAABB>(this, "Box");
 		auto* sprite = utils::init_with<AnimatedSprite2D>(this, "Sprite");

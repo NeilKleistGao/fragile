@@ -6,6 +6,7 @@ public partial class EnemyCharacter : FCharacter {
   private AnimatedSprite2D sprite;
   private FTopDownMovementComponent movementComponent;
   private EnemyAnimator animator;
+  private FaiController aiController;
   
   private T GetChild<T>() where T : Node {
     foreach (var child in GetChildren()) {
@@ -21,6 +22,7 @@ public partial class EnemyCharacter : FCharacter {
     movementComponent = GetChild<FTopDownMovementComponent>();
     animator = GetChild<EnemyAnimator>();
     sprite = GetChild<AnimatedSprite2D>();
+    aiController = GetAiController();
 
     var attackRangeBox = GetChild<FCircle>();
     attackRangeBox.OnActorEntered += OnPlayerEntered;
@@ -39,10 +41,10 @@ public partial class EnemyCharacter : FCharacter {
   }
 
   private void OnPlayerEntered(FActor actor) {
-    GD.Print("Detect: " + actor.GetName());
+    aiController.MoveToActor(actor);
   }
 
   private void OnPlayerExited(FActor actor) {
-    GD.Print("Lose: " + actor.GetName());
+    aiController.ClearMoveTarget();
   }
 }

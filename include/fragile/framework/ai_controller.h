@@ -6,6 +6,8 @@
 #include <godot_cpp/classes/navigation_agent2d.hpp>
 #include <godot_cpp/classes/wrapped.hpp>
 
+#include <variant>
+
 namespace fragile::framework {
 
 class FAIController : public FController {
@@ -14,12 +16,32 @@ class FAIController : public FController {
 private:
 	NavigationAgent2D* navi_agent{ nullptr };
 
+	struct ActorTarget {
+		FActor* actor;
+	};
+
+	struct PointTarget {
+		Vector2 position;
+	};
+
+	struct NoTarget{};
+
+	using Target = std::variant<ActorTarget, PointTarget, NoTarget>;
+
+	Target move_target { NoTarget{} };
+
+	void try_to_move() const;
+	void try_to_move(const Vector2& target) const;
+
 protected:
 	static void _bind_methods();
 
 public:
 	void _notification(int p_what);
-	// TODO: movement
+
+	void move_to_actor(FActor* target);
+	void move_to_point(const Vector2& point);
+	void clear_move_target();
 
 	// TODO: focus
 };

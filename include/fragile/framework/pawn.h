@@ -84,6 +84,8 @@ public:
 	 */
 	[[nodiscard]] FController* get_controller() const;
 
+	[[nodiscard]] FAIController* get_ai_controller() const;
+
 	// FController::control() writes controller directly; the friendship keeps
 	// the accessor read-only for every other caller.
 	friend class FController;

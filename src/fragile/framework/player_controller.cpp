@@ -11,7 +11,6 @@ void FPlayerController::_bind_methods() {
 }
 
 void FPlayerController::_notification(int p_what) {
-	FController::_notification(p_what);
 	if (p_what == NOTIFICATION_PREDELETE) {
 		player_state = nullptr;
 	}

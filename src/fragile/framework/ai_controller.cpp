@@ -1,17 +1,37 @@
 #include "fragile/framework/ai_controller.h"
 
+#include "fragile/framework/pawn.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
 
 namespace fragile::framework {
 
+void FAIController::try_to_move() const {
+	if (const auto* actor = std::get_if<ActorTarget>(&move_target); actor != nullptr) {
+		try_to_move(actor->actor->get_global_position());
+	}
+	else if (const auto* point = std::get_if<PointTarget>(&move_target); point != nullptr) {
+		try_to_move(point->position);
+	}
+}
+
+void FAIController::try_to_move(const Vector2& target) const {
+	navi_agent->set_target_position(target);
+	const auto& next = navi_agent->get_next_path_position();
+	if (controlled_pawn != nullptr) {
+		const auto& input = next - controlled_pawn->get_global_position();
+		controlled_pawn->add_movement_input(input, 1.0f);
+	}
+}
+
 void FAIController::_bind_methods() {
+	ADD_METHOD(FAIController, move_to_actor, "actor");
+	ADD_METHOD(FAIController, move_to_point, "point");
+	ADD_METHOD(FAIController, clear_move_target);
 }
 
 void FAIController::_notification(int p_what) {
-	FController::_notification(p_what);
-
 	switch (p_what) {
 		case NOTIFICATION_READY: {
 			if (get_parent() != nullptr) {
@@ -19,14 +39,37 @@ void FAIController::_notification(int p_what) {
 			}
 
 			FRAGILE_RUNTIME_API;
+			set_physics_process(true);
 			if (navi_agent == nullptr) {
 				navi_agent = utils::get_first_child_of<NavigationAgent2D>(get_parent());
+			}
+			if (navi_agent == nullptr) {
+				print_error("No navigation agent found.");
 			}
 		} break;
 		case NOTIFICATION_PREDELETE: {
 			navi_agent = nullptr;
 		} break;
+		case NOTIFICATION_PHYSICS_PROCESS: {
+			try_to_move();
+		} break;
 	}
+}
+
+void FAIController::move_to_actor(FActor* target) {
+	if (target == nullptr) {
+		print_error("Null move target actor.");
+		return;
+	}
+
+	move_target = ActorTarget{ target };
+}
+void FAIController::move_to_point(const Vector2& point) {
+	move_target = PointTarget{ point };
+}
+
+void FAIController::clear_move_target() {
+	move_target = NoTarget{};
 }
 
 }	 // namespace fragile::framework

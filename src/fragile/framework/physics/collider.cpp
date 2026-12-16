@@ -55,8 +55,6 @@ void FCollider::set_debug_color(const Color& color) {
 }
 
 void FCollider::_notification(int p_what) {
-	FComponent::_notification(p_what);
-
 	switch (p_what) {
 		case NOTIFICATION_READY: {
 			listen_to_shape_change();

@@ -24,7 +24,7 @@
 		return;                                                                              \
 	}                                                                                      \
                                                                                          \
-	set_name("TerrainProfile");                                                            \
+	set_name(__NAME__);                                                                    \
 	scene_tree->get_root()->add_child(this)
 
 namespace fragile::utils {

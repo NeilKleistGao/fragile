@@ -19,7 +19,6 @@ protected:
 
 public:
 	void _notification(int p_what);
-
 	// TODO: movement
 
 	// TODO: focus

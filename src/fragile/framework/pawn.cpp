@@ -5,6 +5,7 @@
 #include "fragile/framework/controller.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
+#include "fragile/utils/type_check.h"
 
 namespace fragile::framework {
 
@@ -47,10 +48,13 @@ void FPawn::_notification(int p_what) {
 		} break;
 		case NOTIFICATION_READY: {
 			FRAGILE_RUNTIME_API;
-			if (is_ai_controlled && controller == nullptr) {
-				controller = memnew(FAIController);
-				controller->control(this);
-				add_child(controller);	// when the pawn is ready, the level is not.
+			if (is_ai_controlled) {
+				controller = utils::get_first_child_of<FAIController>(get_parent());
+				if (controller == nullptr) {
+					controller = memnew(FAIController);
+					controller->control(this);
+					add_child(controller);	// when the pawn is ready, the level is not.
+				}
 			}
 		} break;
 	}

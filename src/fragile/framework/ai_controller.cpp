@@ -20,8 +20,14 @@ void FAIController::try_to_move(const Vector2& target) const {
 	navi_agent->set_target_position(target);
 	const auto& next = navi_agent->get_next_path_position();
 	if (controlled_pawn != nullptr) {
-		const auto& input = next - controlled_pawn->get_global_position();
+		const auto& input = (next - controlled_pawn->get_global_position()).normalized();
 		controlled_pawn->add_movement_input(input, 1.0f);
+		if (Math::abs(input.x) >= Math::abs(input.y)) {
+			controlled_pawn->set_direction(Vector2{ input.x, 0 }.normalized());
+		}
+		else {
+			controlled_pawn->set_direction(Vector2{ 0, input.y }.normalized());
+		}
 	}
 }
 

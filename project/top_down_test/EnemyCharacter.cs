@@ -32,6 +32,7 @@ public partial class EnemyCharacter : FCharacter {
   public override void _PhysicsProcess(double delta) {
     animator.CurrentSpeed = movementComponent.GetCurrentSpeed();
     animator.SetBlendSpace2DParameter("idle", GetDirection());
+    animator.SetBlendSpace2DParameter("move", GetDirection());
     if (GetDirection() == Vector2.Left) {
       sprite.FlipH = true;
     }

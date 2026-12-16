@@ -71,6 +71,114 @@ region = Rect2(64, 64, 32, 32)
 atlas = ExtResource("1_y7ylx")
 region = Rect2(96, 64, 32, 32)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_5jupb"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_se3mw"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_222cn"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73vcj"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_868b7"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(128, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ft1w"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(160, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73kqw"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wxnl2"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jj74u"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qm8rw"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mjwvg"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(128, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1d05"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(160, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0llul"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(192, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2xvg"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4kove"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p1dba"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gfwd"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tjd7g"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(128, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nwdjk"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(160, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s3v2e"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(192, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7iw6y"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bkkuj"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7hh5c"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mkn4s"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iy032"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(128, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g70rc"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(160, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dm7dm"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(192, 256, 32, 32)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_murgy"]
 animations = [{
 "frames": [{
@@ -140,6 +248,107 @@ animations = [{
 "loop": 1,
 "name": &"idle_up",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5jupb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_se3mw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_222cn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73vcj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_868b7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ft1w")
+}],
+"loop": 1,
+"name": &"move_down",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73kqw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wxnl2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jj74u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qm8rw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mjwvg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1d05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0llul")
+}],
+"loop": 1,
+"name": &"move_left",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2xvg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4kove")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p1dba")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5gfwd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tjd7g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nwdjk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s3v2e")
+}],
+"loop": 1,
+"name": &"move_right",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7iw6y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bkkuj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7hh5c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mkn4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iy032")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g70rc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dm7dm")
+}],
+"loop": 1,
+"name": &"move_up",
+"speed": 12.0
 }]
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_y7ylx"]
@@ -168,13 +377,50 @@ blend_point_3/node = SubResource("FFlipbookState_3jpwy")
 blend_point_3/pos = Vector2(1, 0)
 blend_point_3/name = &"idle_right"
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_y7ylx"]
+[sub_resource type="FFlipbookState" id="FFlipbookState_wgb80"]
+animation_name = &"move_down"
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_h3nxp"]
+animation_name = &"move_up"
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_8xb1p"]
+animation_name = &"move_left"
+
+[sub_resource type="FFlipbookState" id="FFlipbookState_8f0p4"]
+animation_name = &"move_right"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_bfoyi"]
+blend_mode = 1
+blend_point_0/node = SubResource("FFlipbookState_wgb80")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_0/name = &"move_down"
+blend_point_1/node = SubResource("FFlipbookState_h3nxp")
+blend_point_1/pos = Vector2(0, -1)
+blend_point_1/name = &"move_up"
+blend_point_2/node = SubResource("FFlipbookState_8xb1p")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_2/name = &"move_left"
+blend_point_3/node = SubResource("FFlipbookState_8f0p4")
+blend_point_3/pos = Vector2(1, 0)
+blend_point_3/name = &"move_right"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bfoyi"]
 advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3jpwy"]
+advance_mode = 2
+advance_expression = "CurrentSpeed > 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wgb80"]
+advance_mode = 2
+advance_expression = "CurrentSpeed <= 0.1"
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_mek5e"]
 states/idle/node = SubResource("AnimationNodeBlendSpace2D_y7ylx")
 states/idle/position = Vector2(373.2, 99.84)
-transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_y7ylx")]
+states/move/node = SubResource("AnimationNodeBlendSpace2D_bfoyi")
+states/move/position = Vector2(589.2, 100.32)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_bfoyi"), "idle", "move", SubResource("AnimationNodeStateMachineTransition_3jpwy"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_wgb80")]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1ag3w"]
 radius = 50.0
@@ -206,6 +452,7 @@ script = ExtResource("3_bfoyi")
 [node name="AnimationTree" type="AnimationTree" parent="Animator" unique_id=1570410932]
 tree_root = SubResource("AnimationNodeStateMachine_mek5e")
 parameters/idle/blend_position = Vector2(0, 0)
+parameters/move/blend_position = Vector2(0, 0)
 
 [node name="AttackRange" type="FCircle" parent="." unique_id=753010272]
 collision_mode = 1

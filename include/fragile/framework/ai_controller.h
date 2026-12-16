@@ -5,7 +5,6 @@
 
 #include <godot_cpp/classes/navigation_agent2d.hpp>
 #include <godot_cpp/classes/wrapped.hpp>
-
 #include <variant>
 
 namespace fragile::framework {
@@ -24,11 +23,11 @@ private:
 		Vector2 position;
 	};
 
-	struct NoTarget{};
+	struct NoTarget {};
 
 	using Target = std::variant<ActorTarget, PointTarget, NoTarget>;
 
-	Target move_target { NoTarget{} };
+	Target move_target{ NoTarget{} };
 
 	void try_to_move() const;
 	void try_to_move(const Vector2& target) const;

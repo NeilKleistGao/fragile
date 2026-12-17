@@ -22,6 +22,81 @@ void FCollider::_bind_methods() {
 
 	ADD_SIGNAL(MethodInfo("on_actor_entered", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
 	ADD_SIGNAL(MethodInfo("on_actor_exited", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
+	ADD_SIGNAL(MethodInfo("actor_collision_begun", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
+	ADD_SIGNAL(MethodInfo("actor_collision_ended", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
+}
+
+void FCollider::begin_collision_step() {
+	for (const auto& p : colliding_colliders) {
+		colliding_colliders[p.key] += 1;
+	}
+}
+
+void FCollider::record_collisions(FActor* actor, const TypedArray<FCollider>& contacts) {
+	for (const auto& contact : contacts) {
+		if (auto* collider = cast_to<FCollider>(contact); collider != nullptr) {
+			const uint64_t id = collider->get_instance_id();
+			if (!colliding_colliders.has(id)) {
+				colliding_colliders.insert(id, 0);
+				collider->emit_actor_collision_signal(actor, true);
+			}
+			else {
+				colliding_colliders[id] = 0;
+			}
+		}
+	}
+}
+
+void FCollider::try_end_collisions(FActor* actor) {
+	TypedArray<uint64_t> dead_index{};
+	for (const auto& p : colliding_colliders) {
+		// A zero-length sweep after velocity projection does not mean contact ended.
+		if (p.value > 1) {
+			if (auto* collider = cast_to<FCollider>(ObjectDB::get_instance(p.key)); collider != nullptr) {
+				collider->emit_actor_collision_signal(actor, false);
+			}
+
+			dead_index.push_back(p.key);
+		}
+	}
+
+	for (const uint64_t id : dead_index) {
+		colliding_colliders.erase(id);
+	}
+}
+
+void FCollider::try_enter_areas(FActor* actor, const Rect2& rect) {
+	for (const auto& p : entered_areas) {
+		entered_areas[p.key] = false;
+	}
+
+	const auto areas = FPhysicsWorld::get_singleton()->detect_all(rect, collision_mask);
+	for (const auto& node : areas) {
+		if (auto* collider = cast_to<FCollider>(node); collider != nullptr) {
+			if (!entered_areas.has(collider->get_instance_id())) {
+				entered_areas.insert(collider->get_instance_id(), true);
+				collider->emit_actor_entered_signal(actor, true);
+			}
+			else {
+				entered_areas[collider->get_instance_id()] = true;
+			}
+		}
+	}
+
+	TypedArray<uint64_t> dead_index{};
+	for (const auto& p : entered_areas) {
+		if (!p.value) {
+			if (auto* area = cast_to<FCollider>(ObjectDB::get_instance(p.key)); area != nullptr) {
+				area->emit_actor_entered_signal(actor, false);
+			}
+
+			dead_index.push_back(p.key);
+		}
+	}
+
+	for (const uint64_t id : dead_index) {
+		entered_areas.erase(id);
+	}
 }
 
 StringName FCollider::get_shape_class_name() const {
@@ -96,6 +171,10 @@ bool FCollider::detect_aabb(const Rect2& aabb, uint32_t mask) const {
 
 void FCollider::emit_actor_entered_signal(FActor* actor, bool is_entered) {
 	emit_signal(is_entered ? StringName{ "on_actor_entered" } : StringName{ "on_actor_exited" }, actor);
+}
+
+void FCollider::emit_actor_collision_signal(FActor* actor, bool is_begun) {
+	emit_signal(is_begun ? StringName{ "actor_collision_begun" } : StringName{ "actor_collision_ended" }, actor);
 }
 
 std::optional<PackedVector2Array> FCollider::intersects_segment([[maybe_unused]] const Vector2& from, [[maybe_unused]] const Vector2& to) const {

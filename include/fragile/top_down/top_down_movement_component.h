@@ -4,7 +4,6 @@
 #include "../framework/info.h"
 #include "fragile/framework/physics/aabb.h"
 
-#include <godot_cpp/templates/hash_map.hpp>
 #include <variant>
 
 namespace fragile::framework {
@@ -25,10 +24,10 @@ using FInfo = framework::FInfo;
  * actors (FPhysicsWorld::hit_all with the pawn's collision_mask). At a contact
  * the component removes velocity into the surface and continues the remaining
  * displacement along the collision tangent for up to the configured number of
- * iterations. Parent it under an
- * FPawn to make the movement input gathered by a controller - typically
- * FTopDownController - take effect; it works with any source of movement
- * input.
+ * iterations. Collision and area-overlap signals are delegated to FCollider.
+ * Parent it under an FPawn to make the movement input gathered by a controller
+ * - typically FTopDownController - take effect; it works with any source of
+ * movement input.
  */
 class FTopDownMovementComponent : public FInfo {
 	GDCLASS(FTopDownMovementComponent, FInfo)
@@ -100,8 +99,6 @@ private:
 
 	NodePath aabb_path{};
 
-	HashMap<uint64_t, bool> entered_areas{};
-
 	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.
 	 *
@@ -171,8 +168,6 @@ private:
 	 *         corner_correctness describes the most recent blocking contact.
 	 */
 	collision_result move_and_collide(framework::FPawn& pawn, const Vector2& axis, const Vector2& distance);
-
-	void try_enter_areas(framework::FPawn& pawn);
 
 protected:
 	static void _bind_methods();

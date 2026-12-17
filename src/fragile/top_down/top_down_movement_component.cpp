@@ -1,15 +1,12 @@
 #include "fragile/top_down/top_down_movement_component.h"
 
-#include "fragile/framework/level.h"
 #include "fragile/framework/pawn.h"
 #include "fragile/framework/physics/aabb.h"
 #include "fragile/framework/physics/physics_world.h"
-#include "fragile/framework/world.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/math.h"
 #include "fragile/utils/register_helper.h"
 
-#include <algorithm>
 #include <bitset>
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/core/print_string.hpp>
@@ -118,6 +115,7 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 
 			std::bitset<4> hit_masks;
 			TypedArray<Vector2> contact_normals;
+			TypedArray<framework::physics::FCollider> contact_colliders;
 			float progress = 1.0f;
 			bool blocked = false;
 			for (int i = 0; i < old_sensors.size(); ++i) {
@@ -142,9 +140,13 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 						progress = hit_progress;
 						hit_masks.reset();
 						contact_normals.clear();
+						contact_colliders.clear();
 					}
 					blocked = true;
 					hit_masks.set(i);
+					if (auto* collider = res->get_hit_collider(); collider != nullptr) {
+						contact_colliders.push_back(collider);
+					}
 					bool known_normal = false;
 					for (const Vector2 contact_normal : contact_normals) {
 						if (contact_normal.dot(normal) > 0.9999f) {
@@ -157,6 +159,8 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 					}
 				}
 			}
+
+			aabb->record_collisions(&pawn, contact_colliders);
 
 			if (!blocked) {
 				pawn.set_position(start + remaining_distance);
@@ -206,45 +210,6 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 	return Moved{ length };
 }
 
-void FTopDownMovementComponent::try_enter_areas(framework::FPawn& pawn) {
-	if (aabb != nullptr) {
-		const auto rect = aabb->get_rect();
-		const uint32_t mask = aabb->get_collision_mask();
-
-		for (const auto& p : entered_areas) {
-			entered_areas[p.key] = false;
-		}
-
-		const auto areas = framework::physics::FPhysicsWorld::get_singleton()->detect_all(rect, mask);
-		for (const auto& node : areas) {
-			if (auto* collider = cast_to<framework::physics::FCollider>(node); collider != nullptr) {
-				if (!entered_areas.has(collider->get_instance_id())) {
-					entered_areas.insert(collider->get_instance_id(), true);
-					collider->emit_actor_entered_signal(&pawn, true);
-				}
-				else {
-					entered_areas[collider->get_instance_id()] = true;
-				}
-			}
-		}
-
-		TypedArray<uint64_t> dead_index{};
-		for (const auto& p : entered_areas) {
-			if (!p.value) {
-				if (auto* area = cast_to<framework::physics::FCollider>(ObjectDB::get_instance(p.key)); area != nullptr) {
-					area->emit_actor_entered_signal(&pawn, false);
-				}
-
-				dead_index.push_back(p.key);
-			}
-		}
-
-		for (const uint64_t id : dead_index) {
-			entered_areas.erase(id);
-		}
-	}
-}
-
 void FTopDownMovementComponent::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
@@ -261,6 +226,10 @@ void FTopDownMovementComponent::_notification(int p_what) {
 			float moved_x = 0.0f;
 			float moved_y = 0.0f;
 			if (auto* pawn = cast_to<framework::FPawn>(get_actor()); pawn != nullptr) {
+				if (aabb != nullptr) {
+					aabb->begin_collision_step();
+				}
+
 				const auto movement = pawn->consume_movement();
 				if (Math::abs(movement.x) <= 0.001 && Math::abs(velocity.x) > 0.0f) {
 					moved_x = apply_friction(*pawn, -(velocity.x * Vector2{ 1.0f, 0.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
@@ -276,7 +245,10 @@ void FTopDownMovementComponent::_notification(int p_what) {
 					moved_y = move_along(*pawn, Vector2{ 0.0f, 1.0f }, movement.y, delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
 				}
 
-				try_enter_areas(*pawn);
+				if (aabb != nullptr) {
+					aabb->try_end_collisions(pawn);
+					aabb->try_enter_areas(pawn, aabb->get_rect());
+				}
 			}
 
 			current_speed = delta > 0.0f ? Vector2{ moved_x, moved_y }.length() / delta : 0.0f;

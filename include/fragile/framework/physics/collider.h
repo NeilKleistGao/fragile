@@ -6,6 +6,7 @@
 #include "hit_result.h"
 
 #include <godot_cpp/classes/shape2d.hpp>
+#include <godot_cpp/templates/hash_map.hpp>
 #include <optional>
 
 namespace fragile::framework::physics {
@@ -41,6 +42,27 @@ private:
 	 * layers (e.g. FTopDownMovementComponent through FPhysicsWorld::hit_all()).
 	 */
 	uint32_t collision_mask{ 0 };
+
+	/**
+	 * @brief Instance IDs of query colliders currently overlapped by this collider.
+	 *
+	 * Values are reset to @c false at the start of try_enter_areas() and marked
+	 * @c true for every area still overlapping; entries remaining @c false emit
+	 * @c on_actor_exited and are removed.
+	 */
+	HashMap<uint64_t, bool> entered_areas{};
+
+	/**
+	 * @brief Instance IDs of solid colliders currently in contact with this collider.
+	 *
+	 * Each entry counts consecutive physics steps without a recorded contact
+	 * (incremented by begin_collision_step() and reset to 0 by
+	 * record_collisions()). A 1-step grace window absorbs the zero-length sweep
+	 * after velocity projection while pushing against an obstacle; entries
+	 * exceeding 1 emit @c actor_collision_ended and are removed by
+	 * try_end_collisions().
+	 */
+	HashMap<uint64_t, uint32_t> colliding_colliders{};
 
 	/**
 	 * @brief Connects the shape's "changed" signal to queue_redraw().
@@ -136,7 +158,60 @@ public:
 	/** @brief Returns the 2D physics layers this actor's own queries look for. */
 	[[nodiscard]] uint32_t get_collision_mask() const { return collision_mask; }
 
+	/**
+	 * @brief Advances the missed-step counter for all active solid contacts.
+	 *
+	 * Call once at the start of a movement physics step before any collision
+	 * sweeps run, paired with record_collisions() and try_end_collisions().
+	 */
+	void begin_collision_step();
+
+	/**
+	 * @brief Records solid contacts hit during a movement sweep.
+	 *
+	 * Inserts newly contacted colliders into colliding_colliders and emits
+	 * @c actor_collision_begun on each of them; resets the missed-step counter
+	 * to 0 for already-tracked contacts.
+	 *
+	 * @param actor Moving actor passed as the signal argument.
+	 * @param contacts Colliders hit at the earliest contact time of the sweep.
+	 */
+	void record_collisions(FActor* actor, const TypedArray<FCollider>& contacts);
+
+	/**
+	 * @brief Ends active solid contacts that have missed more than one step.
+	 *
+	 * Call at the end of a movement physics step after all sweeps complete.
+	 * Emits @c actor_collision_ended on every tracked collider whose counter
+	 * exceeded 1 (tolerating a single zero-length sweep after velocity
+	 * projection) and removes it from colliding_colliders.
+	 *
+	 * @param actor Moving actor passed as the signal argument.
+	 */
+	void try_end_collisions(FActor* actor);
+
+	/**
+	 * @brief Updates area overlaps for @p rect and emits enter/exit signals.
+	 *
+	 * Queries FPhysicsWorld::detect_all() against @c collision_mask, emits
+	 * @c on_actor_entered on newly overlapped query colliders, and emits
+	 * @c on_actor_exited on previously overlapped ones no longer intersecting
+	 * @p rect.
+	 *
+	 * @param actor Actor passed as the signal argument.
+	 * @param rect Global-space bounding rectangle to test for overlaps.
+	 */
+	void try_enter_areas(FActor* actor, const Rect2& rect);
+
 	void emit_actor_entered_signal(FActor* actor, bool is_entered);
+
+	/**
+	 * @brief Emits @c actor_collision_begun or @c actor_collision_ended for @p actor.
+	 *
+	 * @param actor Actor involved in the collision.
+	 * @param is_begun @c true to emit @c actor_collision_begun, @c false for @c actor_collision_ended.
+	 */
+	void emit_actor_collision_signal(FActor* actor, bool is_begun);
 };
 
 }	 // namespace fragile::framework::physics

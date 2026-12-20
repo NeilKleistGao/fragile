@@ -1,6 +1,5 @@
 #include "fragile/framework/level.h"
 
-#include "fragile/framework/actor.h"
 #include "fragile/framework/character.h"
 #include "fragile/framework/game_mode.h"
 #include "fragile/framework/world.h"
@@ -11,8 +10,6 @@
 namespace fragile::framework {
 
 void FLevel::_bind_methods() {
-	ADD_METHOD(FLevel, add_actor, "actor");
-	ADD_METHOD(FLevel, remove_actor, "actor");
 	ADD_PREFAB_PROPERTY(FLevel, override_game_mode);
 }
 
@@ -48,8 +45,8 @@ void FLevel::spawn_player_with_controller() {
 
 		player = character;
 		player->set_position(sp->get_position());
-		add_actor(player);
-		remove_actor(sp);
+		add_child(player);
+		remove_child(sp);
 		sp->queue_free();
 	}
 
@@ -82,38 +79,6 @@ FSpawnPoint* FLevel::load_spawn_point() const {
 	return nullptr;
 }
 
-void FLevel::add_actor(FActor* actor) {
-	if (actor == nullptr) {
-		return;
-	}
-
-	for (const auto& v : actors) {
-		if (const auto* act = cast_to<FActor>(v.get_validated_object()); act != nullptr && act->get_name() == actor->get_name()) {
-			print_error(String("Duplicate actor name: ") + actor->get_name());
-			return;
-		}
-	}
-
-	actors.append(actor);
-	if (actor->get_parent() == nullptr) {	 // an actor that already has a parent is only registered, not re-parented
-		add_child(actor);
-	}
-}
-
-void FLevel::remove_actor(FActor* actor) {
-	if (actor == nullptr) {
-		return;
-	}
-
-	for (int64_t i = 0; i < actors.size(); ++i) {
-		if (cast_to<FActor>(actors[i].get_validated_object()) == actor) {
-			actors.remove_at(i);
-			remove_child(actor);
-			return;
-		}
-	}
-}
-
 void FLevel::set_override_game_mode(const Ref<PackedScene>& prefab) {
 	if (prefab.is_null()) {
 		override_game_mode = nullptr;
@@ -136,12 +101,6 @@ void FLevel::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
 			FRAGILE_RUNTIME_API;
-
-			for (const auto& node : get_children()) {
-				if (auto* actor = cast_to<FActor>(node); actor != nullptr) {
-					add_actor(actor);
-				}
-			}
 
 			spawn_game_mode();
 			if (game_mode != nullptr) {

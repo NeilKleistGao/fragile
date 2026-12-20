@@ -8,6 +8,7 @@
 #include "hit_result.h"
 
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/templates/hash_map.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 
 namespace fragile::framework::physics {
@@ -16,7 +17,8 @@ class FPhysicsWorld : public Node, IMPLEMENTS(ISingleton<FPhysicsWorld>) {
 	GDCLASS(FPhysicsWorld, Node);
 
 private:
-	Array colliders{};
+	TypedArray<uint64_t> colliders{};
+	HashMap<uint64_t, int64_t> collider_indices{};
 
 protected:
 	static void _bind_methods();
@@ -40,20 +42,20 @@ public:
 	/**
 	 * @brief Returns every collidable actor hit by a segment query.
 	 *
-	 * Walks all registered colliders in insertion order and appends every
-	 * non-empty hit_segment() result. Freed colliders still listed are skipped.
+	 * Walks all registered in-tree colliders and appends every non-empty
+	 * hit_segment() result. Freed or out-of-tree colliders are skipped.
 	 *
 	 * @param from Global-space start of the segment.
 	 * @param to Global-space end of the segment.
 	 * @param mask Collision layers the query is interested in.
-	 * @return All hit results in collider registration order; empty when none hit.
+	 * @return All hit results; empty when none hit.
 	 */
 	[[nodiscard]] TypedArray<FHitResult> hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const;
 
 	[[nodiscard]] Array detect_all(const Rect2& aabb, uint32_t mask) const;
 
-	void register_collider(const FCollider* collider) { colliders.append(collider); }
-	void unregister_collider(const FCollider* collider);
+	void register_collider(const FCollider& collider);
+	void unregister_collider(const FCollider& collider);
 };
 
 }	 // namespace fragile::framework::physics

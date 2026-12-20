@@ -17,6 +17,7 @@ void FPhysicsWorld::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_PREDELETE: {
 			colliders.clear();
+			collider_indices.clear();
 			predelete("PhysicsWorld");
 		} break;
 	}
@@ -37,8 +38,8 @@ FPhysicsWorld* FPhysicsWorld::get_singleton() {
 TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const {
 	TypedArray<FHitResult> results;
 	// TODO: wipe out invisible ones (outside the screen)
-	for (const auto& v : colliders) {
-		if (const auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr) {
+	for (const uint64_t id : colliders) {
+		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree()) {
 			if (Ref<FHitResult> res = collider->hit_segment(from, to, mask); !res.is_null()) {
 				results.push_back(res);
 			}
@@ -51,8 +52,8 @@ TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2
 Array FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
 	Array results;
 	// TODO: wipe out invisible ones (outside the screen)
-	for (const auto& v : colliders) {
-		if (const auto* collider = cast_to<FCollider>(v.get_validated_object()); collider != nullptr && collider->detect_aabb(aabb, mask)) {
+	for (const uint64_t id : colliders) {
+		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree() && collider->detect_aabb(aabb, mask)) {
 			results.push_back(collider);
 		}
 	}
@@ -60,13 +61,33 @@ Array FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
 	return results;
 }
 
-void FPhysicsWorld::unregister_collider(const FCollider* collider) {
-	for (int i = 0; i < colliders.size(); ++i) {
-		if (const auto* c = cast_to<FCollider>(colliders[i].get_validated_object()); c != nullptr && c->get_instance_id() == collider->get_instance_id()) {
-			colliders.remove_at(i);
-			break;
-		}
+void FPhysicsWorld::register_collider(const FCollider& collider) {
+	const uint64_t id = collider.get_instance_id();
+	if (collider_indices.has(id)) {
+		return;
 	}
+
+	collider_indices.insert(id, colliders.size());
+	colliders.push_back(id);
+}
+
+void FPhysicsWorld::unregister_collider(const FCollider& collider) {
+	const uint64_t id = collider.get_instance_id();
+	const auto it = collider_indices.find(id);
+	if (it == collider_indices.end()) {
+		return;
+	}
+
+	const int64_t index = it->value;
+	const int64_t last_index = colliders.size() - 1;
+	if (index != last_index) {
+		const uint64_t last_id = colliders[last_index];
+		colliders[index] = last_id;
+		collider_indices[last_id] = index;
+	}
+
+	colliders.pop_back();
+	collider_indices.erase(id);
 }
 
 }	 // namespace fragile::framework::physics

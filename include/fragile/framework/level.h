@@ -6,11 +6,9 @@
 
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
-#include <godot_cpp/variant/array.hpp>
 
 namespace fragile::framework {
 
-class FActor;
 class FCharacter;
 class FController;
 class FGameMode;
@@ -25,24 +23,12 @@ class FGameMode;
  * A level also spawns and owns its game mode: at ready it instantiates
  * override_game_mode when set, or else the current world's game_mode_prefab,
  * then spawns the player character, controller and player state described
- * by that game mode. At runtime every FActor child of this level is
- * registered as an actor at ready, and the spawned player character is
- * registered when it
- * spawns; the game mode and the controller are plain FInfo nodes and stay
- * unregistered.
+ * by that game mode.
  */
 class FLevel : public Node2D {
 	GDCLASS(FLevel, Node2D)
 
 private:
-	/**
-	 * @brief Actors registered through add_actor(), in insertion order.
-	 *
-	 * Holds raw FActor pointers; an entry is not removed automatically when
-	 * its actor is freed, so readers must skip invalid entries.
-	 */
-	Array actors;
-
 	/**
 	 * @brief Scene whose root derives from FGameMode, overriding the world default.
 	 *
@@ -93,11 +79,10 @@ private:
 	 * spawns nothing for that side, without printing an error; a controller
 	 * without a usable player state reports an error.
 	 *
-	 * Each spawned node is added as a child of this level; the character is
-	 * additionally registered as an actor (add_actor()), and the spawn point
-	 * it consumed is unregistered with remove_actor() and then freed by the
-	 * caller. The controller takes control of the character once both exist
-	 * and adopts the player state (FPlayerController::set_player_state).
+	 * Each spawned node is added as a child of this level, and the spawn point
+	 * consumed while placing the character is removed from the tree and freed.
+	 * The controller takes control of the character once both exist and adopts
+	 * the player state (FPlayerController::set_player_state).
 	 */
 	void spawn_player_with_controller();
 
@@ -105,40 +90,16 @@ private:
 	 * @brief Returns the first FSpawnPoint child of this level.
 	 *
 	 * Used by spawn_player_with_controller(): the player character starts at
-	 * the spawn point's position and the point is then unregistered with
-	 * remove_actor() and freed by the caller.
+	 * the spawn point's position and the point is then removed and freed.
 	 *
 	 * @return The spawn point, or @c nullptr when the level has none.
 	 */
 	[[nodiscard]] FSpawnPoint* load_spawn_point() const;
 
-	/**
-	 * @brief Unregisters @p actor and removes it from the tree without freeing it.
-	 *
-	 * Used when a registered actor is about to be freed (the spawn point
-	 * consumed while spawning the player), so the list does not keep a
-	 * dangling entry. The caller frees the actor afterwards.
-	 *
-	 * @param actor Actor to remove; @c nullptr and unregistered actors are ignored.
-	 */
-	void remove_actor(FActor* actor);
-
 protected:
 	static void _bind_methods();
 
 public:
-	/**
-	 * @brief Registers @p actor and adds it as a child node.
-	 *
-	 * Does nothing when @p actor is @c nullptr. A name already used by a
-	 * registered actor - including registering the same actor twice - is
-	 * refused with an error and nothing is added. An actor that already has
-	 * a parent is registered without being re-parented.
-	 *
-	 * @param actor Actor to attach to this level; @c nullptr is ignored.
-	 */
-	void add_actor(FActor* actor);
-
 	/**
 	 * @brief Sets the scene used as this level's game mode.
 	 *

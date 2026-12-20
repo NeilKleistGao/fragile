@@ -52,7 +52,7 @@ void FCollider::try_end_collisions(FActor* actor) {
 	for (const auto& p : colliding_colliders) {
 		// A zero-length sweep after velocity projection does not mean contact ended.
 		if (p.value > 1) {
-			if (auto* collider = cast_to<FCollider>(ObjectDB::get_instance(p.key)); collider != nullptr) {
+			if (auto* collider = cast_to<FCollider>(ObjectDB::get_instance(p.key)); collider != nullptr && collider->is_inside_tree()) {
 				collider->emit_actor_collision_signal(actor, false);
 			}
 
@@ -86,7 +86,7 @@ void FCollider::try_enter_areas(FActor* actor, const Rect2& rect) {
 	TypedArray<uint64_t> dead_index{};
 	for (const auto& p : entered_areas) {
 		if (!p.value) {
-			if (auto* area = cast_to<FCollider>(ObjectDB::get_instance(p.key)); area != nullptr) {
+			if (auto* area = cast_to<FCollider>(ObjectDB::get_instance(p.key)); area != nullptr && area->is_inside_tree()) {
 				area->emit_actor_entered_signal(actor, false);
 			}
 
@@ -131,18 +131,28 @@ void FCollider::set_debug_color(const Color& color) {
 
 void FCollider::_notification(int p_what) {
 	switch (p_what) {
+		case NOTIFICATION_ENTER_TREE: {
+			FRAGILE_RUNTIME_API;
+			if (auto* pw = FPhysicsWorld::get_singleton(); pw != nullptr) {
+				pw->register_collider(*this);
+			}
+		} break;
 		case NOTIFICATION_READY: {
 			listen_to_shape_change();
 			queue_redraw();
+		} break;
+		case NOTIFICATION_EXIT_TREE: {
+			entered_areas.clear();
+			colliding_colliders.clear();
 
 			FRAGILE_RUNTIME_API;
 			if (auto* pw = FPhysicsWorld::get_singleton(); pw != nullptr) {
-				pw->register_collider(this);
+				pw->unregister_collider(*this);
 			}
 		} break;
 		case NOTIFICATION_PREDELETE: {
 			if (auto* pw = FPhysicsWorld::get_singleton(); pw != nullptr) {
-				pw->unregister_collider(this);
+				pw->unregister_collider(*this);
 			}
 		} break;
 	}

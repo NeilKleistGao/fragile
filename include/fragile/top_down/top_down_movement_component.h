@@ -236,6 +236,14 @@ public:
 	/** @brief Returns whether a blocked step may slide the pawn around obstacle corners. */
 	[[nodiscard]] bool get_enable_corner_correctness() const { return enable_corner_correctness; }
 
+	/**
+	 * @brief Immediately zeroes velocity, applied speed and any queued pawn movement input.
+	 *
+	 * Called automatically on NOTIFICATION_EXIT_TREE so a pawn leaving the tree
+	 * (e.g. room deactivation) does not carry stale momentum when it re-enters.
+	 */
+	void stop_movement();
+
 	void set_aabb_path(const NodePath& path) { aabb_path = path; }
 	[[nodiscard]] NodePath get_aabb_path() const { return aabb_path; }
 };

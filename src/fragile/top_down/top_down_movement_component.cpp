@@ -210,6 +210,14 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 	return Moved{ length };
 }
 
+void FTopDownMovementComponent::stop_movement() {
+	velocity.zero();
+	current_speed = 0.0f;
+	if (auto* pawn = cast_to<framework::FPawn>(get_actor()); pawn != nullptr) {
+		(void)pawn->consume_movement();
+	}
+}
+
 void FTopDownMovementComponent::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {
@@ -217,6 +225,14 @@ void FTopDownMovementComponent::_notification(int p_what) {
 			// NOTIFICATION_PHYSICS_PROCESS is only delivered while physics processing is on.
 			set_physics_process(true);
 			aabb = get_node<framework::physics::FAABB>(aabb_path);
+		} break;
+
+		case NOTIFICATION_EXIT_TREE: {
+			stop_movement();
+		} break;
+
+		case NOTIFICATION_PREDELETE: {
+			aabb = nullptr;
 		} break;
 
 		case NOTIFICATION_PHYSICS_PROCESS: {

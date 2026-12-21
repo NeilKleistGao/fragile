@@ -64,6 +64,9 @@ void FPawn::_notification(int p_what) {
 			}
 			ai_controller->control(this);
 		} break;
+		case NOTIFICATION_EXIT_TREE: {
+			movement.zero();
+		} break;
 	}
 }
 

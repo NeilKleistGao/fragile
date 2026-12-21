@@ -7,9 +7,14 @@
 
 namespace fragile::framework {
 
-void FAIController::try_to_move() const {
-	if (const auto* actor = std::get_if<ActorTarget>(&move_target); actor != nullptr) {
-		try_to_move(actor->actor->get_global_position());
+void FAIController::try_to_move() {
+	if (const auto* target = std::get_if<ActorTarget>(&move_target); target != nullptr) {
+		if (const auto* actor = cast_to<FActor>(ObjectDB::get_instance(target->actor_id)); actor != nullptr && actor->is_inside_tree()) {
+			try_to_move(actor->get_global_position());
+		}
+		else {
+			clear_move_target();
+		}
 	}
 	else if (const auto* point = std::get_if<PointTarget>(&move_target); point != nullptr) {
 		try_to_move(point->position);
@@ -17,17 +22,19 @@ void FAIController::try_to_move() const {
 }
 
 void FAIController::try_to_move(const Vector2& target) const {
+	if (navi_agent == nullptr || controlled_pawn == nullptr) {
+		return;
+	}
+
 	navi_agent->set_target_position(target);
 	const auto& next = navi_agent->get_next_path_position();
-	if (controlled_pawn != nullptr) {
-		const auto& input = (next - controlled_pawn->get_global_position()).normalized();
-		controlled_pawn->add_movement_input(input, 1.0f);
-		if (Math::abs(input.x) >= Math::abs(input.y)) {
-			controlled_pawn->set_direction(Vector2{ input.x, 0 }.normalized());
-		}
-		else {
-			controlled_pawn->set_direction(Vector2{ 0, input.y }.normalized());
-		}
+	const auto& input = (next - controlled_pawn->get_global_position()).normalized();
+	controlled_pawn->add_movement_input(input, 1.0f);
+	if (Math::abs(input.x) >= Math::abs(input.y)) {
+		controlled_pawn->set_direction(Vector2{ input.x, 0 }.normalized());
+	}
+	else {
+		controlled_pawn->set_direction(Vector2{ 0, input.y }.normalized());
 	}
 }
 
@@ -53,7 +60,11 @@ void FAIController::_notification(int p_what) {
 				print_error("No navigation agent found.");
 			}
 		} break;
+		case NOTIFICATION_EXIT_TREE: {
+			clear_move_target();
+		} break;
 		case NOTIFICATION_PREDELETE: {
+			clear_move_target();
 			navi_agent = nullptr;
 		} break;
 		case NOTIFICATION_PHYSICS_PROCESS: {
@@ -68,7 +79,7 @@ void FAIController::move_to_actor(FActor* target) {
 		return;
 	}
 
-	move_target = ActorTarget{ target };
+	move_target = ActorTarget{ target->get_instance_id() };
 }
 void FAIController::move_to_point(const Vector2& point) {
 	move_target = PointTarget{ point };

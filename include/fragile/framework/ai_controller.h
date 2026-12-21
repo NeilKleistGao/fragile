@@ -3,6 +3,7 @@
 
 #include "controller.h"
 
+#include <cstdint>
 #include <godot_cpp/classes/navigation_agent2d.hpp>
 #include <godot_cpp/classes/wrapped.hpp>
 #include <variant>
@@ -16,7 +17,7 @@ private:
 	NavigationAgent2D* navi_agent{ nullptr };
 
 	struct ActorTarget {
-		FActor* actor;
+		uint64_t actor_id;
 	};
 
 	struct PointTarget {
@@ -29,7 +30,7 @@ private:
 
 	Target move_target{ NoTarget{} };
 
-	void try_to_move() const;
+	void try_to_move();
 	void try_to_move(const Vector2& target) const;
 
 protected:

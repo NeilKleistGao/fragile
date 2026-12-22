@@ -1,4 +1,4 @@
-#include "../../../../include/fragile/framework/physics/aabb.h"
+#include "fragile/framework/physics/aabb.h"
 
 #include "fragile/framework/actor.h"
 #include "fragile/utils/editor.h"

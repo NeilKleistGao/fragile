@@ -23,23 +23,27 @@ FAnimator::FAnimator() {
 }
 
 void FAnimator::_notification(int p_what) {
-	if (p_what != NOTIFICATION_READY) {
-		return;
+	switch (p_what) {
+		case NOTIFICATION_READY: {
+			animation_tree = utils::init_with<AnimationTree>(this, "AnimationTree");
+
+			FRAGILE_RUNTIME_API;
+
+			if (animation_tree == nullptr) {
+				animation_tree = utils::get_first_child_of<AnimationTree>(this);
+				if (animation_tree == nullptr) {
+					print_error("no animation tree for animator.");
+					return;
+				}
+			}
+
+			animation_tree->set_advance_expression_base_node(animation_tree->get_path_to(this));
+		} break;
+		case NOTIFICATION_PREDELETE: {
+			animation_tree = nullptr;
+			linked_sprite = nullptr;
+		} break;
 	}
-
-	animation_tree = utils::init_with<AnimationTree>(this, "AnimationTree");
-
-	FRAGILE_RUNTIME_API;
-
-	if (animation_tree == nullptr) {
-		animation_tree = utils::get_first_child_of<AnimationTree>(this);
-		if (animation_tree == nullptr) {
-			print_error("no animation tree for animator.");
-			return;
-		}
-	}
-
-	animation_tree->set_advance_expression_base_node(animation_tree->get_path_to(this));
 }
 
 void FAnimator::set_linked_sprite(AnimatedSprite2D* sprite) {
@@ -78,7 +82,7 @@ void FAnimator::play_animation(const StringName& name, float speed, bool is_back
 		return;
 	}
 
-	if (!linked_sprite->has_connections("animation_finished")) {
+	if (!linked_sprite->is_connected("animation_finished", on_animation_finished_callable)) {
 		linked_sprite->connect("animation_finished", on_animation_finished_callable);
 	}
 	linked_sprite->play(name, speed, is_backward);
@@ -89,7 +93,9 @@ void FAnimator::on_animation_finished() {
 		animation_tree->set_active(true);
 	}
 
-	linked_sprite->disconnect("animation_finished", on_animation_finished_callable);
+	if (linked_sprite != nullptr && linked_sprite->is_connected("animation_finished", on_animation_finished_callable)) {
+		linked_sprite->disconnect("animation_finished", on_animation_finished_callable);
+	}
 	emit_signal(StringName{ "on_animation_play_finished" });
 }
 

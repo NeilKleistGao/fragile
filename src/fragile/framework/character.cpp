@@ -1,9 +1,9 @@
 
 #include "fragile/framework/character.h"
 
-#include "../../../include/fragile/framework/physics/aabb.h"
 #include "fragile/framework/animator.h"
 #include "fragile/framework/input_component.h"
+#include "fragile/framework/physics/aabb.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"

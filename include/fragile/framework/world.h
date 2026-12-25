@@ -3,10 +3,12 @@
 
 #include "enhanced_input.h"
 #include "fragile/global.h"
+#include "widget.h"
 
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
 #include <godot_cpp/classes/ref.hpp>
+#include <godot_cpp/templates/hash_set.hpp>
 
 namespace fragile::framework {
 
@@ -64,6 +66,12 @@ private:
 	 * and cleared again on exit-tree.
 	 */
 	static FWorld* instance;
+
+	NodePath ui_canvas_path{};
+
+	CanvasLayer* top_ui_canvas_layer{ nullptr };
+
+	HashSet<uint64_t> ui_ids{};
 
 protected:
 	static void _bind_methods();
@@ -153,6 +161,12 @@ public:
 
 	/** @brief Returns the level currently open in this world; @c nullptr when none is. */
 	[[nodiscard]] FLevel* get_current_level() const { return current_level; }
+
+	void set_ui_canvas_path(const NodePath& path) { ui_canvas_path = path; }
+	[[nodiscard]] NodePath get_ui_canvas_path() const { return ui_canvas_path; }
+
+	void add_ui_widget(FWidget* widget);
+	void remove_ui_widget(FWidget* widget);
 };
 
 }	 // namespace fragile::framework

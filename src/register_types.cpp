@@ -100,14 +100,13 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_abstract_class<fragile::framework::physics::FPhysicsWorld>();
 	ClassDB::register_class<fragile::framework::physics::FTileCollider>();
 	ClassDB::register_class<fragile::framework::physics::FCircle>();
+	ClassDB::register_class<fragile::framework::FWidget>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();
 
 	register_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
 	register_singleton<fragile::framework::physics::FPhysicsWorld>("PhysicsWorld");
-	// register_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
-	// fragile::framework::tile::FTerrainProfile::register_editor_settings();
 	fragile::top_down::FTopDownMovementComponent::register_project_settings();
 }
 
@@ -119,7 +118,6 @@ void uninitialize_fragile_module(ModuleInitializationLevel p_level) {
 	if (const Engine* engine = Engine::get_singleton(); engine != nullptr) {
 		unregister_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
 		unregister_singleton<fragile::framework::physics::FPhysicsWorld>("PhysicsWorld");
-		// unregister_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
 	}
 }
 

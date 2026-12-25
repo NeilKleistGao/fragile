@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://c18en6d8pta1d"]
+
+[ext_resource type="Script" uid="uid://dsh2bpjnnka5l" path="res://top_down_test/HpWidget.cs" id="1_amek8"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eh2up"]
+bg_color = Color(1, 0, 0, 0.8039216)
+
+[node name="FWidget" type="FWidget" unique_id=1520345838 node_paths=PackedStringArray("bar")]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_amek8")
+bar = NodePath("MarginContainer/ProgressBar")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=972367880]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+
+[node name="ProgressBar" type="ProgressBar" parent="MarginContainer" unique_id=1260617121]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_styles/fill = SubResource("StyleBoxFlat_eh2up")
+max_value = 3.0
+step = 1.0
+value = 1.0
+show_percentage = false

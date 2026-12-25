@@ -33,6 +33,7 @@
 #include "fragile/framework/spawn_point.h"
 #include "fragile/framework/tile/terrain_profile.h"
 #include "fragile/framework/tile_map.h"
+#include "fragile/framework/widget.h"
 #include "fragile/framework/world.h"
 
 // --- physics ---

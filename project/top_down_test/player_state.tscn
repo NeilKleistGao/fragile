@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://5bby82tts0bm"]
 
 [ext_resource type="Script" uid="uid://cvy8rdxmprcbt" path="res://top_down_test/PlayerState.cs" id="1_hj8ug"]
+[ext_resource type="PackedScene" uid="uid://c18en6d8pta1d" path="res://top_down_test/hp_widget.tscn" id="2_8rum3"]
 
 [node name="FPlayerState" type="FPlayerState" unique_id=1146388388]
 script = ExtResource("1_hj8ug")
+hpBarWidget = ExtResource("2_8rum3")

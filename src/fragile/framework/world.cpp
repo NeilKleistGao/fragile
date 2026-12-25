@@ -7,6 +7,7 @@
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
 
+#include <godot_cpp/classes/canvas_layer.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/error_macros.hpp>
@@ -20,10 +21,13 @@ void FWorld::_bind_methods() {
 	ADD_METHOD(FWorld, open_level, "level_name");
 	ADD_PREFAB_PROPERTY(FWorld, game_mode_prefab);
 	ADD_PREFAB_PROPERTY(FWorld, default_level_prefab);
+	ADD_NODE_PATH_PROPERTY(FWorld, ui_canvas_path, "path");
 	ADD_STATIC_METHOD(FWorld, get_current_world);
 	ADD_METHOD(FWorld, get_player_character);
 	ADD_METHOD(FWorld, get_player_controller);
 	ADD_METHOD(FWorld, get_current_level);
+	ADD_METHOD(FWorld, add_ui_widget, "widget");
+	ADD_METHOD(FWorld, remove_ui_widget, "widget");
 }
 
 void FWorld::open_level(const StringName& level_name) {
@@ -92,6 +96,9 @@ void FWorld::_notification(int p_what) {
 
 			ERR_FAIL_COND_MSG(instance != nullptr, "Multiple world definitions.");
 			instance = this;
+			if (top_ui_canvas_layer = get_node<CanvasLayer>(ui_canvas_path); top_ui_canvas_layer == nullptr) {
+				print_error("No UI canvas layer specified.");
+			}
 		} break;
 
 		case NOTIFICATION_READY: {
@@ -124,6 +131,7 @@ void FWorld::_notification(int p_what) {
 			// The scene tree frees the level; only drop the pointer so nothing can
 			// reach a node that is already gone.
 			current_level = nullptr;
+			top_ui_canvas_layer = nullptr;
 			if (instance == this) {
 				instance = nullptr;
 			}
@@ -141,6 +149,27 @@ FCharacter* FWorld::get_player_character() const {
 
 FController* FWorld::get_player_controller() const {
 	return (current_level == nullptr) ? nullptr : current_level->get_player_controller();
+}
+
+void FWorld::add_ui_widget(FWidget* widget) {
+	if (widget == nullptr || top_ui_canvas_layer == nullptr || ui_ids.has(widget->get_instance_id())) {
+		return;
+	}
+
+	ui_ids.insert(widget->get_instance_id());
+	top_ui_canvas_layer->add_child(widget);
+}
+
+void FWorld::remove_ui_widget(FWidget* widget) {
+	if (widget == nullptr || top_ui_canvas_layer == nullptr) {
+		return;
+	}
+
+	const auto& it = ui_ids.find(widget->get_instance_id());
+	if (it != ui_ids.end()) {
+		ui_ids.remove(it);
+		top_ui_canvas_layer->remove_child(widget);
+	}
 }
 
 }	 // namespace fragile::framework

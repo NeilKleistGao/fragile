@@ -1,8 +1,10 @@
 #ifndef __FRAGILE_HIT_RESULT_H__
 #define __FRAGILE_HIT_RESULT_H__
 
-#include "../../global.h"
-#include "godot_cpp/classes/ref_counted.hpp"
+#include "fragile/global.h"
+
+#include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/tile_map_layer.hpp>
 
 namespace fragile::framework {
 class FActor;
@@ -26,6 +28,9 @@ class FHitResult : public RefCounted {
 private:
 	FCollider* hit_collider{ nullptr };
 
+	/** @brief TileMapLayer hit by a tile-map query; @c nullptr for non-tile colliders. */
+	TileMapLayer* hit_layer{ nullptr };
+
 	/**
 	 * @brief Contact position recorded in the hit; (0, 0) until it is set.
 	 */
@@ -38,11 +43,17 @@ protected:
 	static void _bind_methods();
 
 public:
-	/** @brief Sets the actor reported as hit. */
+	/** @brief Sets the collider reported as hit. */
 	void set_hit_collider(FCollider* collider) { hit_collider = collider; }
 
-	/** @brief Returns the actor reported as hit; @c nullptr when none was hit. */
+	/** @brief Returns the collider reported as hit; @c nullptr when none was hit. */
 	[[nodiscard]] FCollider* get_hit_collider() const { return hit_collider; }
+
+	/** @brief Sets the TileMapLayer reported as hit. */
+	void set_hit_layer(TileMapLayer* layer) { hit_layer = layer; }
+
+	/** @brief Returns the TileMapLayer reported as hit; @c nullptr for non-tile colliders. */
+	[[nodiscard]] TileMapLayer* get_hit_layer() const { return hit_layer; }
 
 	/** @brief Sets the contact position recorded in the hit. */
 	void set_hit_point(const Vector2& pos) { hit_point = pos; }

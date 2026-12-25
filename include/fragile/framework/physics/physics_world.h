@@ -1,14 +1,15 @@
 #ifndef __FRAGILE_PHYSICS_WORLD_H__
 #define __FRAGILE_PHYSICS_WORLD_H__
 
-#include "../../global.h"
-#include "collider.h"
+#include "fragile/framework/physics/collider.h"
+#include "fragile/framework/physics/hit_result.h"
+#include "fragile/global.h"
 #include "fragile/interface/interfaces.h"
 #include "fragile/interface/singleton.h"
-#include "hit_result.h"
 
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/templates/hash_map.hpp>
+#include <godot_cpp/templates/vector.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 
 namespace fragile::framework::physics {
@@ -52,7 +53,7 @@ public:
 	 */
 	[[nodiscard]] TypedArray<FHitResult> hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const;
 
-	[[nodiscard]] Array detect_all(const Rect2& aabb, uint32_t mask) const;
+	[[nodiscard]] Vector<OverlapResult> detect_all(const Rect2& aabb, uint32_t mask) const;
 
 	void register_collider(const FCollider& collider);
 	void unregister_collider(const FCollider& collider);

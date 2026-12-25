@@ -108,14 +108,14 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 			const auto direction = remaining_distance / remaining_length;
 
 			const auto start = pawn.get_position();
-			const auto predict_position = pawn.get_global_position() + remaining_distance;
+			const auto predict_position = aabb->get_global_position() + remaining_distance;
 			const auto old_sensors = aabb->get_sensor_points();
 			const auto sensors = aabb->get_sensor_points(predict_position);
 			const uint32_t mask = aabb->get_collision_mask();
 
 			std::bitset<4> hit_masks;
 			TypedArray<Vector2> contact_normals;
-			TypedArray<framework::physics::FCollider> contact_colliders;
+			TypedArray<framework::physics::FHitResult> contact_hits;
 			float progress = 1.0f;
 			bool blocked = false;
 			for (int i = 0; i < old_sensors.size(); ++i) {
@@ -140,12 +140,12 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 						progress = hit_progress;
 						hit_masks.reset();
 						contact_normals.clear();
-						contact_colliders.clear();
+						contact_hits.clear();
 					}
 					blocked = true;
 					hit_masks.set(i);
-					if (auto* collider = res->get_hit_collider(); collider != nullptr) {
-						contact_colliders.push_back(collider);
+					if (res->get_hit_collider() != nullptr) {
+						contact_hits.push_back(res);
 					}
 					bool known_normal = false;
 					for (const Vector2 contact_normal : contact_normals) {
@@ -160,7 +160,7 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 				}
 			}
 
-			aabb->record_collisions(&pawn, contact_colliders);
+			aabb->record_collisions(&pawn, contact_hits);
 
 			if (!blocked) {
 				pawn.set_position(start + remaining_distance);

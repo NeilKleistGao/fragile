@@ -37,6 +37,8 @@
 
 // --- physics ---
 #include "fragile/framework/physics/circle.h"
+#include "fragile/framework/physics/shape_collider.h"
+#include "fragile/framework/physics/tile_collider.h"
 
 // --- top_down ---
 #include "fragile/top_down/top_down_controller.h"

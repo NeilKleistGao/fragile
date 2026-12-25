@@ -1,12 +1,12 @@
 #ifndef __FRAGILE_CIRCLE_H__
 #define __FRAGILE_CIRCLE_H__
 
-#include "collider.h"
+#include "fragile/framework/physics/shape_collider.h"
 
 namespace fragile::framework::physics {
 
-class FCircle : public FCollider {
-	GDCLASS(FCircle, FCollider);
+class FCircle : public FShapeCollider {
+	GDCLASS(FCircle, FShapeCollider);
 
 protected:
 	static void _bind_methods();

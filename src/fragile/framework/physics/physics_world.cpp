@@ -40,7 +40,8 @@ TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const uint64_t id : colliders) {
 		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree()) {
-			if (Ref<FHitResult> res = collider->hit_segment(from, to, mask); !res.is_null()) {
+			const auto hits = collider->hit_segment(from, to, mask);
+			for (const auto& res : hits) {
 				results.push_back(res);
 			}
 		}
@@ -49,12 +50,15 @@ TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2
 	return results;
 }
 
-Array FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
-	Array results;
+Vector<OverlapResult> FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
+	Vector<OverlapResult> results;
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const uint64_t id : colliders) {
-		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree() && collider->detect_aabb(aabb, mask)) {
-			results.push_back(collider);
+		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree()) {
+			const auto overlaps = collider->detect_aabb(aabb, mask);
+			for (const auto& hit : overlaps) {
+				results.push_back(hit);
+			}
 		}
 	}
 

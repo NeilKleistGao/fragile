@@ -1,9 +1,7 @@
 #ifndef __FRAGILE_AABB_H__
 #define __FRAGILE_AABB_H__
 
-#include "collider.h"
-
-#include <godot_cpp/classes/shape2d.hpp>
+#include "fragile/framework/physics/shape_collider.h"
 
 namespace fragile::framework::physics {
 
@@ -19,8 +17,8 @@ namespace fragile::framework::physics {
  * FCharacter creates one named "Box" at ready as the standard slot for a
  * character's collision bounds; assign its shape in the scene to show them.
  */
-class FAABB : public FCollider {
-	GDCLASS(FAABB, FCollider);
+class FAABB : public FShapeCollider {
+	GDCLASS(FAABB, FShapeCollider);
 
 protected:
 	static void _bind_methods();

@@ -15,7 +15,11 @@ namespace fragile::framework::tile {
 
 void FTerrainProfile::_bind_methods() {
 	ADD_METHOD(FTerrainProfile, attach_to_tree);
+	ADD_STATIC_METHOD(FTerrainProfile, get_singleton);
+	ADD_METHOD(FTerrainProfile, get_terrain_by_name, "name");
+	ADD_METHOD(FTerrainProfile, get_terrain_by_channel, "index");
 
+	BIND_BITFIELD_FLAG(TERRAIN_NONE);
 	BIND_BITFIELD_FLAG(TERRAIN_0);
 	BIND_BITFIELD_FLAG(TERRAIN_1);
 	BIND_BITFIELD_FLAG(TERRAIN_2);
@@ -92,39 +96,59 @@ void FTerrainProfile::attach_to_tree() {
 }
 
 FTerrain* FTerrainProfile::get_terrain(const StringName& name) {
-	if (terrains.find(name) == terrains.end()) {
-		auto* ps = ProjectSettings::get_singleton();
-		if (ps == nullptr) {
-			print_error("cannot load project settings.");
-			return nullptr;
-		}
-
-		for (const auto& ele : ps->get_global_class_list()) {
-			const Dictionary dict = ele;
-			if (StringName{ dict["name"] } != name) {
-				continue;
-			}
-
-			const Ref<Script> script = ResourceLoader::get_singleton()->load(dict["path"]);
-			if (script.is_null() || !script->can_instantiate()) {
-				return nullptr;
-			}
-
-			terrains[name] = cast_to<FTerrain>(script->call("new"));
-		}
+	if (name.is_empty()) {
+		return nullptr;
 	}
 
-	return terrains[name];
-}
+	if (const auto it = terrains.find(name); it != terrains.end()) {
+		return it->value;
+	}
 
-FTerrain* FTerrainProfile::get_terrain(int index) {
-	const auto* ps = ProjectSettings::get_singleton();
+	auto* ps = ProjectSettings::get_singleton();
 	if (ps == nullptr) {
 		print_error("cannot load project settings.");
 		return nullptr;
 	}
 
-	const StringName name = ps->get_setting(String{ "fragile/tile terrain channels/channel " } + StringName{ std::to_string(index).data() });
+	for (const auto& ele : ps->get_global_class_list()) {
+		const Dictionary dict = ele;
+		if (StringName{ dict["name"] } != name) {
+			continue;
+		}
+
+		const Ref<Script> script = ResourceLoader::get_singleton()->load(dict["path"]);
+		if (script.is_null() || !script->can_instantiate()) {
+			return nullptr;
+		}
+
+		if (auto* terrain = cast_to<FTerrain>(script->call("new")); terrain != nullptr) {
+			add_child(terrain);
+			terrains[name] = terrain;
+			return terrain;
+		}
+		return nullptr;
+	}
+
+	return nullptr;
+}
+
+FTerrain* FTerrainProfile::get_terrain(int index) {
+	if (index < 0 || index >= 32) {
+		return nullptr;
+	}
+
+	auto* ps = ProjectSettings::get_singleton();
+	if (ps == nullptr) {
+		print_error("cannot load project settings.");
+		return nullptr;
+	}
+
+	const String key = String{ "fragile/tile terrain channels/custom channel " } + String::num_int64(index);
+	if (!ps->has_setting(key)) {
+		return nullptr;
+	}
+
+	const StringName name = ps->get_setting(key);
 	return get_terrain(name);
 }
 

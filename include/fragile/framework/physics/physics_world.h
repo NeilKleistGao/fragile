@@ -64,7 +64,7 @@ public:
 	 */
 	[[nodiscard]] TypedArray<FHitResult> sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask, const FCollider* exclude = nullptr) const;
 
-	[[nodiscard]] Vector<OverlapResult> detect_all(const Rect2& aabb, uint32_t mask) const;
+	[[nodiscard]] Vector<FCollider*> detect_all(const Rect2& aabb, uint32_t mask) const;
 
 	void register_collider(const FCollider& collider);
 	void unregister_collider(const FCollider& collider);

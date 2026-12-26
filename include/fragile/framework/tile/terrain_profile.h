@@ -136,6 +136,12 @@ public:
 	 *         usable terrain.
 	 */
 	[[nodiscard]] FTerrain* get_terrain(int index);
+
+	/** @brief Script-bound wrapper for get_terrain(const StringName&). */
+	[[nodiscard]] FTerrain* get_terrain_by_name(const StringName& name) { return get_terrain(name); }
+
+	/** @brief Script-bound wrapper for get_terrain(int). */
+	[[nodiscard]] FTerrain* get_terrain_by_channel(int index) { return get_terrain(index); }
 };
 
 }	 // namespace fragile::framework::tile

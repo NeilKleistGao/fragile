@@ -4,7 +4,6 @@
 #include "fragile/global.h"
 
 #include <godot_cpp/classes/ref_counted.hpp>
-#include <godot_cpp/classes/tile_map_layer.hpp>
 
 namespace fragile::framework {
 class FActor;
@@ -14,22 +13,17 @@ namespace physics {
 class FCollider;
 
 /**
- * @brief Outcome of a segment-collision query: the actor that was hit.
+ * @brief Outcome of a collision query: the collider, contact point and normal.
  *
- * Produced and returned by FCollider::hit_segment() and collected by
- * FPhysicsWorld::hit_all(); the caller inspects it through get_hit_actor().
- * A non-null Ref means the query hit
- * something, an empty Ref means it did not. The hit actor, contact point and
- * outward surface normal are recorded.
+ * Produced and returned by FCollider::hit_segment() / FCollider::sweep_aabb()
+ * and collected by FPhysicsWorld; a non-null Ref means the query hit
+ * something, an empty Ref means it did not.
  */
 class FHitResult : public RefCounted {
 	GDCLASS(FHitResult, RefCounted);
 
 private:
 	FCollider* hit_collider{ nullptr };
-
-	/** @brief TileMapLayer hit by a tile-map query; @c nullptr for non-tile colliders. */
-	TileMapLayer* hit_layer{ nullptr };
 
 	/**
 	 * @brief Contact position recorded in the hit; (0, 0) until it is set.
@@ -48,12 +42,6 @@ public:
 
 	/** @brief Returns the collider reported as hit; @c nullptr when none was hit. */
 	[[nodiscard]] FCollider* get_hit_collider() const { return hit_collider; }
-
-	/** @brief Sets the TileMapLayer reported as hit. */
-	void set_hit_layer(TileMapLayer* layer) { hit_layer = layer; }
-
-	/** @brief Returns the TileMapLayer reported as hit; @c nullptr for non-tile colliders. */
-	[[nodiscard]] TileMapLayer* get_hit_layer() const { return hit_layer; }
 
 	/** @brief Sets the contact position recorded in the hit. */
 	void set_hit_point(const Vector2& pos) { hit_point = pos; }

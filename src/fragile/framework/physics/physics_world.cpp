@@ -40,9 +40,8 @@ TypedArray<FHitResult> FPhysicsWorld::hit_all(const Vector2& from, const Vector2
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const uint64_t id : colliders) {
 		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree()) {
-			const auto hits = collider->hit_segment(from, to, mask);
-			for (const auto& res : hits) {
-				results.push_back(res);
+			if (const Ref<FHitResult> hit = collider->hit_segment(from, to, mask); !hit.is_null()) {
+				results.push_back(hit);
 			}
 		}
 	}
@@ -55,9 +54,8 @@ TypedArray<FHitResult> FPhysicsWorld::sweep_aabb(const Rect2& aabb, const Vector
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const uint64_t id : colliders) {
 		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider != exclude && collider->is_inside_tree()) {
-			const auto hits = collider->sweep_aabb(aabb, delta, mask);
-			for (const auto& res : hits) {
-				results.push_back(res);
+			if (const Ref<FHitResult> hit = collider->sweep_aabb(aabb, delta, mask); !hit.is_null()) {
+				results.push_back(hit);
 			}
 		}
 	}
@@ -65,14 +63,13 @@ TypedArray<FHitResult> FPhysicsWorld::sweep_aabb(const Rect2& aabb, const Vector
 	return results;
 }
 
-Vector<OverlapResult> FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
-	Vector<OverlapResult> results;
+Vector<FCollider*> FPhysicsWorld::detect_all(const Rect2& aabb, uint32_t mask) const {
+	Vector<FCollider*> results;
 	// TODO: wipe out invisible ones (outside the screen)
 	for (const uint64_t id : colliders) {
-		if (const auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree()) {
-			const auto overlaps = collider->detect_aabb(aabb, mask);
-			for (const auto& hit : overlaps) {
-				results.push_back(hit);
+		if (auto* collider = cast_to<FCollider>(ObjectDB::get_instance(id)); collider != nullptr && collider->is_inside_tree()) {
+			if (collider->detect_aabb(aabb, mask)) {
+				results.push_back(collider);
 			}
 		}
 	}

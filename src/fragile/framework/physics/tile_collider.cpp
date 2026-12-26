@@ -51,71 +51,8 @@ PackedVector2Array FTileCollider::get_transformed_vertices(const PackedVector2Ar
 	return new_points;
 }
 
-bool FTileCollider::intersect_polygon(const Rect2& rect, const PackedVector2Array& polygon) {
-	const int poly_size = polygon.size();
-	if (poly_size < 3) {
-		return false;
-	}
-
-	const Vector2 rect_min = rect.position;
-	const Vector2 rect_max = rect.get_end();
-
-	// Fast AABB rejection and direct vertex-in-rect hit check in one pass.
-	Vector2 poly_min = polygon[0];
-	Vector2 poly_max = polygon[0];
-	for (int i = 0; i < poly_size; ++i) {
-		const Vector2& p = polygon[i];
-		if (p.x >= rect_min.x && p.x <= rect_max.x && p.y >= rect_min.y && p.y <= rect_max.y) {
-			return true;
-		}
-		poly_min = poly_min.min(p);
-		poly_max = poly_max.max(p);
-	}
-
-	if (rect_max.x < poly_min.x || poly_max.x < rect_min.x || rect_max.y < poly_min.y || poly_max.y < rect_min.y) {
-		return false;
-	}
-
-	const Vector2 rect_corners[4] = {
-		rect_min,
-		Vector2{ rect_max.x, rect_min.y },
-		rect_max,
-		Vector2{ rect_min.x, rect_max.y },
-	};
-
-	auto* geom = Geometry2D::get_singleton();
-	for (int i = 0; i < 4; ++i) {
-		const Vector2& r0 = rect_corners[i];
-		const Vector2& r1 = rect_corners[(i + 1) % 4];
-		for (int j = 0; j < poly_size; ++j) {
-			const Vector2& p0 = polygon[j];
-			const Vector2& p1 = polygon[(j + 1) % poly_size];
-			if (geom->segment_intersects_segment(r0, r1, p0, p1).get_type() != Variant::NIL) {
-				return true;
-			}
-		}
-	}
-
-	// No polygon vertex is inside rect and no edges intersect: overlap iff rect lies completely inside polygon.
-	return geom->is_point_in_polygon(rect_min, polygon);
-}
-
 void FTileCollider::_bind_methods() {
 	ADD_NODE_PATH_PROPERTIES(FTileCollider, collision_layers, "layers");
-	ADD_NODE_PATH_PROPERTIES(FTileCollider, query_layers, "layers");
-
-	ADD_SIGNAL(MethodInfo("on_actor_entered",
-					PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor"),
-					PropertyInfo(Variant::OBJECT, "layer", PROPERTY_HINT_NODE_TYPE, "TileMapLayer", PROPERTY_USAGE_DEFAULT, "TileMapLayer")));
-	ADD_SIGNAL(MethodInfo("on_actor_exited",
-					PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor"),
-					PropertyInfo(Variant::OBJECT, "layer", PROPERTY_HINT_NODE_TYPE, "TileMapLayer", PROPERTY_USAGE_DEFAULT, "TileMapLayer")));
-	ADD_SIGNAL(MethodInfo("actor_collision_begun",
-					PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor"),
-					PropertyInfo(Variant::OBJECT, "layer", PROPERTY_HINT_NODE_TYPE, "TileMapLayer", PROPERTY_USAGE_DEFAULT, "TileMapLayer")));
-	ADD_SIGNAL(MethodInfo("actor_collision_ended",
-					PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor"),
-					PropertyInfo(Variant::OBJECT, "layer", PROPERTY_HINT_NODE_TYPE, "TileMapLayer", PROPERTY_USAGE_DEFAULT, "TileMapLayer")));
 }
 
 Ref<FHitResult> FTileCollider::hit_segment_in_layer(const TileMapLayer& layer, const Vector2& from, const Vector2& to, uint32_t mask) const {
@@ -203,7 +140,6 @@ Ref<FHitResult> FTileCollider::hit_segment_in_layer(const TileMapLayer& layer, c
 	if (found) {
 		res.instantiate();
 		res->set_hit_collider(const_cast<FTileCollider*>(this));
-		res->set_hit_layer(const_cast<TileMapLayer*>(&layer));
 		res->set_hit_point(closest_point);
 		res->set_hit_normal(closest_normal);
 	}
@@ -333,127 +269,60 @@ Ref<FHitResult> FTileCollider::sweep_aabb_in_layer(const TileMapLayer& layer, co
 	if (found) {
 		res.instantiate();
 		res->set_hit_collider(const_cast<FTileCollider*>(this));
-		res->set_hit_layer(const_cast<TileMapLayer*>(&layer));
 		res->set_hit_point(aabb.get_center() + delta * best_t);
 		res->set_hit_normal(best_normal);
 	}
 	return res;
 }
 
-bool FTileCollider::detect_aabb_in_layer(const TileMapLayer& layer, const Rect2& aabb, uint32_t mask) const {
-	const Ref<TileSet> tile_set = layer.get_tile_set();
-	if (tile_set.is_null()) {
-		return false;
+Ref<FHitResult> FTileCollider::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const {
+	Ref<FHitResult> best;
+	if (!(mask & get_collision_layer()) || !(get_collision_mode() & COLLISION_ONLY) || from.is_equal_approx(to)) {
+		return best;
 	}
 
-	// TileMapLayer is assumed axis-aligned (no rotation or skew), so transforming
-	// the two opposite corners suffices to obtain the local-space AABB.
-	const Vector2 p0 = layer.to_local(aabb.position);
-	const Vector2 p1 = layer.to_local(aabb.get_end());
-	const Vector2 local_min = p0.min(p1);
-	const Vector2 local_max = p0.max(p1);
-	const Vector2 local_size = local_max - local_min;
-
-	const Vector2i c0 = layer.local_to_map(local_min);
-	const Vector2i c1 = layer.local_to_map(local_max);
-	const int min_x = Math::min(c0.x, c1.x);
-	const int max_x = Math::max(c0.x, c1.x);
-	const int min_y = Math::min(c0.y, c1.y);
-	const int max_y = Math::max(c0.y, c1.y);
-
-	for (int x = min_x; x <= max_x; ++x) {
-		for (int y = min_y; y <= max_y; ++y) {
-			const auto coord = Vector2i{ x, y };
-			if (const auto* data = layer.get_cell_tile_data(coord); data != nullptr && (get_tile_collision_layer(tile_set, data) & mask)) {
-				const int alternative = layer.get_cell_alternative_tile(coord);
-				const bool flip_h = (alternative & TileSetAtlasSource::TRANSFORM_FLIP_H) != 0;
-				const bool flip_v = (alternative & TileSetAtlasSource::TRANSFORM_FLIP_V) != 0;
-				const bool transpose = (alternative & TileSetAtlasSource::TRANSFORM_TRANSPOSE) != 0;
-				const Rect2 cell_rect{ local_min - layer.map_to_local(coord), local_size };
-
-				for (int i = 0; i < tile_set->get_physics_layers_count(); ++i) {
-					if (data->get_collision_polygons_count(i) == 0 || !(tile_set->get_physics_layer_collision_layer(i) & mask)) {
-						continue;
-					}
-
-					for (int j = 0; j < data->get_collision_polygons_count(i); ++j) {
-						const auto& raw = data->get_collision_polygon_points(i, j);
-						if (raw.size() < 3) {
-							continue;
-						}
-						const auto polygon = flip_h || flip_v || transpose ? get_transformed_vertices(raw, flip_h, flip_v, transpose) : raw;
-						if (intersect_polygon(cell_rect, polygon)) {
-							return true;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	return false;
-}
-
-TypedArray<FHitResult> FTileCollider::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const {
-	TypedArray<FHitResult> results;
-	if (!(mask & get_collision_layer()) || !(get_collision_mode() & COLLISION_ONLY)) {
-		return results;
-	}
-
+	const Vector2 segment_dir = (to - from).normalized();
+	float best_dist_sq = 0.0f;
 	Vector<const TileMapLayer*> visited;
 	for (const auto& path : collision_layers) {
 		if (const auto* layer = get_node<TileMapLayer>(NodePath{ path }); layer != nullptr && !visited.has(layer)) {
 			visited.push_back(layer);
 			if (Ref<FHitResult> res = hit_segment_in_layer(*layer, from, to, mask); !res.is_null()) {
-				results.push_back(res);
+				const float dist_sq = (res->get_hit_point() - from).length_squared();
+				if (best.is_null() || dist_sq < best_dist_sq || (Math::is_equal_approx(dist_sq, best_dist_sq) && res->get_hit_normal().dot(segment_dir) < best->get_hit_normal().dot(segment_dir))) {
+					best = res;
+					best_dist_sq = dist_sq;
+				}
 			}
 		}
 	}
-	return results;
+	return best;
 }
 
-TypedArray<FHitResult> FTileCollider::sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const {
-	TypedArray<FHitResult> results;
-	if (!(mask & get_collision_layer()) || !(get_collision_mode() & COLLISION_ONLY)) {
-		return results;
+Ref<FHitResult> FTileCollider::sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const {
+	Ref<FHitResult> best;
+	if (!(mask & get_collision_layer()) || !(get_collision_mode() & COLLISION_ONLY) || delta.is_zero_approx()) {
+		return best;
 	}
 
+	const Vector2 center = aabb.get_center();
+	const Vector2 dir = delta.normalized();
+	constexpr float EPS = 1e-4f;
+	float best_proj = 0.0f;
 	Vector<const TileMapLayer*> visited;
 	for (const auto& path : collision_layers) {
 		if (const auto* layer = get_node<TileMapLayer>(NodePath{ path }); layer != nullptr && !visited.has(layer)) {
 			visited.push_back(layer);
 			if (Ref<FHitResult> res = sweep_aabb_in_layer(*layer, aabb, delta, mask); !res.is_null()) {
-				results.push_back(res);
+				const float proj = (res->get_hit_point() - center).dot(dir);
+				if (best.is_null() || proj < best_proj - EPS || (Math::abs(proj - best_proj) <= EPS && res->get_hit_normal().dot(dir) < best->get_hit_normal().dot(dir))) {
+					best = res;
+					best_proj = proj;
+				}
 			}
 		}
 	}
-	return results;
-}
-
-Vector<OverlapResult> FTileCollider::detect_aabb(const Rect2& aabb, uint32_t mask) const {
-	Vector<OverlapResult> results;
-	if (!(mask & get_collision_layer()) || !(get_collision_mode() & QUERY_ONLY)) {
-		return results;
-	}
-
-	Vector<TileMapLayer*> visited;
-	for (const auto& path : query_layers) {
-		if (auto* layer = get_node<TileMapLayer>(NodePath{ path }); layer != nullptr && !visited.has(layer)) {
-			visited.push_back(layer);
-			if (detect_aabb_in_layer(*layer, aabb, mask)) {
-				results.push_back(OverlapResult{ const_cast<FTileCollider*>(this), layer });
-			}
-		}
-	}
-	return results;
-}
-
-void FTileCollider::emit_actor_entered_signal(FActor* actor, bool is_entered, TileMapLayer* layer) {
-	emit_signal(is_entered ? StringName{ "on_actor_entered" } : StringName{ "on_actor_exited" }, actor, layer);
-}
-
-void FTileCollider::emit_actor_collision_signal(FActor* actor, bool is_begun, TileMapLayer* layer) {
-	emit_signal(is_begun ? StringName{ "actor_collision_begun" } : StringName{ "actor_collision_ended" }, actor, layer);
+	return best;
 }
 
 }	 // namespace fragile::framework::physics

@@ -9,6 +9,8 @@
 namespace fragile::framework::physics {
 
 void FAABB::_bind_methods() {
+	ADD_SIGNAL(MethodInfo("on_actor_collision_started", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
+	ADD_SIGNAL(MethodInfo("on_actor_collision_ended", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
 }
 
 StringName FAABB::get_shape_class_name() const {
@@ -160,7 +162,47 @@ std::optional<PackedVector2Array> FAABB::sweep_aabb_shape(const Rect2& aabb, con
 	return sweep_point_against_rect(aabb.get_center(), delta, expanded);
 }
 
+Ref<FHitResult> FAABB::hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const {
+	Ref<FHitResult> res;
+	if ((mask & get_collision_layer()) && (get_collision_mode() & COLLISION_ONLY)) {
+		if (const auto contact = intersects_segment(from, to); contact.has_value()) {
+			res.instantiate();
+			res->set_hit_collider(const_cast<FAABB*>(this));
+			res->set_hit_point((*contact)[0]);
+			res->set_hit_normal((*contact)[1]);
+		}
+	}
+	return res;
+}
+
+Ref<FHitResult> FAABB::sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const {
+	Ref<FHitResult> res;
+	if ((mask & get_collision_layer()) && (get_collision_mode() & COLLISION_ONLY)) {
+		if (const auto contact = sweep_aabb_shape(aabb, delta); contact.has_value()) {
+			res.instantiate();
+			res->set_hit_collider(const_cast<FAABB*>(this));
+			res->set_hit_point((*contact)[0]);
+			res->set_hit_normal((*contact)[1]);
+		}
+	}
+	return res;
+}
+
+bool FAABB::is_within_contact_tolerance(const Rect2& aabb, float margin) const {
+	if (shape.is_null() || !shape.is_valid()) {
+		return false;
+	}
+	return get_rect().grow(margin).intersects(aabb);
+}
+
+void FAABB::emit_actor_collision_signal(FActor* actor, bool is_started) {
+	emit_signal(is_started ? StringName{ "on_actor_collision_started" } : StringName{ "on_actor_collision_ended" }, actor);
+}
+
 bool FAABB::intersects_aabb(const Rect2& aabb) const {
+	if (shape.is_null() || !shape.is_valid()) {
+		return false;
+	}
 	return get_rect().intersects(aabb);
 }
 

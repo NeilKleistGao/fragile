@@ -8,6 +8,7 @@ public partial class MyTopDownCharacter : FCharacter {
   private PlayerAnimator animator;
   private FInputComponent inputComponent;
   private PlayerState state;
+  private bool isDead = false;
 
   private Array<EnemyCharacter> enemies = new();
 
@@ -33,7 +34,13 @@ public partial class MyTopDownCharacter : FCharacter {
   }
 
   private void Die() {
+    if (isDead) {
+      return;
+    }
+    
+    isDead = true;
     enemies.Clear();
+    damageTimer.Stop();
     var aabb = movementComponent.GetAabb();
     aabb.SetCollisionMode(FCollider.CollisionModeEnum.NoCollision);
     inputComponent.DisableInput();
@@ -71,10 +78,10 @@ public partial class MyTopDownCharacter : FCharacter {
     sprite = GetChild<AnimatedSprite2D>();
     damageTimer = GetChild<Timer>();
     var aabb = movementComponent.GetAabb();
-    aabb.ActorCollisionBegun += OnCollisionStarted;
-    aabb.ActorCollisionEnded += OnCollisionEnded;
+    aabb.OnActorCollisionStarted += OnCollisionStarted;
+    aabb.OnActorCollisionEnded += OnCollisionEnded;
     animator.OnFrameEvent += OnFrameEvent;
-    damageTimer.Timeout += Damage;
+    damageTimer.Timeout += OnDamageTimerTimeout;
 
     // FIXME: should we move the control to the enter tree?
     Callable.From(() => {
@@ -97,6 +104,12 @@ public partial class MyTopDownCharacter : FCharacter {
     }
   }
 
+  private void OnDamageTimerTimeout() {
+    if (!isDead && enemies.Count > 0) {
+      Damage();
+    }
+  }
+
   private void Damage() {
     int sum = enemies.Count;
     state.UpdateHP(-sum);
@@ -104,9 +117,12 @@ public partial class MyTopDownCharacter : FCharacter {
   }
 
   private void OnCollisionStarted(FActor actor) {
-    if (actor is EnemyCharacter enemy) {
+    if (isDead) {
+      return;
+    }
+    if (actor is EnemyCharacter enemy && !enemies.Contains(enemy)) {
       enemies.Add(enemy);
-      if (enemies.Count == 1) {
+      if (damageTimer.IsStopped()) {
         Damage();
       }
     }
@@ -115,9 +131,6 @@ public partial class MyTopDownCharacter : FCharacter {
   private void OnCollisionEnded(FActor actor) {
     if (actor is EnemyCharacter enemy) {
       enemies.Remove(enemy);
-    }
-    if (enemies.Count == 0) {
-      damageTimer.Stop();
     }
   }
 }

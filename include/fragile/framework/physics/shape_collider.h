@@ -4,18 +4,17 @@
 #include "fragile/framework/physics/collider.h"
 
 #include <godot_cpp/classes/shape2d.hpp>
-#include <optional>
 
 namespace fragile::framework::physics {
 
 /**
  * @brief Abstract collider backed by a single Godot Shape2D.
  *
- * Holds the shared shape, debug drawing color and single-actor signals
- * (@c on_actor_entered, @c on_actor_exited, @c actor_collision_begun,
- * @c actor_collision_ended) for shape-based colliders such as FAABB and
- * FCircle. Subclasses provide the accepted Shape2D class name and the
- * concrete segment/AABB intersection tests.
+ * Holds the shared shape, debug drawing color and area-overlap signals
+ * (@c on_actor_entered, @c on_actor_exited) for shape-based colliders such as
+ * FAABB and FCircle. Subclasses provide the accepted Shape2D class name and
+ * concrete AABB overlap test; solid blocking and collision signals live on
+ * FAABB.
  */
 class FShapeCollider : public FCollider {
 	GDCLASS(FShapeCollider, FCollider);
@@ -46,27 +45,6 @@ protected:
 
 	[[nodiscard]] virtual StringName get_shape_class_name() const;
 
-	/**
-	 * @brief Reports whether the segment from @p from to @p to crosses the shape.
-	 *
-	 * The returned array stores the global-space contact point and outward unit
-	 * surface normal in that order.
-	 *
-	 * @param from Global-space segment start.
-	 * @param to Global-space segment end.
-	 * @return The global-space contact point followed by the outward unit
-	 *         surface normal, or @c std::nullopt when the segment misses.
-	 */
-	[[nodiscard]] virtual std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const;
-
-	/**
-	 * @brief Sweeps @p aabb by @p delta against this shape.
-	 *
-	 * The returned array stores the global-space center of @p aabb at the
-	 * earliest contact time followed by the outward unit surface normal.
-	 */
-	[[nodiscard]] virtual std::optional<PackedVector2Array> sweep_aabb_shape(const Rect2& aabb, const Vector2& delta) const;
-
 	[[nodiscard]] virtual bool intersects_aabb(const Rect2& aabb) const;
 
 public:
@@ -93,15 +71,9 @@ public:
 
 	void _notification(int p_what);
 
-	[[nodiscard]] TypedArray<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const override;
+	[[nodiscard]] bool detect_aabb(const Rect2& aabb, uint32_t mask) const override;
 
-	[[nodiscard]] TypedArray<FHitResult> sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const override;
-
-	[[nodiscard]] Vector<OverlapResult> detect_aabb(const Rect2& aabb, uint32_t mask) const override;
-
-	void emit_actor_entered_signal(FActor* actor, bool is_entered, TileMapLayer* layer = nullptr) override;
-
-	void emit_actor_collision_signal(FActor* actor, bool is_begun, TileMapLayer* layer = nullptr) override;
+	void emit_actor_entered_signal(FActor* actor, bool is_entered) override;
 };
 
 }	 // namespace fragile::framework::physics

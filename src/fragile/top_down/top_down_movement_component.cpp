@@ -3,6 +3,7 @@
 #include "fragile/framework/pawn.h"
 #include "fragile/framework/physics/aabb.h"
 #include "fragile/framework/physics/physics_world.h"
+#include "fragile/framework/physics/tile_collider.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/math.h"
 #include "fragile/utils/register_helper.h"
@@ -167,8 +168,17 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 				return Moved{ moved };
 			}
 
+			bool blocked_by_terrain_only = !contact_hits.is_empty();
+			for (const auto& hit : contact_hits) {
+				const Ref<framework::physics::FHitResult> res = hit;
+				if (res.is_null() || cast_to<framework::physics::FTileCollider>(res->get_hit_collider()) == nullptr) {
+					blocked_by_terrain_only = false;
+					break;
+				}
+			}
+
 			correctness = 0.0f;
-			if (enable_corner_correctness && pw != nullptr) {
+			if (enable_corner_correctness && blocked_by_terrain_only && pw != nullptr) {
 				const auto old_sensors = aabb->get_sensor_points();
 				const auto sensors = aabb->get_sensor_points(aabb->get_global_position() + remaining_distance);
 				std::bitset<4> hit_masks;
@@ -176,7 +186,7 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 					const auto corner_hits = pw->hit_all(old_sensors[i], sensors[i], mask);
 					for (const auto& hit : corner_hits) {
 						const Ref<framework::physics::FHitResult> res = hit;
-						if (res.is_null() || res->get_hit_collider() == aabb) {
+						if (res.is_null() || cast_to<framework::physics::FTileCollider>(res->get_hit_collider()) == nullptr) {
 							continue;
 						}
 						if (res->get_hit_normal().dot(direction) >= -0.0001f) {
@@ -292,8 +302,9 @@ void FTopDownMovementComponent::_notification(int p_what) {
 				}
 
 				if (aabb != nullptr) {
-					aabb->try_end_collisions(pawn);
-					aabb->try_enter_areas(pawn, aabb->get_rect());
+					const Rect2 current_rect = aabb->get_rect();
+					aabb->try_end_collisions(pawn, current_rect);
+					aabb->try_enter_areas(pawn, current_rect);
 				}
 			}
 

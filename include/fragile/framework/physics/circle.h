@@ -5,6 +5,12 @@
 
 namespace fragile::framework::physics {
 
+/**
+ * @brief Query-only circular detector backed by a CircleShape2D.
+ *
+ * Used for radial detection such as aggro ranges, explosion radii, and pickup
+ * zones. Never participates in solid blocking collision.
+ */
 class FCircle : public FShapeCollider {
 	GDCLASS(FCircle, FShapeCollider);
 
@@ -13,13 +19,11 @@ protected:
 
 	[[nodiscard]] StringName get_shape_class_name() const override;
 
-	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
-
-	[[nodiscard]] std::optional<PackedVector2Array> sweep_aabb_shape(const Rect2& aabb, const Vector2& delta) const override;
-
 	[[nodiscard]] bool intersects_aabb(const Rect2& aabb) const override;
 
 public:
+	FCircle();
+
 	void _draw() override;
 };
 

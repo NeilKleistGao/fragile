@@ -74,12 +74,14 @@ private:
 	float friction{ 100.0f };
 
 	/**
-	 * @brief Whether a blocked step may slide the pawn around obstacle corners.
+	 * @brief Whether a blocked step may slide the pawn around terrain corners.
 	 *
 	 * Assigned through the @c enable_corner_correctness property. When set,
-	 * a step blocked at a single obstacle corner is followed by the sideways
-	 * correction carried by the Blocked result - but only while no movement
-	 * input is held on the other axis (see the physics step in _notification).
+	 * a step blocked solely by a single static FTileCollider corner is followed
+	 * by the sideways correction carried by the Blocked result - but only while
+	 * no movement input is held on the other axis (see the physics step in
+	 * _notification). Dynamic actor colliders (FAABB) do not trigger corner
+	 * correction.
 	 */
 	bool enable_corner_correctness{ false };
 
@@ -99,9 +101,9 @@ private:
 
 	NodePath aabb_path{};
 
-	Vector2 pending_launch_velocity {};
+	Vector2 pending_launch_velocity{};
 
-	bool is_launched {false};
+	bool is_launched{ false };
 
 	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.

@@ -4,6 +4,7 @@
 #include "fragile/framework/animator.h"
 #include "fragile/framework/input_component.h"
 #include "fragile/framework/physics/aabb.h"
+#include "fragile/top_down/top_down_movement_component.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
@@ -12,6 +13,7 @@ namespace fragile::framework {
 
 void FCharacter::_bind_methods() {
 	ADD_METHOD(FCharacter, get_input_component);
+	ADD_METHOD(FCharacter, launch, "v", "override");
 }
 void FCharacter::_notification(int p_what) {
 	if (p_what == NOTIFICATION_READY) {
@@ -32,6 +34,20 @@ void FCharacter::_notification(int p_what) {
 
 FInputComponent* FCharacter::get_input_component() const {
 	return utils::get_first_child_of<FInputComponent>(this);
+}
+
+void FCharacter::launch(const Vector2& v, bool override) const {
+	// TODO: Add a general movement component
+	auto* movement_component = utils::get_first_child_of<top_down::FTopDownMovementComponent>(this);
+	if (movement_component == nullptr) {
+		print_error("no movement component found.");
+		return;
+	}
+
+	movement_component->launch(v);
+	if (override) {
+		movement_component->stop_movement();
+	}
 }
 
 }	 // namespace fragile::framework

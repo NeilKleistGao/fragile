@@ -27,6 +27,8 @@ void FTopDownMovementComponent::_bind_methods() {
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, friction);
 	ADD_BOOL_PROPERTY(FTopDownMovementComponent, enable_corner_correctness);
 	ADD_METHOD(FTopDownMovementComponent, get_current_speed);
+	ADD_METHOD(FTopDownMovementComponent, launch, "v");
+	ADD_METHOD(FTopDownMovementComponent, get_aabb);
 	ADD_NODE_PATH_PROPERTY(FTopDownMovementComponent, aabb_path, "path");
 }
 
@@ -198,10 +200,12 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 				}
 			}
 			if (remaining_distance.length() <= 0.001f) {
+				is_launched = false;
 				return Blocked{ moved, correctness };
 			}
 		}
 
+		is_launched = false;
 		return Blocked{ moved, correctness };
 	}
 
@@ -216,6 +220,11 @@ void FTopDownMovementComponent::stop_movement() {
 	if (auto* pawn = cast_to<framework::FPawn>(get_actor()); pawn != nullptr) {
 		(void)pawn->consume_movement();
 	}
+}
+
+void FTopDownMovementComponent::launch(const Vector2& v) {
+	pending_launch_velocity += v;
+	is_launched = true;
 }
 
 void FTopDownMovementComponent::_notification(int p_what) {
@@ -246,15 +255,16 @@ void FTopDownMovementComponent::_notification(int p_what) {
 					aabb->begin_collision_step();
 				}
 
-				const auto movement = pawn->consume_movement();
-				if (Math::abs(movement.x) <= 0.001 && Math::abs(velocity.x) > 0.0f) {
+				const auto movement = pawn->consume_movement() + pending_launch_velocity;
+				pending_launch_velocity = Vector2{};
+				if (Math::abs(movement.x) <= 0.001 && Math::abs(velocity.x) > 0.0f && !is_launched) {
 					moved_x = apply_friction(*pawn, -(velocity.x * Vector2{ 1.0f, 0.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
 				}
 				else {
 					moved_x = move_along(*pawn, Vector2{ 1.0f, 0.0f }, movement.x, delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
 				}
 
-				if (Math::abs(movement.y) <= 0.001 && Math::abs(velocity.y) > 0.0f) {
+				if (Math::abs(movement.y) <= 0.001 && Math::abs(velocity.y) > 0.0f && !is_launched) {
 					moved_y = apply_friction(*pawn, -(velocity.y * Vector2{ 0.0f, 1.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
 				}
 				else {

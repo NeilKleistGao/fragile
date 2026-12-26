@@ -99,6 +99,10 @@ private:
 
 	NodePath aabb_path{};
 
+	Vector2 pending_launch_velocity {};
+
+	bool is_launched {false};
+
 	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.
 	 *
@@ -246,6 +250,10 @@ public:
 
 	void set_aabb_path(const NodePath& path) { aabb_path = path; }
 	[[nodiscard]] NodePath get_aabb_path() const { return aabb_path; }
+
+	void launch(const Vector2& v);
+
+	framework::physics::FAABB* get_aabb() const { return aabb; }
 };
 
 }	 // namespace fragile::top_down

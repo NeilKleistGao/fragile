@@ -42,6 +42,8 @@ public:
 	 *         possessed (or was possessed by a controller without one).
 	 */
 	[[nodiscard]] FInputComponent* get_input_component() const;
+
+	void launch(const Vector2& v, bool override) const;
 };
 
 }	 // namespace fragile::framework

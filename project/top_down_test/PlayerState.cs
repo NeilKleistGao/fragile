@@ -7,6 +7,9 @@ public partial class PlayerState : FPlayerState {
   private int currentHP = 0;
 
   private HpWidget widget;
+
+  [Signal]
+  public delegate void OnHealthBecomeZeroEventHandler();
   
   public override void _Ready() {
     base._Ready();
@@ -20,7 +23,7 @@ public partial class PlayerState : FPlayerState {
     widget.SetHP(currentHP);
 
     if (currentHP == 0) {
-      // TODO: notification
+      EmitSignalOnHealthBecomeZero();
     }
   }
 }

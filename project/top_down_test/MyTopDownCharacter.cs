@@ -1,11 +1,15 @@
 using Godot;
+using Godot.Collections;
 
 public partial class MyTopDownCharacter : FCharacter {
-
+  private Timer damageTimer;
   private AnimatedSprite2D sprite;
   private FTopDownMovementComponent movementComponent;
   private PlayerAnimator animator;
   private FInputComponent inputComponent;
+  private PlayerState state;
+
+  private Array<EnemyCharacter> enemies = new();
 
   private T GetChild<T>() where T : Node {
     foreach (var child in GetChildren()) {
@@ -24,10 +28,17 @@ public partial class MyTopDownCharacter : FCharacter {
 
   private void KillPlayer(FEnhancedInput.InputEventType type, float strength) {
     if (type == FEnhancedInput.InputEventType.Completed) {
-      inputComponent.DisableInput();
-      animator.OnAnimationPlayFinished += QuitLevel;
-      animator.PlayAnimation("die", 1.0f, false);
+      Die();
     }
+  }
+
+  private void Die() {
+    enemies.Clear();
+    var aabb = movementComponent.GetAabb();
+    aabb.SetCollisionMode(FCollider.CollisionModeEnum.NoCollision);
+    inputComponent.DisableInput();
+    animator.OnAnimationPlayFinished += QuitLevel;
+    animator.PlayAnimation("die", 1.0f, false);
   }
 
   private void Attack(FEnhancedInput.InputEventType type, float strength) {
@@ -58,7 +69,19 @@ public partial class MyTopDownCharacter : FCharacter {
     movementComponent = GetChild<FTopDownMovementComponent>();
     animator = GetChild<PlayerAnimator>();
     sprite = GetChild<AnimatedSprite2D>();
+    damageTimer = GetChild<Timer>();
+    var aabb = movementComponent.GetAabb();
+    aabb.ActorCollisionBegun += OnCollisionStarted;
+    aabb.ActorCollisionEnded += OnCollisionEnded;
     animator.OnFrameEvent += OnFrameEvent;
+    damageTimer.Timeout += Damage;
+
+    // FIXME: should we move the control to the enter tree?
+    Callable.From(() => {
+      var controller = GetController() as FPlayerController;
+      state = controller.GetPlayerState() as PlayerState;
+      state.OnHealthBecomeZero += Die;
+    }).CallDeferred();
   }
 
   public override void _PhysicsProcess(double delta) {
@@ -71,6 +94,30 @@ public partial class MyTopDownCharacter : FCharacter {
     }
     else if (GetDirection() == Vector2.Right) {
       sprite.FlipH = false;
+    }
+  }
+
+  private void Damage() {
+    int sum = enemies.Count;
+    state.UpdateHP(-sum);
+    damageTimer.Start();
+  }
+
+  private void OnCollisionStarted(FActor actor) {
+    if (actor is EnemyCharacter enemy) {
+      enemies.Add(enemy);
+      if (enemies.Count == 1) {
+        Damage();
+      }
+    }
+  }
+
+  private void OnCollisionEnded(FActor actor) {
+    if (actor is EnemyCharacter enemy) {
+      enemies.Remove(enemy);
+    }
+    if (enemies.Count == 0) {
+      damageTimer.Stop();
     }
   }
 }

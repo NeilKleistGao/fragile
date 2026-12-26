@@ -26,9 +26,6 @@ public partial class EnemyCharacter : FCharacter {
     var attackRangeBox = GetChild<FCircle>();
     attackRangeBox.OnActorEntered += OnPlayerEntered;
     attackRangeBox.OnActorExited += OnPlayerExited;
-
-    var aabb = movementComponent.GetAabb();
-    aabb.ActorCollisionBegun += Attack;
   }
   
   public override void _PhysicsProcess(double delta) {
@@ -49,15 +46,5 @@ public partial class EnemyCharacter : FCharacter {
 
   private void OnPlayerExited(FActor actor) {
     aiController.ClearMoveTarget();
-  }
-
-  private void Attack(FActor actor) {
-    if (actor is MyTopDownCharacter player) {
-      if (player.GetController() is FPlayerController controller) {
-        if (controller.GetPlayerState() is PlayerState state) {
-          state.UpdateHP(-1);
-        }
-      }
-    }
   }
 }

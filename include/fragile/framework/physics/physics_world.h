@@ -53,6 +53,17 @@ public:
 	 */
 	[[nodiscard]] TypedArray<FHitResult> hit_all(const Vector2& from, const Vector2& to, uint32_t mask) const;
 
+	/**
+	 * @brief Sweeps @p aabb by @p delta against every registered in-tree collider.
+	 *
+	 * @param aabb Global-space starting rectangle to sweep.
+	 * @param delta Global-space displacement vector.
+	 * @param mask Collision layers the query is interested in.
+	 * @param exclude Optional collider to skip (typically the moving collider itself).
+	 * @return All hit results; empty when none hit.
+	 */
+	[[nodiscard]] TypedArray<FHitResult> sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask, const FCollider* exclude = nullptr) const;
+
 	[[nodiscard]] Vector<OverlapResult> detect_all(const Rect2& aabb, uint32_t mask) const;
 
 	void register_collider(const FCollider& collider);

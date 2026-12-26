@@ -59,6 +59,14 @@ protected:
 	 */
 	[[nodiscard]] virtual std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const;
 
+	/**
+	 * @brief Sweeps @p aabb by @p delta against this shape.
+	 *
+	 * The returned array stores the global-space center of @p aabb at the
+	 * earliest contact time followed by the outward unit surface normal.
+	 */
+	[[nodiscard]] virtual std::optional<PackedVector2Array> sweep_aabb_shape(const Rect2& aabb, const Vector2& delta) const;
+
 	[[nodiscard]] virtual bool intersects_aabb(const Rect2& aabb) const;
 
 public:
@@ -86,6 +94,8 @@ public:
 	void _notification(int p_what);
 
 	[[nodiscard]] TypedArray<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const override;
+
+	[[nodiscard]] TypedArray<FHitResult> sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const override;
 
 	[[nodiscard]] Vector<OverlapResult> detect_aabb(const Rect2& aabb, uint32_t mask) const override;
 

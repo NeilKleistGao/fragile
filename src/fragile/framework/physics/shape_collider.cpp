@@ -68,6 +68,21 @@ TypedArray<FHitResult> FShapeCollider::hit_segment(const Vector2& from, const Ve
 	return results;
 }
 
+TypedArray<FHitResult> FShapeCollider::sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const {
+	TypedArray<FHitResult> results;
+	if ((mask & get_collision_layer()) && (get_collision_mode() & COLLISION_ONLY)) {
+		if (const auto contact = sweep_aabb_shape(aabb, delta); contact.has_value()) {
+			Ref<FHitResult> res;
+			res.instantiate();
+			res->set_hit_collider(const_cast<FShapeCollider*>(this));
+			res->set_hit_point((*contact)[0]);
+			res->set_hit_normal((*contact)[1]);
+			results.push_back(res);
+		}
+	}
+	return results;
+}
+
 Vector<OverlapResult> FShapeCollider::detect_aabb(const Rect2& aabb, uint32_t mask) const {
 	Vector<OverlapResult> results;
 	if ((mask & get_collision_layer()) && (get_collision_mode() & QUERY_ONLY) && intersects_aabb(aabb)) {
@@ -85,6 +100,10 @@ void FShapeCollider::emit_actor_collision_signal(FActor* actor, bool is_begun, [
 }
 
 std::optional<PackedVector2Array> FShapeCollider::intersects_segment([[maybe_unused]] const Vector2& from, [[maybe_unused]] const Vector2& to) const {
+	return std::nullopt;
+}
+
+std::optional<PackedVector2Array> FShapeCollider::sweep_aabb_shape([[maybe_unused]] const Rect2& aabb, [[maybe_unused]] const Vector2& delta) const {
 	return std::nullopt;
 }
 

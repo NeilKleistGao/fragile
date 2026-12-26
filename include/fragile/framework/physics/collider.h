@@ -103,6 +103,16 @@ private:
 	 */
 	HashMap<ContactKey, uint32_t, ContactKeyHasher> colliding_colliders{};
 
+	/**
+	 * @brief Reports whether any active solid contact currently targets @p collider_id.
+	 *
+	 * Used to coalesce per-(collider, layer) contacts into a single collider-level
+	 * contact on this collider: FShapeCollider signals do not carry a TileMapLayer,
+	 * so touching multiple layers of the same FTileCollider should only emit one
+	 * begun signal on the first layer and one ended signal after the last layer leaves.
+	 */
+	[[nodiscard]] bool has_collider_contact(uint64_t collider_id) const;
+
 protected:
 	static void _bind_methods();
 
@@ -126,6 +136,20 @@ public:
 	 *         layer/mode does not match.
 	 */
 	[[nodiscard]] virtual TypedArray<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const;
+
+	/**
+	 * @brief Sweeps an axis-aligned rectangle by @p delta against this collider.
+	 *
+	 * The returned hit points store the global-space center of @p aabb at the
+	 * earliest contact time, along with the outward unit surface normal.
+	 *
+	 * @param aabb Global-space starting rectangle to sweep.
+	 * @param delta Global-space displacement vector of the sweep.
+	 * @param mask Collision layers the query is interested in.
+	 * @return All hit results (at most one for shape colliders, or the closest
+	 *         hit per TileMapLayer for FTileCollider).
+	 */
+	[[nodiscard]] virtual TypedArray<FHitResult> sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const;
 
 	/**
 	 * @brief Returns all overlap entries intersecting @p aabb on @p mask.
@@ -157,10 +181,11 @@ public:
 	 * @brief Records solid contacts hit during a movement sweep.
 	 *
 	 * Inserts newly contacted (collider, layer) pairs into colliding_colliders
-	 * and emits @c actor_collision_begun on each target collider; resets the
-	 * missed-step counter to 0 for already-tracked contacts.
+	 * and emits @c actor_collision_begun on both the target collider and this
+	 * collider (deduplicated when the partner already tracks the reverse pair);
+	 * resets the missed-step counter to 0 for already-tracked contacts.
 	 *
-	 * @param actor Moving actor passed as the signal argument.
+	 * @param actor Moving actor passed as the signal argument to hit targets.
 	 * @param contacts Hit results recorded at the earliest contact time of the sweep.
 	 */
 	void record_collisions(FActor* actor, const TypedArray<FHitResult>& contacts);
@@ -169,11 +194,12 @@ public:
 	 * @brief Ends active solid contacts that have missed more than one step.
 	 *
 	 * Call at the end of a movement physics step after all sweeps complete.
-	 * Emits @c actor_collision_ended on every tracked target whose counter
-	 * exceeded 1 (tolerating a single zero-length sweep after velocity
-	 * projection) and removes it from colliding_colliders.
+	 * Removes every tracked target whose counter exceeded 1 (tolerating a
+	 * single zero-length sweep after velocity projection) and emits
+	 * @c actor_collision_ended on both colliders unless the partner still
+	 * actively tracks the reverse contact.
 	 *
-	 * @param actor Moving actor passed as the signal argument.
+	 * @param actor Moving actor passed as the signal argument to hit targets.
 	 */
 	void try_end_collisions(FActor* actor);
 

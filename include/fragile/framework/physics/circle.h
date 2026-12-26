@@ -15,6 +15,8 @@ protected:
 
 	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
 
+	[[nodiscard]] std::optional<PackedVector2Array> sweep_aabb_shape(const Rect2& aabb, const Vector2& delta) const override;
+
 	[[nodiscard]] bool intersects_aabb(const Rect2& aabb) const override;
 
 public:

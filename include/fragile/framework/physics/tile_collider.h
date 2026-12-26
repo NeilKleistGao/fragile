@@ -86,6 +86,11 @@ private:
 	[[nodiscard]] Ref<FHitResult> hit_segment_in_layer(const TileMapLayer& layer, const Vector2& from, const Vector2& to, uint32_t mask) const;
 
 	/**
+	 * @brief Finds the closest swept-AABB hit within a single TileMapLayer.
+	 */
+	[[nodiscard]] Ref<FHitResult> sweep_aabb_in_layer(const TileMapLayer& layer, const Rect2& aabb, const Vector2& delta, uint32_t mask) const;
+
+	/**
 	 * @brief Reports whether @p aabb overlaps any matching tile polygon in a single TileMapLayer.
 	 *
 	 * Assumes @p layer has no rotation or skew so @p aabb maps to an axis-aligned
@@ -98,6 +103,8 @@ protected:
 
 public:
 	[[nodiscard]] TypedArray<FHitResult> hit_segment(const Vector2& from, const Vector2& to, uint32_t mask) const override;
+
+	[[nodiscard]] TypedArray<FHitResult> sweep_aabb(const Rect2& aabb, const Vector2& delta, uint32_t mask) const override;
 
 	[[nodiscard]] Vector<OverlapResult> detect_aabb(const Rect2& aabb, uint32_t mask) const override;
 

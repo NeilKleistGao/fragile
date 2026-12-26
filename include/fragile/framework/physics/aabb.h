@@ -38,9 +38,21 @@ protected:
 	 */
 	[[nodiscard]] std::optional<PackedVector2Array> intersects_segment(const Vector2& from, const Vector2& to) const override;
 
+	[[nodiscard]] std::optional<PackedVector2Array> sweep_aabb_shape(const Rect2& aabb, const Vector2& delta) const override;
+
 	[[nodiscard]] bool intersects_aabb(const Rect2& aabb) const override;
 
 public:
+	/**
+	 * @brief Sweeps a point from @p from by @p delta against an axis-aligned rectangle.
+	 *
+	 * Uses the strict slab method so grazing tangential motion along an edge
+	 * does not report a false hit while pushing into a flush face does.
+	 *
+	 * @return The contact point followed by the outward unit surface normal,
+	 *         or @c std::nullopt when the sweep misses.
+	 */
+	[[nodiscard]] static std::optional<PackedVector2Array> sweep_point_against_rect(const Vector2& from, const Vector2& delta, const Rect2& rect);
 	/**
 	 * @brief Returns the four corners of the box in global space.
 	 *

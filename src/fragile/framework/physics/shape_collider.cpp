@@ -12,36 +12,6 @@ void FShapeCollider::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("on_actor_exited", PropertyInfo(Variant::OBJECT, "actor", PROPERTY_HINT_NODE_TYPE, "FActor", PROPERTY_USAGE_DEFAULT, "FActor")));
 }
 
-StringName FShapeCollider::get_shape_class_name() const {
-	return "";
-}
-
-void FShapeCollider::listen_to_shape_change() {
-	if (const auto cb = Callable{ this, "queue_redraw" }; !shape.is_null() && shape.is_valid() && !shape->is_connected("changed", cb)) {
-		shape->connect("changed", cb);
-	}
-}
-
-void FShapeCollider::set_shape(const Ref<Shape2D>& s) {
-	if (s.is_null() || (s.is_valid() && s->is_class(get_shape_class_name()))) {
-		if (!shape.is_null() && shape.is_valid()) {
-			shape->disconnect("changed", Callable{ this, "queue_redraw" });
-		}
-		shape = s;
-		listen_to_shape_change();
-	}
-	else {
-		print_error(String{ "Only " } + get_shape_class_name() + String{ " is acceptable." });
-	}
-
-	queue_redraw();
-}
-
-void FShapeCollider::set_debug_color(const Color& color) {
-	debug_color = color;
-	queue_redraw();
-}
-
 void FShapeCollider::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_READY: {

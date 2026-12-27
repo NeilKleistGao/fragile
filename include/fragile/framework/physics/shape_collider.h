@@ -2,6 +2,9 @@
 #define __FRAGILE_SHAPE_COLLIDER_H__
 
 #include "fragile/framework/physics/collider.h"
+#include "fragile/interface/interfaces.h"
+#include "fragile/interface/shape.h"
+#include "fragile/utils/register_helper.h"
 
 #include <godot_cpp/classes/shape2d.hpp>
 
@@ -16,64 +19,23 @@ namespace fragile::framework::physics {
  * concrete AABB overlap test; solid blocking and collision signals live on
  * FAABB.
  */
-class FShapeCollider : public FCollider {
+class FShapeCollider : public FCollider, IMPLEMENTS(IShape) {
 	GDCLASS(FShapeCollider, FCollider);
-
-private:
-	/**
-	 * @brief Connects the shape's "changed" signal to queue_redraw().
-	 *
-	 * A no-op when no shape is set, and never stacks duplicate connections
-	 * for a shape that is already subscribed.
-	 */
-	void listen_to_shape_change();
 
 protected:
 	static void _bind_methods();
 
-	/**
-	 * @brief Shape defining the collider geometry; @c nullptr when none is set.
-	 *
-	 * Concrete subclasses constrain the accepted Shape2D subtype through
-	 * get_shape_class_name(). Its "changed" signal is connected to
-	 * queue_redraw() so editing the shape repaints the debug overlay.
-	 */
-	Ref<Shape2D> shape;
-
-	/** @brief Fill color of the debug shape overlay; translucent white by default. */
-	Color debug_color{ 1.0f, 1.0f, 1.0f, 0.25f };
-
-	[[nodiscard]] virtual StringName get_shape_class_name() const;
-
 	[[nodiscard]] virtual bool intersects_aabb(const Rect2& aabb) const;
 
 public:
-	/**
-	 * @brief Sets the shape defining this collider's geometry.
-	 *
-	 * Accepts @c nullptr - which clears the shape - and the Shape2D subtype
-	 * named by get_shape_class_name(); any other shape class is refused with an
-	 * error and the previous shape is kept. The "changed" subscription moves
-	 * from the previous shape to the new one.
-	 *
-	 * @param s Shape to track, or @c nullptr to clear it.
-	 */
-	void set_shape(const Ref<Shape2D>& s);
-
-	/** @brief Returns the shape defining this collider's geometry; @c nullptr when none is set. */
-	[[nodiscard]] Ref<Shape2D> get_shape() const { return shape; }
-
-	/** @brief Sets the fill color of the debug shape overlay and repaints it. */
-	void set_debug_color(const Color& color);
-
-	/** @brief Returns the fill color of the debug shape overlay. */
-	[[nodiscard]] Color get_debug_color() const { return debug_color; }
-
 	void _notification(int p_what);
 
 	[[nodiscard]] bool detect_aabb(const Rect2& aabb, uint32_t mask) const override;
 
 	void emit_actor_entered_signal(FActor* actor, bool is_entered) override;
+
+	FORWARD_PROPERTY_FROM(IShape, Ref<Shape2D>, shape);
+	FORWARD_PROPERTY_FROM(IShape, Color, debug_color);
 };
 
 }	 // namespace fragile::framework::physics

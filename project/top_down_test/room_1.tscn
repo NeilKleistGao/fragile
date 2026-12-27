@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dvwyarwh1uoju"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p6qq2"]
+size = Vector2(320, 180)
+
+[node name="Room1" type="FRoom" unique_id=1080069760]
+shape = SubResource("RectangleShape2D_p6qq2")
+debug_color = Color(0.43137255, 1, 1, 0.2509804)

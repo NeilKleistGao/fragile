@@ -64,4 +64,12 @@
 	godot::ClassDB::bind_method(godot::D_METHOD(STR(set_##__NAME__), ##__VA_ARGS__), &__CLASS__::CONCAT(set_, __NAME__)); \
 	godot::ClassDB::bind_method(godot::D_METHOD(STR(get_##__NAME__)), &__CLASS__::CONCAT(get_, __NAME__))
 
+#define FORWARD_PROPERTY_FROM(__INTERFACE__, __TYPE__, __NAME__)  \
+	void set_##__NAME__(const __TYPE__& value) {                    \
+		::fragile::interface::__INTERFACE__::set_##__NAME__(value);   \
+	}                                                               \
+	[[nodiscard]] __TYPE__ get_##__NAME__() const {                 \
+		return ::fragile::interface::__INTERFACE__::get_##__NAME__(); \
+	}
+
 #endif	// __FRAGILE_REGISTER_HELPER_H__

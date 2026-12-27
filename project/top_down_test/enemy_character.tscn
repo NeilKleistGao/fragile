@@ -7,6 +7,26 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bfoyi"]
 size = Vector2(10, 4)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_wnwsh"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(0, 384, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eoa2v"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(32, 384, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i6hch"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(64, 384, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d6wqe"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(96, 384, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8rtc4"]
+atlas = ExtResource("1_y7ylx")
+region = Rect2(128, 384, 32, 32)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_f57n5"]
 atlas = ExtResource("1_y7ylx")
 region = Rect2(0, 0, 32, 32)
@@ -183,6 +203,26 @@ region = Rect2(192, 256, 32, 32)
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_wnwsh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eoa2v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i6hch")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d6wqe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8rtc4")
+}],
+"loop": 0,
+"name": &"die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_f57n5")
 }, {
 "duration": 1.0,
@@ -353,19 +393,15 @@ animations = [{
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_y7ylx"]
 animation_name = &"idle_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_f57n5"]
 animation_name = &"idle_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_bfoyi"]
 animation_name = &"idle_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_3jpwy"]
 animation_name = &"idle_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_y7ylx"]
 blend_point_0/node = SubResource("FFlipbookState_y7ylx")
@@ -383,19 +419,15 @@ blend_point_3/name = &"idle_right"
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_wgb80"]
 animation_name = &"move_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_h3nxp"]
 animation_name = &"move_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_8xb1p"]
 animation_name = &"move_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_8f0p4"]
 animation_name = &"move_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_bfoyi"]
 blend_mode = 1
@@ -412,9 +444,6 @@ blend_point_3/node = SubResource("FFlipbookState_8f0p4")
 blend_point_3/pos = Vector2(1, 0)
 blend_point_3/name = &"move_right"
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bfoyi"]
-advance_mode = 2
-
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3jpwy"]
 advance_mode = 2
 advance_expression = "CurrentSpeed > 0.1"
@@ -423,12 +452,16 @@ advance_expression = "CurrentSpeed > 0.1"
 advance_mode = 2
 advance_expression = "CurrentSpeed <= 0.1"
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bfoyi"]
+advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_mek5e"]
 states/idle/node = SubResource("AnimationNodeBlendSpace2D_y7ylx")
 states/idle/position = Vector2(373.2, 99.84)
 states/move/node = SubResource("AnimationNodeBlendSpace2D_bfoyi")
 states/move/position = Vector2(589.2, 100.32)
-transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_bfoyi"), "idle", "move", SubResource("AnimationNodeStateMachineTransition_3jpwy"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_wgb80")]
+transitions = ["idle", "move", SubResource("AnimationNodeStateMachineTransition_3jpwy"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_wgb80"), "Start", "idle", SubResource("AnimationNodeStateMachineTransition_bfoyi")]
+graph_offset = Vector2(63, 14)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1ag3w"]
 radius = 50.0
@@ -464,11 +497,9 @@ parameters/move/blend_position = Vector2(0, 0)
 
 [node name="AttackRange" type="FCircle" parent="." unique_id=753010272]
 shape = SubResource("CircleShape2D_1ag3w")
-collision_mode = 1
 collision_layer = 4
 collision_mask = 2
 z_index = 4096
-z_as_relative = false
 
 [node name="FAIController" type="FAIController" parent="." unique_id=876084990]
 

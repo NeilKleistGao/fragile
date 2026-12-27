@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://4qee0bl7ctul" path="res://top_down_test/mystic_woods/characters/player.png" id="2_jjof7"]
 [ext_resource type="Script" uid="uid://pco3ruv7n511" path="res://top_down_test/PlayerAnimator.cs" id="3_5gkvu"]
 [ext_resource type="FFlipbookData" uid="uid://m2svtixqud8r" path="res://top_down_test/animation/attack_flipbook_data.tres" id="3_mek5e"]
+[ext_resource type="Script" uid="uid://cqvlea55f3des" path="res://top_down_test/AttackBox.cs" id="5_qakpq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xknax"]
 atlas = ExtResource("2_jjof7")
@@ -620,13 +621,16 @@ graph_offset = Vector2(29, 48)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gkvu"]
 size = Vector2(8, 4)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mek5e"]
+size = Vector2(24, 24)
+
 [node name="TopDownCharacter" type="FCharacter" unique_id=70836143]
 script = ExtResource("1_jjof7")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.45519572
+frame_progress = 0.95504373
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
@@ -656,3 +660,11 @@ position = Vector2(0, -1)
 
 [node name="Timer" type="Timer" parent="." unique_id=1714267772]
 one_shot = true
+
+[node name="AttackBox" type="FAABB" parent="." unique_id=767849588]
+shape = SubResource("RectangleShape2D_mek5e")
+collision_mode = 0
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("5_qakpq")
+knockBackSpeed = 100.0

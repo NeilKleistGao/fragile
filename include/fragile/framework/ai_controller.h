@@ -33,6 +33,8 @@ private:
 	void try_to_move();
 	void try_to_move(const Vector2& target) const;
 
+	bool is_stopped{ false };
+
 protected:
 	static void _bind_methods();
 
@@ -42,6 +44,9 @@ public:
 	void move_to_actor(FActor* target);
 	void move_to_point(const Vector2& point);
 	void clear_move_target();
+
+	void stop_brain() { is_stopped = true; }
+	void resume_brain() { is_stopped = false; }
 
 	// TODO: focus
 };

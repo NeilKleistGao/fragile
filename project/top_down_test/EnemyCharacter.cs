@@ -6,6 +6,8 @@ public partial class EnemyCharacter : FCharacter {
   private FTopDownMovementComponent movementComponent;
   private EnemyAnimator animator;
   private FaiController aiController;
+  private int hp = 2;
+  private bool isDead = false;
   
   private T GetChild<T>() where T : Node {
     foreach (var child in GetChildren()) {
@@ -41,10 +43,34 @@ public partial class EnemyCharacter : FCharacter {
   }
 
   private void OnPlayerEntered(FActor actor) {
+    if (isDead) {
+      return;
+    }
+
     aiController.MoveToActor(actor);
   }
 
   private void OnPlayerExited(FActor actor) {
+    if (isDead) {
+      return;
+    }
+    
     aiController.ClearMoveTarget();
+  }
+
+  public void Damage(int delta) {
+    hp -= delta;
+    if (hp <= 0 && !isDead) {
+      isDead = true;
+      aiController.StopBrain();
+      movementComponent.GetAabb().SetCollisionMode(FCollider.CollisionModeEnum.NoCollision);
+      animator.OnAnimationPlayFinished += OnEnemyDie;
+      animator.PlayAnimation("die", 1.0f, false);
+    }
+  }
+
+  private void OnEnemyDie() {
+    animator.OnAnimationPlayFinished -= OnEnemyDie;
+    QueueFree();
   }
 }

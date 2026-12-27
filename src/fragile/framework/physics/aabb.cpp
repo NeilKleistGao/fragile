@@ -39,9 +39,7 @@ void FAABB::_draw() {
 		return;
 	}
 
-	auto rect = shape->get_rect();
-	rect.position += get_position();
-	draw_rect(rect, debug_color, true);
+	draw_rect(shape->get_rect(), debug_color, true);
 }
 
 Rect2 FAABB::get_rect() const {

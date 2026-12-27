@@ -42,6 +42,8 @@ void FAIController::_bind_methods() {
 	ADD_METHOD(FAIController, move_to_actor, "actor");
 	ADD_METHOD(FAIController, move_to_point, "point");
 	ADD_METHOD(FAIController, clear_move_target);
+	ADD_METHOD(FAIController, stop_brain);
+	ADD_METHOD(FAIController, resume_brain);
 }
 
 void FAIController::_notification(int p_what) {
@@ -68,7 +70,9 @@ void FAIController::_notification(int p_what) {
 			navi_agent = nullptr;
 		} break;
 		case NOTIFICATION_PHYSICS_PROCESS: {
-			try_to_move();
+			if (!is_stopped) {
+				try_to_move();
+			}
 		} break;
 	}
 }

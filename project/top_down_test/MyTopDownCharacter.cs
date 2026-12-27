@@ -8,6 +8,7 @@ public partial class MyTopDownCharacter : FCharacter {
   private PlayerAnimator animator;
   private FInputComponent inputComponent;
   private PlayerState state;
+  private AttackBox attackBox;
   private bool isDead = false;
 
   private Array<EnemyCharacter> enemies = new();
@@ -56,11 +57,11 @@ public partial class MyTopDownCharacter : FCharacter {
 
   private void OnFrameEvent(StringName name, Variant data) {
     if (name == "start_attack") {
-      GD.Print("start attack");
+      attackBox.SetCollisionMode(FCollider.CollisionModeEnum.QueryOnly);
       inputComponent.DisableInput();
     }
     else if (name == "end_attack") {
-      GD.Print("end attack");
+      attackBox.SetCollisionMode(FCollider.CollisionModeEnum.NoCollision);
       inputComponent.EnableInput();
       animator.IsAttacking = false;
     }
@@ -77,6 +78,7 @@ public partial class MyTopDownCharacter : FCharacter {
     animator = GetChild<PlayerAnimator>();
     sprite = GetChild<AnimatedSprite2D>();
     damageTimer = GetChild<Timer>();
+    attackBox = GetChild<AttackBox>();
     var aabb = movementComponent.GetAabb();
     aabb.OnActorCollisionStarted += OnCollisionStarted;
     aabb.OnActorCollisionEnded += OnCollisionEnded;
@@ -93,13 +95,14 @@ public partial class MyTopDownCharacter : FCharacter {
 
   public override void _PhysicsProcess(double delta) {
     animator.CurrentSpeed = movementComponent.GetCurrentSpeed();
-    animator.SetBlendSpace2DParameter("idle", GetDirection());
-    animator.SetBlendSpace2DParameter("move", GetDirection());
-    animator.SetBlendSpace2DParameter("attack", GetDirection());
-    if (GetDirection() == Vector2.Left) {
+    var direction = GetDirection();
+    animator.SetBlendSpace2DParameter("idle", direction);
+    animator.SetBlendSpace2DParameter("move", direction);
+    animator.SetBlendSpace2DParameter("attack", direction);
+    if (direction == Vector2.Left) {
       sprite.FlipH = true;
     }
-    else if (GetDirection() == Vector2.Right) {
+    else if (direction == Vector2.Right) {
       sprite.FlipH = false;
     }
   }

@@ -36,7 +36,10 @@ void FCircle::_draw() {
 	}
 
 	const auto* circle = cast_to<CircleShape2D>(shape.ptr());
-	draw_circle(get_position(), circle->get_radius(), debug_color);
+	if (circle == nullptr) {
+		return;
+	}
+	draw_circle(Vector2{}, circle->get_radius(), debug_color);
 }
 
 }	 // namespace fragile::framework::physics

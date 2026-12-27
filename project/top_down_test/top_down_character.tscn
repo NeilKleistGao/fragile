@@ -497,19 +497,15 @@ animations = [{
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_5gkvu"]
 animation_name = &"attack_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_um4m6"]
 animation_name = &"attack_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_3fov3"]
 animation_name = &"attack_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_8us47"]
 animation_name = &"attack_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_qakpq"]
 blend_mode = 1
@@ -528,19 +524,15 @@ blend_point_3/name = &"attack_right"
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_mek5e"]
 animation_name = &"idle_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_qakpq"]
 animation_name = &"idle_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_0ev5d"]
 animation_name = &"idle_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_85yj7"]
 animation_name = &"idle_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_5gkvu"]
 blend_mode = 1
@@ -559,19 +551,15 @@ blend_point_3/name = &"idle_right"
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_31dau"]
 animation_name = &"move_down"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_gaft4"]
 animation_name = &"move_up"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_d5c6b"]
 animation_name = &"move_left"
-node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_01y8x"]
 animation_name = &"move_right"
-node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_mek5e"]
 blend_mode = 1
@@ -630,7 +618,7 @@ script = ExtResource("1_jjof7")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.95504373
+frame_progress = 0.2374588
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
@@ -666,5 +654,6 @@ shape = SubResource("RectangleShape2D_mek5e")
 collision_mode = 0
 collision_layer = 2
 collision_mask = 4
+z_index = 4096
 script = ExtResource("5_qakpq")
 knockBackSpeed = 100.0

@@ -30,6 +30,8 @@
 #include "fragile/framework/physics/physics_world.h"
 #include "fragile/framework/player_controller.h"
 #include "fragile/framework/player_state.h"
+#include "fragile/framework/room.h"
+#include "fragile/framework/room_placeholder.h"
 #include "fragile/framework/spawn_point.h"
 #include "fragile/framework/tile/terrain_profile.h"
 #include "fragile/framework/tile_map.h"

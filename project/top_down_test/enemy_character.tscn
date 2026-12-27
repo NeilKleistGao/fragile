@@ -393,15 +393,19 @@ animations = [{
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_y7ylx"]
 animation_name = &"idle_down"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_f57n5"]
 animation_name = &"idle_up"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_bfoyi"]
 animation_name = &"idle_left"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_3jpwy"]
 animation_name = &"idle_right"
+node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_y7ylx"]
 blend_point_0/node = SubResource("FFlipbookState_y7ylx")
@@ -419,15 +423,19 @@ blend_point_3/name = &"idle_right"
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_wgb80"]
 animation_name = &"move_down"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_h3nxp"]
 animation_name = &"move_up"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_8xb1p"]
 animation_name = &"move_left"
+node_connections = []
 
 [sub_resource type="FFlipbookState" id="FFlipbookState_8f0p4"]
 animation_name = &"move_right"
+node_connections = []
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_bfoyi"]
 blend_mode = 1
@@ -500,6 +508,7 @@ shape = SubResource("CircleShape2D_1ag3w")
 collision_layer = 4
 collision_mask = 2
 z_index = 4096
+z_as_relative = false
 
 [node name="FAIController" type="FAIController" parent="." unique_id=876084990]
 

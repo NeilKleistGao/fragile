@@ -101,6 +101,8 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<fragile::framework::physics::FTileCollider>();
 	ClassDB::register_class<fragile::framework::physics::FCircle>();
 	ClassDB::register_class<fragile::framework::FWidget>();
+	ClassDB::register_class<fragile::framework::FRoom>();
+	ClassDB::register_class<fragile::framework::FRoomPlaceholder>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();

@@ -4,6 +4,7 @@
 #include "../framework/info.h"
 #include "fragile/framework/physics/aabb.h"
 
+#include <cstdint>
 #include <variant>
 
 namespace fragile::framework {
@@ -74,6 +75,23 @@ private:
 	float friction{ 100.0f };
 
 	/**
+	 * @brief Deceleration in pixels per second squared applied to @c launch_velocity.
+	 *
+	 * Decays external impulse velocity smoothly toward zero along its direction
+	 * without capping it to @c max_speed.
+	 */
+	float launch_friction{ 500.0f };
+
+	/**
+	 * @brief Fraction of movement input honored while a launch impulse is active.
+	 *
+	 * Clamped to [0, 1]. 0 blocks controller steering until @c launch_velocity
+	 * decays to zero (preventing high locomotion acceleration from cancelling
+	 * knockback); 1 keeps full steering input during a launch.
+	 */
+	float launch_control_factor{ 0.0f };
+
+	/**
 	 * @brief Whether a blocked step may slide the pawn around terrain corners.
 	 *
 	 * Assigned through the @c enable_corner_correctness property. When set,
@@ -85,8 +103,16 @@ private:
 	 */
 	bool enable_corner_correctness{ false };
 
-	/** @brief Current velocity in pixels per second, clamped to max_speed. */
+	/** @brief Active locomotion velocity in pixels per second, clamped to max_speed. */
 	Vector2 velocity{};
+
+	/**
+	 * @brief External impulse velocity (e.g. knockback) in pixels per second.
+	 *
+	 * Kept separate from @c velocity so impulses are not clamped by @c max_speed
+	 * and decay independently through @c launch_friction.
+	 */
+	Vector2 launch_velocity{};
 
 	/**
 	 * @brief Speed actually applied during the latest physics frame, in px/s.
@@ -101,9 +127,26 @@ private:
 
 	NodePath aabb_path{};
 
-	Vector2 pending_launch_velocity{};
+	/**
+	 * @brief Instance ID of the FController whose direction lock is currently owned by a launch.
+	 *
+	 * 0 when this component does not own a lock (including when another system
+	 * already had the controller's direction locked before the launch started).
+	 */
+	uint64_t locked_controller_id{ 0 };
 
-	bool is_launched{ false };
+	/**
+	 * @brief Decays @c launch_velocity toward zero along its current direction.
+	 *
+	 * @param delta Physics-frame delta in seconds.
+	 */
+	void decay_launch_velocity(float delta);
+
+	/** @brief Locks the possessing controller's facing direction while a launch is active. */
+	void acquire_launch_direction_lock();
+
+	/** @brief Restores the controller's facing direction lock owned by this component, if any. */
+	void release_launch_direction_lock();
 
 	/**
 	 * @brief Advances the pawn along @p axis and applies the input acceleration.
@@ -237,13 +280,29 @@ public:
 	/** @brief Returns the deceleration in pixels per second squared applied on an idle axis. */
 	[[nodiscard]] float get_friction() const { return friction; }
 
+	/** @brief Sets the deceleration in pixels per second squared applied to external launch velocity. */
+	void set_launch_friction(float fr) { launch_friction = fr; }
+	/** @brief Returns the deceleration in pixels per second squared applied to external launch velocity. */
+	[[nodiscard]] float get_launch_friction() const { return launch_friction; }
+
+	/** @brief Sets the [0, 1] fraction of movement input honored while a launch impulse is active. */
+	void set_launch_control_factor(float factor) { launch_control_factor = Math::clamp(factor, 0.0f, 1.0f); }
+	/** @brief Returns the [0, 1] fraction of movement input honored while a launch impulse is active. */
+	[[nodiscard]] float get_launch_control_factor() const { return launch_control_factor; }
+
+	/** @brief Returns the remaining external launch velocity in pixels per second. */
+	[[nodiscard]] Vector2 get_launch_velocity() const { return launch_velocity; }
+
+	/** @brief Returns whether an external launch impulse is currently active. */
+	[[nodiscard]] bool is_launching() const;
+
 	/** @brief Enables or disables sliding the pawn around obstacle corners on a blocked step. */
 	void set_enable_corner_correctness(bool flag) { enable_corner_correctness = flag; }
 	/** @brief Returns whether a blocked step may slide the pawn around obstacle corners. */
 	[[nodiscard]] bool get_enable_corner_correctness() const { return enable_corner_correctness; }
 
 	/**
-	 * @brief Immediately zeroes velocity, applied speed and any queued pawn movement input.
+	 * @brief Immediately zeroes locomotion velocity, launch velocity, applied speed and queued pawn input.
 	 *
 	 * Called automatically on NOTIFICATION_EXIT_TREE so a pawn leaving the tree
 	 * (e.g. room deactivation) does not carry stale momentum when it re-enters.
@@ -253,7 +312,17 @@ public:
 	void set_aabb_path(const NodePath& path) { aabb_path = path; }
 	[[nodiscard]] NodePath get_aabb_path() const { return aabb_path; }
 
-	void launch(const Vector2& v);
+	/**
+	 * @brief Applies an external velocity impulse (in px/s) to the pawn.
+	 *
+	 * Impulses accumulate on @c launch_velocity, bypassing @c max_speed and
+	 * decaying through @c launch_friction. Pass @p override_velocity as @c true
+	 * to clear existing locomotion and launch momentum before applying @p v.
+	 *
+	 * @param v Launch velocity vector in pixels per second.
+	 * @param override_velocity When @c true, clears current momentum before applying @p v.
+	 */
+	void launch(const Vector2& v, bool override_velocity = false);
 
 	framework::physics::FAABB* get_aabb() const { return aabb; }
 };

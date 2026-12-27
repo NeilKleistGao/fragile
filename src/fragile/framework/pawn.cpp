@@ -41,6 +41,14 @@ Vector2 FPawn::consume_movement() {
 	return res;
 }
 
+void FPawn::set_direction(Vector2 d) {
+	if (controller != nullptr && controller->is_direction_locked()) {
+		return;
+	}
+
+	direction = d;
+}
+
 void FPawn::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_PREDELETE: {

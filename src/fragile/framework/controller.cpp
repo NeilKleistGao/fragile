@@ -7,6 +7,8 @@
 namespace fragile::framework {
 
 void FController::_bind_methods() {
+	ADD_METHOD(FController, set_direction_locked, "locked");
+	ADD_METHOD(FController, is_direction_locked);
 }
 
 void FController::control(FPawn* pawn) {
@@ -21,6 +23,7 @@ void FController::control(FPawn* pawn) {
 }
 
 void FController::remove_control() {
+	direction_locked = false;
 	if (controlled_pawn == nullptr) {
 		return;
 	}

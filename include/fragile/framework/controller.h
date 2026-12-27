@@ -32,6 +32,16 @@ class FPawn;
 class FController : public FInfo {
 	GDCLASS(FController, FInfo)
 
+private:
+	/**
+	 * @brief When true, prevents this controller from modifying the controlled pawn's facing direction.
+	 *
+	 * Activated during movement launches (e.g. knockback) so controller input
+	 * or AI pathing does not overwrite the pawn's facing direction mid-impulse,
+	 * and restored once the launch ends or possession is released.
+	 */
+	bool direction_locked{ false };
+
 protected:
 	static void _bind_methods();
 
@@ -85,6 +95,12 @@ public:
 	 * NOTIFICATION_PREDELETE, when no pawn may ever have been possessed.
 	 */
 	virtual void remove_control();
+
+	/** @brief Enables or disables locking the controlled pawn's facing direction against controller updates. */
+	void set_direction_locked(bool locked) { direction_locked = locked; }
+
+	/** @brief Returns whether this controller is currently prevented from changing its pawn's facing direction. */
+	[[nodiscard]] bool is_direction_locked() const { return direction_locked; }
 };
 
 }	 // namespace fragile::framework

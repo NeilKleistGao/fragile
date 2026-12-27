@@ -44,10 +44,7 @@ void FCharacter::launch(const Vector2& v, bool override) const {
 		return;
 	}
 
-	movement_component->launch(v);
-	if (override) {
-		movement_component->stop_movement();
-	}
+	movement_component->launch(v, override);
 }
 
 }	 // namespace fragile::framework

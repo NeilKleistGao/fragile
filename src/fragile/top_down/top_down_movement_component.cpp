@@ -1,5 +1,6 @@
 #include "fragile/top_down/top_down_movement_component.h"
 
+#include "fragile/framework/controller.h"
 #include "fragile/framework/pawn.h"
 #include "fragile/framework/physics/aabb.h"
 #include "fragile/framework/physics/physics_world.h"
@@ -20,15 +21,24 @@ constexpr const char* COLLISION_ITERATIONS_SETTING = "fragile/top down/collision
 
 /** @brief Collision-resolution rounds used when the project setting is missing or invalid. */
 constexpr int DEFAULT_COLLISION_ITERATIONS = 4;
+
+/** @brief Launch speed threshold (in px/s) below which launch_velocity snaps to zero. */
+constexpr float LAUNCH_STOP_EPSILON = 0.001f;
 }	 // namespace
 
 void FTopDownMovementComponent::_bind_methods() {
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, max_speed);
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, acceleration);
 	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, friction);
+	ADD_FLOAT_PROPERTY(FTopDownMovementComponent, launch_friction);
+	ADD_SETTER_GETTER(FTopDownMovementComponent, launch_control_factor, "factor");
+	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "launch_control_factor", PROPERTY_HINT_RANGE, "0,1,0.01"), "set_launch_control_factor", "get_launch_control_factor");
 	ADD_BOOL_PROPERTY(FTopDownMovementComponent, enable_corner_correctness);
 	ADD_METHOD(FTopDownMovementComponent, get_current_speed);
-	ADD_METHOD(FTopDownMovementComponent, launch, "v");
+	ADD_METHOD(FTopDownMovementComponent, get_launch_velocity);
+	ADD_METHOD(FTopDownMovementComponent, is_launching);
+	ClassDB::bind_method(D_METHOD("launch", "v", "override_velocity"), &FTopDownMovementComponent::launch, DEFVAL(false));
+	ADD_METHOD(FTopDownMovementComponent, stop_movement);
 	ADD_METHOD(FTopDownMovementComponent, get_aabb);
 	ADD_NODE_PATH_PROPERTY(FTopDownMovementComponent, aabb_path, "path");
 }
@@ -58,7 +68,7 @@ int FTopDownMovementComponent::get_collision_iterations() {
 }
 
 float FTopDownMovementComponent::move_along(framework::FPawn& pawn, const Vector2& axis, float movement, float delta, bool should_correct_at_corners) {
-	const auto distance = delta * velocity.dot(axis) * axis;
+	const auto distance = delta * (velocity + launch_velocity).dot(axis) * axis;
 	const auto& res = move_and_collide(pawn, axis, distance);
 	if (const auto* pb = std::get_if<Blocked>(&res); pb != nullptr) {
 		if (should_correct_at_corners) {
@@ -72,7 +82,7 @@ float FTopDownMovementComponent::move_along(framework::FPawn& pawn, const Vector
 }
 
 float FTopDownMovementComponent::apply_friction(framework::FPawn& pawn, const Vector2& axis, float delta, bool should_correct_at_corners) {
-	const auto distance = delta * velocity.dot(axis) * axis;
+	const auto distance = delta * (velocity + launch_velocity).dot(axis) * axis;
 	const auto& res = move_and_collide(pawn, axis, distance);
 	float moved = distance.length();
 	if (const auto* pb = std::get_if<Blocked>(&res); pb != nullptr) {
@@ -228,14 +238,15 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 				if (const float into_surface = velocity.dot(normal); into_surface < 0.0f) {
 					velocity -= normal * into_surface;
 				}
+				if (const float into_surface = launch_velocity.dot(normal); into_surface < 0.0f) {
+					launch_velocity -= normal * into_surface;
+				}
 			}
 			if (remaining_distance.length() <= 0.001f) {
-				is_launched = false;
 				return Blocked{ moved, correctness };
 			}
 		}
 
-		is_launched = false;
 		return Blocked{ moved, correctness };
 	}
 
@@ -244,17 +255,79 @@ FTopDownMovementComponent::collision_result FTopDownMovementComponent::move_and_
 	return Moved{ length };
 }
 
+bool FTopDownMovementComponent::is_launching() const {
+	return launch_velocity.length_squared() > LAUNCH_STOP_EPSILON * LAUNCH_STOP_EPSILON;
+}
+
+void FTopDownMovementComponent::decay_launch_velocity(float delta) {
+	const float speed = launch_velocity.length();
+	if (speed <= LAUNCH_STOP_EPSILON) {
+		launch_velocity.zero();
+		return;
+	}
+
+	const float decel = Math::max(0.0f, launch_friction) * delta;
+	if (speed <= decel) {
+		launch_velocity.zero();
+	}
+	else {
+		launch_velocity *= (speed - decel) / speed;
+	}
+}
+
+void FTopDownMovementComponent::acquire_launch_direction_lock() {
+	auto* pawn = cast_to<framework::FPawn>(get_actor());
+	if (pawn == nullptr) {
+		return;
+	}
+
+	auto* controller = pawn->get_controller();
+	if (controller == nullptr) {
+		return;
+	}
+
+	const uint64_t controller_id = controller->get_instance_id();
+	if (locked_controller_id == controller_id) {
+		return;
+	}
+
+	release_launch_direction_lock();
+
+	if (!controller->is_direction_locked()) {
+		controller->set_direction_locked(true);
+		locked_controller_id = controller_id;
+	}
+}
+
+void FTopDownMovementComponent::release_launch_direction_lock() {
+	if (locked_controller_id == 0) {
+		return;
+	}
+
+	if (auto* controller = cast_to<framework::FController>(ObjectDB::get_instance(locked_controller_id)); controller != nullptr) {
+		controller->set_direction_locked(false);
+	}
+	locked_controller_id = 0;
+}
+
 void FTopDownMovementComponent::stop_movement() {
 	velocity.zero();
+	launch_velocity.zero();
+	release_launch_direction_lock();
 	current_speed = 0.0f;
 	if (auto* pawn = cast_to<framework::FPawn>(get_actor()); pawn != nullptr) {
 		(void)pawn->consume_movement();
 	}
 }
 
-void FTopDownMovementComponent::launch(const Vector2& v) {
-	pending_launch_velocity += v;
-	is_launched = true;
+void FTopDownMovementComponent::launch(const Vector2& v, bool override_velocity) {
+	if (override_velocity) {
+		stop_movement();
+	}
+	launch_velocity += v;
+	if (is_launching()) {
+		acquire_launch_direction_lock();
+	}
 }
 
 void FTopDownMovementComponent::_notification(int p_what) {
@@ -271,6 +344,7 @@ void FTopDownMovementComponent::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_PREDELETE: {
+			release_launch_direction_lock();
 			aabb = nullptr;
 		} break;
 
@@ -285,20 +359,42 @@ void FTopDownMovementComponent::_notification(int p_what) {
 					aabb->begin_collision_step();
 				}
 
-				const auto movement = pawn->consume_movement() + pending_launch_velocity;
-				pending_launch_velocity = Vector2{};
-				if (Math::abs(movement.x) <= 0.001 && Math::abs(velocity.x) > 0.0f && !is_launched) {
-					moved_x = apply_friction(*pawn, -(velocity.x * Vector2{ 1.0f, 0.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
-				}
-				else {
-					moved_x = move_along(*pawn, Vector2{ 1.0f, 0.0f }, movement.x, delta, enable_corner_correctness && Math::abs(movement.y) <= 0.001f);
+				const bool launching = is_launching();
+				if (launching) {
+					acquire_launch_direction_lock();
 				}
 
-				if (Math::abs(movement.y) <= 0.001 && Math::abs(velocity.y) > 0.0f && !is_launched) {
-					moved_y = apply_friction(*pawn, -(velocity.y * Vector2{ 0.0f, 1.0f }).normalized(), delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
+				Vector2 movement = pawn->consume_movement();
+				if (launching) {
+					movement *= launch_control_factor;
+				}
+
+				const bool allow_corner_correction = enable_corner_correctness && !launching;
+				if (Math::abs(movement.x) <= 0.001f && Math::abs(velocity.x) > 0.0f) {
+					moved_x = apply_friction(*pawn, -(velocity.x * Vector2{ 1.0f, 0.0f }).normalized(), delta, allow_corner_correction && Math::abs(movement.y) <= 0.001f);
 				}
 				else {
-					moved_y = move_along(*pawn, Vector2{ 0.0f, 1.0f }, movement.y, delta, enable_corner_correctness && Math::abs(movement.x) <= 0.001f);
+					moved_x = move_along(*pawn, Vector2{ 1.0f, 0.0f }, movement.x, delta, allow_corner_correction && Math::abs(movement.y) <= 0.001f);
+				}
+
+				if (Math::abs(movement.y) <= 0.001f && Math::abs(velocity.y) > 0.0f) {
+					moved_y = apply_friction(*pawn, -(velocity.y * Vector2{ 0.0f, 1.0f }).normalized(), delta, allow_corner_correction && Math::abs(movement.x) <= 0.001f);
+				}
+				else {
+					moved_y = move_along(*pawn, Vector2{ 0.0f, 1.0f }, movement.y, delta, allow_corner_correction && Math::abs(movement.x) <= 0.001f);
+				}
+
+				current_speed = delta > 0.0f ? Vector2{ moved_x, moved_y }.length() / delta : 0.0f;
+
+				if (const float speed = velocity.length(); speed > max_speed) {
+					velocity *= max_speed / speed;
+				}
+
+				if (launching) {
+					decay_launch_velocity(delta);
+				}
+				if (!is_launching()) {
+					release_launch_direction_lock();
 				}
 
 				if (aabb != nullptr) {
@@ -307,11 +403,9 @@ void FTopDownMovementComponent::_notification(int p_what) {
 					aabb->try_enter_areas(pawn, current_rect);
 				}
 			}
-
-			current_speed = delta > 0.0f ? Vector2{ moved_x, moved_y }.length() / delta : 0.0f;
-
-			if (const float speed = velocity.length(); speed > max_speed) {
-				velocity *= max_speed / speed;
+			else {
+				current_speed = 0.0f;
+				release_launch_direction_lock();
 			}
 		} break;
 	}

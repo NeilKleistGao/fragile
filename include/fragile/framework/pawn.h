@@ -121,11 +121,13 @@ public:
 	[[nodiscard]] Vector2 consume_movement();
 
 	/**
-	 * @brief Sets the direction this pawn faces.
+	 * @brief Sets the direction this pawn faces unless its controller has locked direction updates.
+	 *
+	 * Ignored while the possessing FController reports is_direction_locked() == true.
 	 *
 	 * @param d Facing direction; movement controllers pass unit vectors.
 	 */
-	void set_direction(Vector2 d) { direction = d; }
+	void set_direction(Vector2 d);
 
 	/** @brief Returns the direction this pawn faces. */
 	[[nodiscard]] Vector2 get_direction() const { return direction; }

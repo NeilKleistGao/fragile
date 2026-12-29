@@ -2,14 +2,33 @@
 #define __FRAGILE_ROOM_PLACEHOLDER_H__
 
 #include "fragile/framework/actor.h"
+#include "fragile/interface/container.h"
+#include "fragile/interface/interfaces.h"
+#include "fragile/utils/register_helper.h"
 
 namespace fragile::framework {
 
-class FRoomPlaceholder : public FActor {
+class FRoomPlaceholder : public FActor, IMPLEMENTS(IContainer) {
 	GDCLASS(FRoomPlaceholder, FActor);
+
+private:
+	String room_path{};
+	bool data_broken{ false };
+
+	void sync_room_data();
+	void draw_centered_text(const String& text, const Vector2& center, const Color& color) const;
 
 protected:
 	static void _bind_methods();
+
+public:
+	FORWARD_PROPERTY_FROM(IContainer, Color, debug_color);
+
+	void set_room_path(const String& path);
+	[[nodiscard]] String get_room_path() const { return room_path; }
+
+	void _notification(int p_what);
+	void _draw() override;
 };
 
 }	 // namespace fragile::framework

@@ -13,6 +13,15 @@ void FLevel::_bind_methods() {
 	ADD_PREFAB_PROPERTY(FLevel, override_game_mode);
 }
 
+void FLevel::collect_room_placeholders() {
+	room_placeholders.clear();
+	for (const auto& node : get_children()) {
+		if (auto* placeholder = cast_to<FRoomPlaceholder>(node); placeholder != nullptr) {
+			room_placeholders.push_back(placeholder);
+		}
+	}
+}
+
 void FLevel::spawn_game_mode() {
 	auto game_mode_prefab = override_game_mode;
 	if (game_mode_prefab.is_null()) {
@@ -102,6 +111,7 @@ void FLevel::_notification(int p_what) {
 		case NOTIFICATION_READY: {
 			FRAGILE_RUNTIME_API;
 
+			collect_room_placeholders();
 			spawn_game_mode();
 			if (game_mode != nullptr) {
 				spawn_player_with_controller();
@@ -111,6 +121,7 @@ void FLevel::_notification(int p_what) {
 		case NOTIFICATION_PREDELETE: {
 			// The scene tree frees the children; only drop the pointers so nothing can
 			// reach a node that is already gone.
+			room_placeholders.clear();
 			game_mode = nullptr;
 			player = nullptr;
 			controller = nullptr;

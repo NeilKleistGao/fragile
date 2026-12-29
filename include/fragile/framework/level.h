@@ -1,11 +1,13 @@
 #ifndef __FRAGILE_FRAMEWORK_LEVEL_H__
 #define __FRAGILE_FRAMEWORK_LEVEL_H__
 
-#include "player_controller.h"
-#include "spawn_point.h"
+#include "fragile/framework/player_controller.h"
+#include "fragile/framework/room_placeholder.h"
+#include "fragile/framework/spawn_point.h"
 
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 
 namespace fragile::framework {
 
@@ -60,6 +62,16 @@ private:
 	 * control of @c player.
 	 */
 	FPlayerController* controller{ nullptr };
+
+	/**
+	 * @brief Direct FRoomPlaceholder children collected at ready.
+	 */
+	TypedArray<FRoomPlaceholder> room_placeholders{};
+
+	/**
+	 * @brief Collects all direct FRoomPlaceholder children into room_placeholders.
+	 */
+	void collect_room_placeholders();
 
 	/**
 	 * @brief Spawns this level's game mode and adds it as a child node.
@@ -136,6 +148,11 @@ public:
 	 * @return The player controller, or @c nullptr when none was spawned.
 	 */
 	[[nodiscard]] FController* get_player_controller() const;
+
+	/**
+	 * @brief Returns the direct FRoomPlaceholder children collected at ready.
+	 */
+	[[nodiscard]] const TypedArray<FRoomPlaceholder>& get_room_placeholders() const { return room_placeholders; }
 };
 
 }	 // namespace fragile::framework

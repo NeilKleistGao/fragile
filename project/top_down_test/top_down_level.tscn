@@ -34,3 +34,6 @@ collision_mask = 6
 position = Vector2(284, 90)
 
 [node name="FRoomPlaceholder" type="FRoomPlaceholder" parent="." unique_id=98493522]
+debug_color = Color(0.58431375, 1, 1, 0.2509804)
+room_path = "uid://dvwyarwh1uoju"
+y_sort_enabled = true

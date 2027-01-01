@@ -53,6 +53,10 @@
 	ADD_SETTER_GETTER(__CLASS__, __NAME__, __PARAM__);                                                                                                        \
 	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::STRING, STR(__NAME__), godot::PROPERTY_HINT_FILE, __FILTER__), STR(set_##__NAME__), STR(get_##__NAME__))
 
+#define ADD_STORAGE_PROPERTY(__CLASS__, __NAME__, __PARAM__, __VARIANT__)                                                                                                               \
+	ADD_SETTER_GETTER(__CLASS__, __NAME__, __PARAM__);                                                                                                                                    \
+	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::__VARIANT__, STR(__NAME__), godot::PROPERTY_HINT_NONE, "", godot::PROPERTY_USAGE_STORAGE), STR(set_##__NAME__), STR(get_##__NAME__))
+
 // ##__VA_ARGS__ (a GNU extension honored by GCC, Clang and MSVC) drops the
 // comma when no argument names are passed, so a zero-argument method such as
 // ADD_METHOD(FPawn, get_controller) expands to D_METHOD("get_controller")

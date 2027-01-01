@@ -13,6 +13,7 @@ class FRoomPlaceholder : public FActor, IMPLEMENTS(IContainer) {
 
 private:
 	String room_path{};
+	Vector2 room_size{};
 	bool data_broken{ false };
 
 	void sync_room_data();
@@ -26,6 +27,9 @@ public:
 
 	void set_room_path(const String& path);
 	[[nodiscard]] String get_room_path() const { return room_path; }
+
+	void set_room_size(const Vector2& size);
+	[[nodiscard]] Vector2 get_room_size() const { return room_size; }
 
 	void _notification(int p_what);
 	void _draw() override;

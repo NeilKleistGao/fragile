@@ -62,6 +62,7 @@ public partial class MyTopDownCharacter : FCharacter {
     }
     else if (name == "end_attack") {
       attackBox.SetCollisionMode(FCollider.CollisionModeEnum.NoCollision);
+      attackBox.ResetAttack();
       inputComponent.EnableInput();
       animator.IsAttacking = false;
     }

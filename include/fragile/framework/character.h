@@ -44,6 +44,8 @@ public:
 	[[nodiscard]] FInputComponent* get_input_component() const;
 
 	void launch(const Vector2& v, bool override) const;
+
+	[[nodiscard]] Camera2D* get_camera() const;
 };
 
 }	 // namespace fragile::framework

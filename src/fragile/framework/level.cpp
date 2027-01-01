@@ -2,15 +2,23 @@
 
 #include "fragile/framework/character.h"
 #include "fragile/framework/game_mode.h"
+#include "fragile/framework/room.h"
 #include "fragile/framework/world.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
 
+#include <godot_cpp/classes/camera2d.hpp>
+
 namespace fragile::framework {
 
 void FLevel::_bind_methods() {
 	ADD_PREFAB_PROPERTY(FLevel, override_game_mode);
+
+	GDVIRTUAL_BIND(_level_ready);
+
+	ADD_METHOD(FLevel, start);
+	ADD_METHOD(FLevel, on_room_loaded, "sender", "path", "data");
 }
 
 void FLevel::collect_room_placeholders() {
@@ -75,6 +83,8 @@ void FLevel::spawn_player_with_controller() {
 
 	if (player != nullptr && controller != nullptr) {
 		controller->control(player);
+		auto* input_component = controller->get_input_component();
+		input_component->disable_input();
 	}
 }
 
@@ -86,6 +96,64 @@ FSpawnPoint* FLevel::load_spawn_point() const {
 	}
 
 	return nullptr;
+}
+
+void FLevel::init_rooms() {
+	update_current_room_info();
+	loading_room_count = 1;	 // TODO: also load d = 1
+	current_room_placeholder->request_loading(Callable{ this, "on_room_loaded" }, true);
+}
+
+void FLevel::update_current_room_info() {
+	const auto& target = player->get_global_position();
+	for (const auto& ele : room_placeholders) {
+		if (auto* placeholder = cast_to<FRoomPlaceholder>(ele); placeholder != nullptr) {
+			if (placeholder->contains_point(target)) {
+				current_room_placeholder = placeholder;
+				break;
+			}
+		}
+	}
+}
+
+void FLevel::start() const {
+	if (is_loading) {
+		return;
+	}
+
+	if (controller != nullptr) {
+		if (auto* input_component = controller->get_input_component(); input_component != nullptr) {
+			input_component->enable_input();
+		}
+	}
+}
+
+void FLevel::on_room_loaded(Node* sender, [[maybe_unused]] const String& path, const Ref<Resource>& data) {
+	if (const Ref<PackedScene> scene = data; scene.is_valid()) {
+		auto* node = scene->instantiate();
+		if (auto* room = cast_to<FRoom>(node); room != nullptr) {
+			sender->add_child(room);
+			--loading_room_count;
+			if (loading_room_count == 0) {
+				is_loading = false;
+				// TODO: move to a helper function for updating room information
+				const auto& global_pos = current_room_placeholder->get_global_position();
+				const auto& size = current_room_placeholder->get_room_size();
+				auto* camera = player->get_camera();
+				camera->set_limit_enabled(true);
+				camera->set_limit(SIDE_LEFT, static_cast<int32_t>(global_pos.x));
+				camera->set_limit(SIDE_TOP, static_cast<int32_t>(global_pos.y));
+				camera->set_limit(SIDE_RIGHT, static_cast<int32_t>(global_pos.x + size.x));
+				camera->set_limit(SIDE_BOTTOM, static_cast<int32_t>(global_pos.y + size.y));
+				GDVIRTUAL_CALL(_level_ready);
+				return;
+			}
+		}
+
+		memdelete(node);
+	}
+
+	print_error(String{ "cannot load room " } + path);
 }
 
 void FLevel::set_override_game_mode(const Ref<PackedScene>& prefab) {
@@ -115,6 +183,7 @@ void FLevel::_notification(int p_what) {
 			spawn_game_mode();
 			if (game_mode != nullptr) {
 				spawn_player_with_controller();
+				init_rooms();
 			}
 		} break;
 

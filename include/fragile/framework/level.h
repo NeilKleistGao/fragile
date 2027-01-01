@@ -7,6 +7,7 @@
 
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
+#include <godot_cpp/core/gdvirtual.gen.inc>
 #include <godot_cpp/variant/typed_array.hpp>
 
 namespace fragile::framework {
@@ -31,6 +32,8 @@ class FLevel : public Node2D {
 	GDCLASS(FLevel, Node2D)
 
 private:
+	bool is_loading{ true };
+
 	/**
 	 * @brief Scene whose root derives from FGameMode, overriding the world default.
 	 *
@@ -67,6 +70,10 @@ private:
 	 * @brief Direct FRoomPlaceholder children collected at ready.
 	 */
 	TypedArray<FRoomPlaceholder> room_placeholders{};
+
+	FRoomPlaceholder* current_room_placeholder{ nullptr };
+
+	uint16_t loading_room_count{ 0 };
 
 	/**
 	 * @brief Collects all direct FRoomPlaceholder children into room_placeholders.
@@ -108,8 +115,14 @@ private:
 	 */
 	[[nodiscard]] FSpawnPoint* load_spawn_point() const;
 
+	void init_rooms();
+
+	void update_current_room_info();
+
 protected:
 	static void _bind_methods();
+
+	GDVIRTUAL0(_level_ready);
 
 public:
 	/**
@@ -153,6 +166,10 @@ public:
 	 * @brief Returns the direct FRoomPlaceholder children collected at ready.
 	 */
 	[[nodiscard]] const TypedArray<FRoomPlaceholder>& get_room_placeholders() const { return room_placeholders; }
+
+	void start() const;
+
+	void on_room_loaded(Node* sender, const String& path, const Ref<Resource>& data);
 };
 
 }	 // namespace fragile::framework

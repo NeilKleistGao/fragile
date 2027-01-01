@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://yikxnfr8skf"]
 
+[ext_resource type="Script" uid="uid://t80u5blp4lix" path="res://top_down_test/TopDownLevel.cs" id="1_4vbh4"]
 [ext_resource type="PackedScene" uid="uid://dduv4tttqgi4o" path="res://top_down_test/enemy_character.tscn" id="2_4vbh4"]
 
-[node name="EmptyLevel" type="FLevel" unique_id=1732177686]
+[node name="TopDownLevel" type="FLevel" unique_id=1732177686]
 y_sort_enabled = true
+script = ExtResource("1_4vbh4")
 metadata/_edit_horizontal_guides_ = [270.0]
 metadata/_edit_vertical_guides_ = [480.0]
 

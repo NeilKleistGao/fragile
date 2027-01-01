@@ -80,6 +80,8 @@ public:
 
 	/** @brief Returns this controller's player state; @c nullptr when none is set. */
 	[[nodiscard]] FPlayerState* get_player_state() const { return player_state; }
+
+	[[nodiscard]] FInputComponent* get_input_component() const { return input_component; }
 };
 
 }	 // namespace fragile::framework

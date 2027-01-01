@@ -1,5 +1,6 @@
 #include "fragile/framework/room_placeholder.h"
 
+#include "fragile/framework/asset_loader.h"
 #include "fragile/framework/room.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/type_check.h"
@@ -133,6 +134,21 @@ void FRoomPlaceholder::_draw() {
 	draw_container();
 	constexpr Color label_color{ 1.0f, 1.0f, 1.0f, 1.0f };
 	draw_centered_text(ResourceUID::ensure_path(room_path), get_room_rect().get_center(), label_color);
+}
+
+FRoom* FRoomPlaceholder::get_room() const {
+	for (const auto& child : get_children()) {
+		if (auto* room = cast_to<FRoom>(child); room != nullptr) {
+			return room;
+		}
+	}
+
+	return nullptr;
+}
+
+void FRoomPlaceholder::request_loading(const Callable& callback, bool is_critical) {
+	auto* loader = FAssetLoader::get_singleton();
+	loader->load(this, room_path, "PackedScene", callback, is_critical);
 }
 
 }	 // namespace fragile::framework

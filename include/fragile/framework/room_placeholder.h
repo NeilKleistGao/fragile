@@ -7,6 +7,7 @@
 #include "fragile/utils/register_helper.h"
 
 namespace fragile::framework {
+class FRoom;
 
 class FRoomPlaceholder : public FActor, IMPLEMENTS(IContainer) {
 	GDCLASS(FRoomPlaceholder, FActor);
@@ -33,6 +34,10 @@ public:
 
 	void _notification(int p_what);
 	void _draw() override;
+
+	[[nodiscard]] FRoom* get_room() const;
+
+	void request_loading(const Callable& callback, bool is_critical);
 };
 
 }	 // namespace fragile::framework

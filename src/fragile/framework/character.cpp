@@ -9,11 +9,14 @@
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
 
+#include <godot_cpp/classes/camera2d.hpp>
+
 namespace fragile::framework {
 
 void FCharacter::_bind_methods() {
 	ADD_METHOD(FCharacter, get_input_component);
 	ADD_METHOD(FCharacter, launch, "v", "override");
+	ADD_METHOD(FCharacter, get_camera);
 }
 void FCharacter::_notification(int p_what) {
 	if (p_what == NOTIFICATION_READY) {
@@ -45,6 +48,10 @@ void FCharacter::launch(const Vector2& v, bool override) const {
 	}
 
 	movement_component->launch(v, override);
+}
+
+Camera2D* FCharacter::get_camera() const {
+	return utils::get_first_child_of<Camera2D>(this);
 }
 
 }	 // namespace fragile::framework

@@ -103,6 +103,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<fragile::framework::FWidget>();
 	ClassDB::register_class<fragile::framework::FRoom>();
 	ClassDB::register_class<fragile::framework::FRoomPlaceholder>();
+	ClassDB::register_abstract_class<fragile::framework::FAssetLoader>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();
@@ -110,6 +111,7 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	register_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
 	register_singleton<fragile::framework::physics::FPhysicsWorld>("PhysicsWorld");
 	register_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
+	register_singleton<fragile::framework::FAssetLoader>("AssetLoader");
 	fragile::framework::tile::FTerrainProfile::register_editor_settings();
 	fragile::top_down::FTopDownMovementComponent::register_project_settings();
 }
@@ -123,6 +125,7 @@ void uninitialize_fragile_module(ModuleInitializationLevel p_level) {
 		unregister_singleton<fragile::framework::FEnhancedInput>("EnhancedInput");
 		unregister_singleton<fragile::framework::physics::FPhysicsWorld>("PhysicsWorld");
 		unregister_singleton<fragile::framework::tile::FTerrainProfile>("TerrainProfile");
+		unregister_singleton<fragile::framework::FAssetLoader>("AssetLoader");
 	}
 }
 

@@ -17,6 +17,7 @@
 #include "fragile/framework/actor.h"
 #include "fragile/framework/ai_controller.h"
 #include "fragile/framework/animator.h"
+#include "fragile/framework/asset_loader.h"
 #include "fragile/framework/character.h"
 #include "fragile/framework/component.h"
 #include "fragile/framework/controller.h"

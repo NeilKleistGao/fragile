@@ -104,6 +104,8 @@ void initialize_fragile_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<fragile::framework::FRoom>();
 	ClassDB::register_class<fragile::framework::FRoomPlaceholder>();
 	ClassDB::register_abstract_class<fragile::framework::FAssetLoader>();
+	ClassDB::register_class<fragile::framework::FCamera>();
+	ClassDB::register_class<fragile::framework::FTeleporter>();
 
 	ClassDB::register_class<fragile::top_down::FTopDownController>();
 	ClassDB::register_class<fragile::top_down::FTopDownMovementComponent>();

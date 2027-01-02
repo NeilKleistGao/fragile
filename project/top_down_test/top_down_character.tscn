@@ -618,7 +618,7 @@ script = ExtResource("1_jjof7")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.5475933
+frame_progress = 0.7364555
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
@@ -641,7 +641,7 @@ parameters/move/blend_position = Vector2(0, 0)
 shape = SubResource("RectangleShape2D_5gkvu")
 debug_color = Color(0.9318172, 0.8415813, 1, 0.2509804)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 position = Vector2(0, -1)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1420546774]

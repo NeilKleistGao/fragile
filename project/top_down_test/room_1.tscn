@@ -6,6 +6,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p6qq2"]
 size = Vector2(480, 270)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7oeas"]
+size = Vector2(169, 10)
+
 [node name="Room1" type="FRoom" unique_id=1080069760]
 shape = SubResource("RectangleShape2D_p6qq2")
 debug_color = Color(0.70179313, 0.9977265, 0.49728924, 0.2509804)
@@ -32,3 +35,14 @@ collision_mask = 6
 
 [node name="EnemyCharacter" parent="." unique_id=476800393 instance=ExtResource("2_p7lum")]
 position = Vector2(284, 90)
+
+[node name="FTeleporter" type="FTeleporter" parent="." unique_id=541484825]
+push_distance = Vector2(0, -20)
+position = Vector2(231, 5)
+
+[node name="Box" type="FAABB" parent="FTeleporter" unique_id=886806358]
+shape = SubResource("RectangleShape2D_7oeas")
+debug_color = Color(0.39215687, 0.31764707, 1, 0.2509804)
+collision_mode = 1
+collision_layer = 8
+collision_mask = 2

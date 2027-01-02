@@ -23,9 +23,13 @@
 
 #define ADD_NAME_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, __PARAM__, STRING_NAME, "StringName")
 
+#define ADD_INT_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "v", INT, "int")
+
 #define ADD_FLOAT_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "v", FLOAT, "float")
 
 #define ADD_BOOL_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "flag", BOOL, "bool")
+
+#define ADD_VEC2_PROPERTY(__CLASS__, __NAME__) ADD_FRAGILE_PROPERTY(__CLASS__, __NAME__, "v", VECTOR2, "Vector2")
 
 #define ADD_SHAPE2D_PROPERTY(__CLASS__, __NAME__, __PARAM__) ADD_OBJECT_PROPERTY(__CLASS__, __NAME__, __PARAM__, "Shape2D")
 

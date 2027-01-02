@@ -67,6 +67,7 @@ attack={
 2d_navigation/layer_1="plain"
 2d_physics/layer_2="player"
 2d_physics/layer_3="enemy"
+2d_physics/layer_4="teleporter"
 
 [rendering]
 

@@ -119,6 +119,8 @@ private:
 
 	void update_current_room_info();
 
+	void reset_camera() const;
+
 protected:
 	static void _bind_methods();
 
@@ -172,6 +174,8 @@ public:
 	void on_room_loaded(Node* sender, const String& path, const Ref<Resource>& data);
 
 	void on_room_preloaded(Node* sender, const String& path, const Ref<Resource>& data);
+
+	void teleport(uint32_t next_index, const Vector2& push_distance);
 };
 
 }	 // namespace fragile::framework

@@ -14,9 +14,9 @@ class FTeleporter : public FActor {
 private:
 	int32_t target_placeholder{ 0 };
 
-	Vector2 push_distance {};
+	Vector2 push_distance{};
 
-	physics::FAABB* area {nullptr};
+	physics::FAABB* area{ nullptr };
 
 protected:
 	static void _bind_methods();
@@ -30,7 +30,7 @@ public:
 	void set_push_distance(const Vector2& v) { push_distance = v; }
 	[[nodiscard]] Vector2 get_push_distance() const { return push_distance; }
 
-	void handle_player_entered(FActor* actor);
+	void handle_player_entered(FActor* actor) const;
 };
 
 }	 // namespace fragile::framework

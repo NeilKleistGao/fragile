@@ -19,11 +19,11 @@ private:
 	Vector2 room_size{};
 	bool data_broken{ false };
 
-	Ref<PackedScene> room_scene {};
+	Ref<PackedScene> room_scene{};
 
-	FRoom* room { nullptr };
+	FRoom* room{ nullptr };
 
-	TypedArray<NodePath> neighbors {};
+	TypedArray<NodePath> neighbors{};
 
 	void sync_room_data();
 	void draw_centered_text(const String& text, const Vector2& center, const Color& color) const;
@@ -50,12 +50,16 @@ public:
 	void set_room_scene(const Ref<PackedScene>& scene) { room_scene = scene; }
 
 	void activate();
+	void shutdown();
+	void discard();
 
 	void set_neighbors(const TypedArray<NodePath>& arr) { neighbors = arr; }
 	[[nodiscard]] TypedArray<NodePath> get_neighbors() const { return neighbors; }
 
 	void get_neighbors_within(TypedArray<FRoomPlaceholder>& res, uint8_t step) const;
 	void get_neighbors_exact(TypedArray<FRoomPlaceholder>& res, uint8_t step) const;
+
+	FRoomPlaceholder* get_neighbor(uint32_t index);
 
 	[[nodiscard]] bool is_loaded() const { return !room_scene.is_null(); }
 	[[nodiscard]] bool is_active() const { return room != nullptr; }

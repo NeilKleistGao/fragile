@@ -1,8 +1,10 @@
 #include "fragile/framework/teleporter.h"
 
+#include "fragile/framework/level.h"
 #include "fragile/framework/pawn.h"
 #include "fragile/framework/physics/aabb.h"
 #include "fragile/framework/player_controller.h"
+#include "fragile/framework/world.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
@@ -26,17 +28,17 @@ void FTeleporter::_notification(int p_what) {
 		area->set_collision_mode(physics::FCollider::QUERY_ONLY);
 
 		FRAGILE_RUNTIME_API;
-		area->connect("on_actor_entered", Callable { this, "handle_player_entered" });
+		area->connect("on_actor_entered", Callable{ this, "handle_player_entered" });
 	}
 	else if (p_what == NOTIFICATION_PREDELETE) {
 		if (area != nullptr) {
-			area->disconnect("on_actor_entered", Callable { this, "handle_player_entered" });
+			area->disconnect("on_actor_entered", Callable{ this, "handle_player_entered" });
 			area = nullptr;
 		}
 	}
 }
 
-void FTeleporter::handle_player_entered(FActor* actor) {
+void FTeleporter::handle_player_entered(FActor* actor) const {
 	const auto* pawn = cast_to<FPawn>(actor);
 	if (pawn == nullptr) {
 		return;
@@ -48,7 +50,7 @@ void FTeleporter::handle_player_entered(FActor* actor) {
 	}
 
 	if (controller->get_input_component()->is_input_enabled()) {
-		print_line("rua"); // TODO
+		FWorld::get_current_world()->get_current_level()->teleport(target_placeholder, push_distance);
 	}
 }
 

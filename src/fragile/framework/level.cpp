@@ -128,6 +128,17 @@ void FLevel::update_current_room_info() {
 	}
 }
 
+void FLevel::reset_camera() const {
+	const auto& global_pos = current_room_placeholder->get_global_position();
+	const auto& size = current_room_placeholder->get_room_size();
+	auto* camera = player->get_camera();
+	camera->set_limit_enabled(true);
+	camera->set_limit(SIDE_LEFT, static_cast<int32_t>(global_pos.x));
+	camera->set_limit(SIDE_TOP, static_cast<int32_t>(global_pos.y));
+	camera->set_limit(SIDE_RIGHT, static_cast<int32_t>(global_pos.x + size.x));
+	camera->set_limit(SIDE_BOTTOM, static_cast<int32_t>(global_pos.y + size.y));
+}
+
 void FLevel::start() const {
 	if (is_loading) {
 		return;
@@ -148,15 +159,7 @@ void FLevel::on_room_loaded(Node* sender, [[maybe_unused]] const String& path, c
 		--loading_room_count;
 		if (loading_room_count == 0) {
 			is_loading = false;
-			// TODO: move to a helper function for updating room information
-			const auto& global_pos = current_room_placeholder->get_global_position();
-			const auto& size = current_room_placeholder->get_room_size();
-			auto* camera = player->get_camera();
-			camera->set_limit_enabled(true);
-			camera->set_limit(SIDE_LEFT, static_cast<int32_t>(global_pos.x));
-			camera->set_limit(SIDE_TOP, static_cast<int32_t>(global_pos.y));
-			camera->set_limit(SIDE_RIGHT, static_cast<int32_t>(global_pos.x + size.x));
-			camera->set_limit(SIDE_BOTTOM, static_cast<int32_t>(global_pos.y + size.y));
+			reset_camera();
 			current_room_placeholder->activate();
 			GDVIRTUAL_CALL(_level_ready);
 
@@ -182,6 +185,24 @@ void FLevel::on_room_preloaded(Node* sender, [[maybe_unused]] const String& path
 	}
 
 	print_error(String{ "cannot load room " } + path);
+}
+
+void FLevel::teleport(uint32_t next_index, const Vector2& push_distance) {
+	auto* next_placeholder = current_room_placeholder->get_neighbor(next_index);
+	if (next_placeholder == nullptr) {
+		print_line("wrong teleport index %d", next_index);
+		return;
+	}
+
+	// TODO: transitions
+
+	player->set_position(player->get_position() + push_distance);
+	current_room_placeholder->shutdown();
+	current_room_placeholder = next_placeholder;
+	current_room_placeholder->activate();
+	reset_camera();
+
+	// TODO: scan and load/remove data
 }
 
 void FLevel::set_override_game_mode(const Ref<PackedScene>& prefab) {

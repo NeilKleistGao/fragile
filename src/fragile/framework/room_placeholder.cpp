@@ -167,7 +167,21 @@ void FRoomPlaceholder::activate() {
 		memdelete(obj);
 	}
 
-	print_error(String{"cannot create room "} + room_path);
+	print_error(String{ "cannot create room " } + room_path);
+}
+
+void FRoomPlaceholder::shutdown() {
+	if (!is_active()) {
+		return;
+	}
+
+	remove_child(room);
+	room->queue_free();
+	room = nullptr;
+}
+
+void FRoomPlaceholder::discard() {
+	// TODO: release data
 }
 
 void FRoomPlaceholder::get_neighbors_within(TypedArray<FRoomPlaceholder>& res, uint8_t step) const {
@@ -199,6 +213,12 @@ void FRoomPlaceholder::get_neighbors_exact(TypedArray<FRoomPlaceholder>& res, ui
 			next->get_neighbors_exact(res, step - 1);
 		}
 	}
+}
+
+FRoomPlaceholder* FRoomPlaceholder::get_neighbor(uint32_t index) {
+	const auto& ele = neighbors[index];
+	const NodePath path = ele;
+	return get_node<FRoomPlaceholder>(path);
 }
 
 }	 // namespace fragile::framework

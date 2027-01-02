@@ -18,6 +18,7 @@ namespace fragile::framework {
 void FRoomPlaceholder::_bind_methods() {
 	ADD_COLOR_PROPERTY(FRoomPlaceholder, debug_color, "color");
 	ADD_FILE_PROPERTY(FRoomPlaceholder, room_path, "path", "*.tscn,*.scn");
+	ADD_NODE_PATH_PROPERTIES(FRoomPlaceholder, neighbors, "arr");
 	ADD_STORAGE_PROPERTY(FRoomPlaceholder, room_size, "size", VECTOR2);
 }
 
@@ -118,6 +119,9 @@ void FRoomPlaceholder::_notification(int p_what) {
 		sync_room_data();
 		queue_redraw();
 	}
+	else if (p_what == NOTIFICATION_PREDELETE) {
+		room = nullptr;
+	}
 }
 
 void FRoomPlaceholder::_draw() {
@@ -149,6 +153,21 @@ FRoom* FRoomPlaceholder::get_room() const {
 void FRoomPlaceholder::request_loading(const Callable& callback, bool is_critical) {
 	auto* loader = FAssetLoader::get_singleton();
 	loader->load(this, room_path, "PackedScene", callback, is_critical);
+}
+
+void FRoomPlaceholder::activate() {
+	if (!room_scene.is_null() && room_scene.is_valid()) {
+		auto* obj = room_scene->instantiate();
+		room = cast_to<FRoom>(obj);
+		if (room != nullptr) {
+			add_child(room);
+			return;
+		}
+
+		memdelete(obj);
+	}
+
+	print_error(String{"cannot create room "} + room_path);
 }
 
 }	 // namespace fragile::framework

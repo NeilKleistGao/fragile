@@ -6,6 +6,8 @@
 #include "fragile/interface/interfaces.h"
 #include "fragile/utils/register_helper.h"
 
+#include <godot_cpp/classes/packed_scene.hpp>
+
 namespace fragile::framework {
 class FRoom;
 
@@ -16,6 +18,12 @@ private:
 	String room_path{};
 	Vector2 room_size{};
 	bool data_broken{ false };
+
+	Ref<PackedScene> room_scene {};
+
+	FRoom* room { nullptr };
+
+	TypedArray<NodePath> neighbors {};
 
 	void sync_room_data();
 	void draw_centered_text(const String& text, const Vector2& center, const Color& color) const;
@@ -38,6 +46,13 @@ public:
 	[[nodiscard]] FRoom* get_room() const;
 
 	void request_loading(const Callable& callback, bool is_critical);
+
+	void set_room_scene(const Ref<PackedScene>& scene) { room_scene = scene; }
+
+	void activate();
+
+	void set_neighbors(const TypedArray<NodePath>& arr) { neighbors = arr; }
+	[[nodiscard]] TypedArray<NodePath> get_neighbors() const { return neighbors; }
 };
 
 }	 // namespace fragile::framework

@@ -130,27 +130,25 @@ void FLevel::start() const {
 
 void FLevel::on_room_loaded(Node* sender, [[maybe_unused]] const String& path, const Ref<Resource>& data) {
 	if (const Ref<PackedScene> scene = data; scene.is_valid()) {
-		auto* node = scene->instantiate();
-		if (auto* room = cast_to<FRoom>(node); room != nullptr) {
-			sender->add_child(room);
-			--loading_room_count;
-			if (loading_room_count == 0) {
-				is_loading = false;
-				// TODO: move to a helper function for updating room information
-				const auto& global_pos = current_room_placeholder->get_global_position();
-				const auto& size = current_room_placeholder->get_room_size();
-				auto* camera = player->get_camera();
-				camera->set_limit_enabled(true);
-				camera->set_limit(SIDE_LEFT, static_cast<int32_t>(global_pos.x));
-				camera->set_limit(SIDE_TOP, static_cast<int32_t>(global_pos.y));
-				camera->set_limit(SIDE_RIGHT, static_cast<int32_t>(global_pos.x + size.x));
-				camera->set_limit(SIDE_BOTTOM, static_cast<int32_t>(global_pos.y + size.y));
-				GDVIRTUAL_CALL(_level_ready);
-				return;
-			}
-		}
+		auto* placeholder = cast_to<FRoomPlaceholder>(sender);
+		placeholder->set_room_scene(scene);
 
-		memdelete(node);
+		--loading_room_count;
+		if (loading_room_count == 0) {
+			is_loading = false;
+			// TODO: move to a helper function for updating room information
+			const auto& global_pos = current_room_placeholder->get_global_position();
+			const auto& size = current_room_placeholder->get_room_size();
+			auto* camera = player->get_camera();
+			camera->set_limit_enabled(true);
+			camera->set_limit(SIDE_LEFT, static_cast<int32_t>(global_pos.x));
+			camera->set_limit(SIDE_TOP, static_cast<int32_t>(global_pos.y));
+			camera->set_limit(SIDE_RIGHT, static_cast<int32_t>(global_pos.x + size.x));
+			camera->set_limit(SIDE_BOTTOM, static_cast<int32_t>(global_pos.y + size.y));
+			current_room_placeholder->activate();
+			GDVIRTUAL_CALL(_level_ready);
+			return;
+		}
 	}
 
 	print_error(String{ "cannot load room " } + path);

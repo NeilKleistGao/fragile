@@ -285,6 +285,16 @@ the glue — regenerate bindings like any `_bind_methods()` change.
   nuget.org dependencies can be pre-filled with
   `python scripts/fetch_nuget_packages.py --out .deps/nupkgs id:version ...`
   (Python TLS works).
+- **Running Godot editor locks extension/Api files**: while the Godot editor is
+  open, it holds locks on files such as
+  `project/addons/fragile/bin/~fragile.windows.template_debug.x86_64.dll` (the
+  `reloadable = true` shadow copy) and `<editor>/GodotSharp/Api/*`, causing
+  permission/lock errors when editing or overwriting outputs, running
+  `--generate-mono-glue`, or installing updated C# bindings. Whenever blocked
+  by a file-lock or permission error caused by an open Godot editor,
+  **proactively ask the user for permission to kill the Godot editor process**
+  (and run the kill command only after approval, outside the sandbox if needed)
+  so work can continue immediately.
 - SCons on this machine: `%APPDATA%\Python\Python311\Scripts\scons.exe`
   (v4.4). MSVC is Visual Studio 18 Community, found via vswhere
   (`%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe`).
@@ -388,6 +398,7 @@ Failure signatures:
 | exit 1 from `scons` with broken pipe text | Likely the PowerShell `-First` truncation artifact; re-run capturing full output |
 | `NU1101: Unable to find package Godot.NET.Sdk` | Local NuGet feed empty or the `4.7.0` alias is missing — run `scripts/build_dotnet_bindings.ps1` (or just `python scripts/alias_sdk_package.py --feed .deps/nupkgs`); `nuget.config` maps the `Godot.*` ids to the local feed only |
 | Glue generation produces no `FWorld.cs` | Extension not loaded during `--generate-mono-glue` — check `extension_list.cfg` (pitfall #1) and `.deps/generate-mono-glue.log` |
+| `Failed to open '...~fragile...dll'` / file-lock permission errors on DLL or `GodotSharp/Api` | An open Godot editor holds the lock — proactively ask the user for permission to kill the Godot editor process, then retry |
 | `error CS0246` on `FActor`/`FGameMode`/`FInfo`/... in `Constructors.cs` | `GeneratedIncludes.props` missing the extension-class sources (glue gap d) — run `scripts/patch_bindings_glue.py`, then rebuild |
 | `error CS0246: The type or namespace name 'FWorld'` in project C# code | The build resolved a stock `Godot.NET.Sdk 4.7.0` cached before the alias existed — run `python scripts/alias_sdk_package.py --feed .deps/nupkgs` to evict it, then restore again |
 | C# wrappers come back as base classes (`Node2D` instead of `FWorld`) | Editor is running stock `GodotSharp/Api` — install the custom Api via `-InstallApiTo` and use that editor |

@@ -618,7 +618,7 @@ script = ExtResource("1_jjof7")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=387946722]
 sprite_frames = SubResource("SpriteFrames_vgl5d")
 animation = &"idle_down"
-frame_progress = 0.7364555
+frame_progress = 0.7403821
 offset = Vector2(0, -19)
 
 [node name="FTopDownMovementComponent" type="FTopDownMovementComponent" parent="." unique_id=1713210643]
@@ -644,7 +644,7 @@ collision_layer = 2
 collision_mask = 13
 position = Vector2(0, -1)
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1420546774]
+[node name="Camera2D" type="FCamera" parent="." unique_id=862597286]
 
 [node name="Timer" type="Timer" parent="." unique_id=1714267772]
 one_shot = true

@@ -1,5 +1,6 @@
 #include "fragile/framework/level.h"
 
+#include "fragile/framework/camera.h"
 #include "fragile/framework/character.h"
 #include "fragile/framework/game_mode.h"
 #include "fragile/framework/room.h"
@@ -7,8 +8,6 @@
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
-
-#include <godot_cpp/classes/camera2d.hpp>
 
 namespace fragile::framework {
 
@@ -132,6 +131,9 @@ void FLevel::reset_camera() const {
 	const auto& global_pos = current_room_placeholder->get_global_position();
 	const auto& size = current_room_placeholder->get_room_size();
 	auto* camera = player->get_camera();
+	if (camera == nullptr) {
+		return;
+	}
 	camera->set_limit_enabled(true);
 	camera->set_limit(SIDE_LEFT, static_cast<int32_t>(global_pos.x));
 	camera->set_limit(SIDE_TOP, static_cast<int32_t>(global_pos.y));

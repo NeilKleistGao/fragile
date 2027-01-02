@@ -8,6 +8,7 @@
 
 namespace fragile::framework {
 
+class FCamera;
 class FInputComponent;
 
 /**
@@ -45,7 +46,7 @@ public:
 
 	void launch(const Vector2& v, bool override) const;
 
-	[[nodiscard]] Camera2D* get_camera() const;
+	[[nodiscard]] FCamera* get_camera() const;
 };
 
 }	 // namespace fragile::framework

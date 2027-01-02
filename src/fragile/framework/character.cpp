@@ -2,14 +2,13 @@
 #include "fragile/framework/character.h"
 
 #include "fragile/framework/animator.h"
+#include "fragile/framework/camera.h"
 #include "fragile/framework/input_component.h"
 #include "fragile/framework/physics/aabb.h"
 #include "fragile/top_down/top_down_movement_component.h"
 #include "fragile/utils/editor.h"
 #include "fragile/utils/register_helper.h"
 #include "fragile/utils/type_check.h"
-
-#include <godot_cpp/classes/camera2d.hpp>
 
 namespace fragile::framework {
 
@@ -50,8 +49,8 @@ void FCharacter::launch(const Vector2& v, bool override) const {
 	movement_component->launch(v, override);
 }
 
-Camera2D* FCharacter::get_camera() const {
-	return utils::get_first_child_of<Camera2D>(this);
+FCamera* FCharacter::get_camera() const {
+	return utils::get_first_child_of<FCamera>(this);
 }
 
 }	 // namespace fragile::framework

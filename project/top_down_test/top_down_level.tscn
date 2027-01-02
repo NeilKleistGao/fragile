@@ -15,8 +15,43 @@ position = Vector2(240, 135)
 [node name="EnemyCharacter" parent="." unique_id=476800393 instance=ExtResource("2_4vbh4")]
 position = Vector2(284, 90)
 
-[node name="FRoomPlaceholder" type="FRoomPlaceholder" parent="." unique_id=98493522]
+[node name="FRoomPlaceholder1" type="FRoomPlaceholder" parent="." unique_id=98493522]
 debug_color = Color(0.58431375, 1, 1, 0.2509804)
 room_path = "uid://dvwyarwh1uoju"
 room_size = Vector2(480, 270)
 y_sort_enabled = true
+
+[node name="FRoomPlaceholder2" type="FRoomPlaceholder" parent="." unique_id=2111665943]
+debug_color = Color(0.95592135, 0.95535475, 0.18616107, 0.2509804)
+room_path = "uid://0tq2si6tqxu8"
+room_size = Vector2(480, 540)
+y_sort_enabled = true
+position = Vector2(0, -540)
+
+[node name="FRoomPlaceholder3" type="FRoomPlaceholder" parent="." unique_id=1517643784]
+debug_color = Color(0.977657, 0.884489, 0.96012574, 0.2509804)
+room_path = "uid://d341i6c22fupi"
+room_size = Vector2(480, 270)
+y_sort_enabled = true
+position = Vector2(480, -540)
+
+[node name="FRoomPlaceholder4" type="FRoomPlaceholder" parent="." unique_id=91094600]
+debug_color = Color(0.7585006, 0.95901805, 1, 0.2509804)
+room_path = "uid://dq1i2o446cp35"
+room_size = Vector2(480, 270)
+y_sort_enabled = true
+position = Vector2(480, -810)
+
+[node name="FRoomPlaceholder5" type="FRoomPlaceholder" parent="." unique_id=276059259]
+debug_color = Color(0.77604145, 0.953219, 0.99999994, 0.2509804)
+room_path = "uid://co3mak26f8ua5"
+room_size = Vector2(480, 270)
+y_sort_enabled = true
+position = Vector2(960, -540)
+
+[node name="FRoomPlaceholder6" type="FRoomPlaceholder" parent="." unique_id=1054612615]
+debug_color = Color(0.9559261, 0.890249, 0.9862024, 0.2509804)
+room_path = "uid://durbdnum8gu2c"
+room_size = Vector2(480, 270)
+y_sort_enabled = true
+position = Vector2(1440, -540)

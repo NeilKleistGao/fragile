@@ -19,6 +19,7 @@ void FLevel::_bind_methods() {
 
 	ADD_METHOD(FLevel, start);
 	ADD_METHOD(FLevel, on_room_loaded, "sender", "path", "data");
+	ADD_METHOD(FLevel, on_room_preloaded, "sender", "path", "data");
 }
 
 void FLevel::collect_room_placeholders() {
@@ -100,8 +101,19 @@ FSpawnPoint* FLevel::load_spawn_point() const {
 
 void FLevel::init_rooms() {
 	update_current_room_info();
-	loading_room_count = 1;	 // TODO: also load d = 1
+	if (current_room_placeholder == nullptr) {
+		return;
+	}
+
+	TypedArray<FRoomPlaceholder> preload_placeholders{};
+	current_room_placeholder->get_neighbors_within(preload_placeholders, 1);
+
+	loading_room_count = preload_placeholders.size() + 1;
 	current_room_placeholder->request_loading(Callable{ this, "on_room_loaded" }, true);
+	for (const auto& v : preload_placeholders) {
+		auto* rp = cast_to<FRoomPlaceholder>(v);
+		rp->request_loading(Callable{ this, "on_room_loaded" }, true);
+	}
 }
 
 void FLevel::update_current_room_info() {
@@ -147,8 +159,26 @@ void FLevel::on_room_loaded(Node* sender, [[maybe_unused]] const String& path, c
 			camera->set_limit(SIDE_BOTTOM, static_cast<int32_t>(global_pos.y + size.y));
 			current_room_placeholder->activate();
 			GDVIRTUAL_CALL(_level_ready);
-			return;
+
+			TypedArray<FRoomPlaceholder> preload_placeholders{};
+			current_room_placeholder->get_neighbors_exact(preload_placeholders, 2);
+			for (const auto& v : preload_placeholders) {
+				auto* rp = cast_to<FRoomPlaceholder>(v);
+				rp->request_loading(Callable{ this, "on_room_preloaded" }, false);
+			}
 		}
+
+		return;
+	}
+
+	print_error(String{ "cannot load room " } + path);
+}
+
+void FLevel::on_room_preloaded(Node* sender, [[maybe_unused]] const String& path, const Ref<Resource>& data) {
+	if (const Ref<PackedScene> scene = data; scene.is_valid()) {
+		auto* placeholder = cast_to<FRoomPlaceholder>(sender);
+		placeholder->set_room_scene(scene);
+		return;
 	}
 
 	print_error(String{ "cannot load room " } + path);

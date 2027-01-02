@@ -170,6 +170,8 @@ public:
 	void start() const;
 
 	void on_room_loaded(Node* sender, const String& path, const Ref<Resource>& data);
+
+	void on_room_preloaded(Node* sender, const String& path, const Ref<Resource>& data);
 };
 
 }	 // namespace fragile::framework

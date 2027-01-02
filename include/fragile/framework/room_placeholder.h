@@ -53,6 +53,12 @@ public:
 
 	void set_neighbors(const TypedArray<NodePath>& arr) { neighbors = arr; }
 	[[nodiscard]] TypedArray<NodePath> get_neighbors() const { return neighbors; }
+
+	void get_neighbors_within(TypedArray<FRoomPlaceholder>& res, uint8_t step) const;
+	void get_neighbors_exact(TypedArray<FRoomPlaceholder>& res, uint8_t step) const;
+
+	[[nodiscard]] bool is_loaded() const { return !room_scene.is_null(); }
+	[[nodiscard]] bool is_active() const { return room != nullptr; }
 };
 
 }	 // namespace fragile::framework
